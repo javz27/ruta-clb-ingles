@@ -207,6 +207,7 @@
   .say-score{font-size:34px;font-weight:600;letter-spacing:-0.02em;}
   .say-score small{font-size:14px;color:var(--caption);font-weight:500;}
   .say-msg{color:var(--text-2);margin:2px 0 10px;line-height:1.45;}
+  .mic-select{font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--text);max-width:100%;}
   .say-ph{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;}
   .say-ph span{font-size:16px;padding:3px 9px;border-radius:10px;border:1px solid;font-family:var(--font-mono);}
   .word-es{font-weight:600;font-size:28px;letter-spacing:-0.015em;color:var(--text);margin-bottom:10px;}
@@ -1821,7 +1822,7 @@ async function spStart(){
   }
   try{
     // Se pide el micrófono (y se crea el audio) en el clic, como exigen Safari y Chrome.
-    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:true, noiseSuppression:true } });
+    const stream = await getMicStream();
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     await ctx.resume();
     const source = ctx.createMediaStreamSource(stream);
@@ -1912,6 +1913,13 @@ function spEncodeWav(chunks, rate){
 function spFinish(){
   const rec = spStop(false);
   if(!rec) return;
+  if(micPeak(rec.chunks) < 0.003){
+    micSilentHtml((rec.stream.getAudioTracks()[0] || {}).label).then(html => {
+      document.getElementById('spStage').innerHTML = html + '<div class="sp-actions" style="margin-top:14px;"><button class="add-btn" id="spRetryBtn">↺ Grabar de nuevo</button></div>';
+      document.getElementById('spRetryBtn').onclick = () => renderSpeakingIdle();
+    });
+    return;
+  }
   const wav = spEncodeWav(rec.chunks, rec.rate);
   spWav = wav;
   if(spAudioUrl) URL.revokeObjectURL(spAudioUrl);
@@ -2039,6 +2047,50 @@ async function loadSpeakingHistory(){
   }
 }
 
+/* ---------- Micrófono: evitar micrófonos virtuales y detectar silencio ---------- */
+const MIC_KEY = 'clbpath-mic';
+const VIRTUAL_MIC = /virtual|camo|teams|zoom|blackhole|loopback|soundflower/i;
+const MIC_BASE = { channelCount:1, echoCancellation:true, noiseSuppression:true };
+
+async function getMicStream(){
+  let saved = null; try{ saved = localStorage.getItem(MIC_KEY); }catch(e){}
+  if(saved){
+    try{ return await navigator.mediaDevices.getUserMedia({ audio:{ ...MIC_BASE, deviceId:{ exact:saved } } }); }
+    catch(e){ try{ localStorage.removeItem(MIC_KEY); }catch(_){} }
+  }
+  let stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_BASE });
+  const label = (stream.getAudioTracks()[0] || {}).label || '';
+  if(VIRTUAL_MIC.test(label)){
+    // Chrome eligió un micrófono virtual (Camo, Teams…) que suele enviar silencio: usar uno real.
+    const reales = (await navigator.mediaDevices.enumerateDevices())
+      .filter(d => d.kind === 'audioinput' && d.label && !VIRTUAL_MIC.test(d.label) && d.deviceId !== 'communications');
+    const elegido = reales.find(d => d.deviceId === 'default') || reales[0];
+    if(elegido){
+      stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ audio:{ ...MIC_BASE, deviceId:{ exact:elegido.deviceId } } });
+    }
+  }
+  return stream;
+}
+
+function micPeak(chunks){
+  let peak = 0;
+  for(const c of chunks) for(let i=0;i<c.length;i+=8){ const v = Math.abs(c[i]); if(v > peak) peak = v; }
+  return peak;
+}
+
+// Mensaje + selector cuando la grabación llegó en silencio.
+async function micSilentHtml(label){
+  let mics = [];
+  try{ mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId !== 'communications'); }catch(e){}
+  let saved = null; try{ saved = localStorage.getItem(MIC_KEY); }catch(e){}
+  return `<div class="say-msg" style="color:var(--red)">No llegó sonido del micrófono${label ? ` «${escapeHtml(label)}»` : ''}. Elige otro y vuelve a intentarlo:</div>
+    <select class="mic-select" onchange="try{localStorage.setItem('${MIC_KEY}', this.value)}catch(e){}; this.nextElementSibling.textContent='Guardado. Vuelve a grabar.'">
+      <option value="">— Elegir micrófono —</option>
+      ${mics.map(d => `<option value="${escapeHtml(d.deviceId)}" ${d.deviceId===saved?'selected':''}>${escapeHtml(d.label || 'Micrófono')}</option>`).join('')}
+    </select><div class="say-msg" style="margin-top:6px;"></div>`;
+}
+
 /* ---------- Voz en Repasar (Azure Speech) ---------- */
 const VOICE_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/voz';
 const PRON_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/calificar_pronunciacion';
@@ -2087,7 +2139,7 @@ async function repeatWord(text, btn){
   const out = document.getElementById('sayResult');
   if(sayRec){ finishRepeat(); return; }          // segundo toque: terminar antes
   try{
-    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:true, noiseSuppression:true } });
+    const stream = await getMicStream();
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     await ctx.resume();
     const source = ctx.createMediaStreamSource(stream);
@@ -2114,6 +2166,11 @@ async function finishRepeat(){
   rec.btn.classList.remove('rec'); rec.btn.textContent = '🎙 Repítela'; rec.btn.classList.add('busy');
   const out = document.getElementById('sayResult');
   out.innerHTML = '<div class="say-msg">Calificando tu pronunciación…</div>';
+  if(micPeak(rec.chunks) < 0.003){
+    out.innerHTML = await micSilentHtml((rec.stream.getAudioTracks()[0] || {}).label);
+    rec.btn.classList.remove('busy');
+    return;
+  }
   try{
     const wav = spEncodeWav(rec.chunks, rec.rate);
     const resp = await fetch(PRON_API, { method:'POST', headers: await authHeaders(),

@@ -2081,13 +2081,7 @@ function renderSpeakingFeedback(d){
     ${(d.consejos || []).length ? `<div class="route-label" style="margin-top:20px;"><span>Consejos</span></div>
       <ul class="wa-tips">${d.consejos.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
   `;
-  document.getElementById('spListenBtn').onclick = () => {
-    if(!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(d.version_mejorada || '');
-    u.lang = 'en-US'; u.rate = 0.95;
-    speechSynthesis.speak(u);
-  };
+  document.getElementById('spListenBtn').onclick = e => playVoiceLong(d.version_mejorada || '', e.currentTarget);
 }
 
 async function loadSpeakingHistory(){
@@ -2176,17 +2170,70 @@ function speakFallback(text, slow){
   speechSynthesis.speak(u);
 }
 
-async function playVoice(text, slow, btn){
+async function voiceUrl(text, slow){
   const key = (slow ? 'L|' : 'N|') + text;
+  let url = voiceCache.get(key);
+  if(!url){
+    const resp = await fetch(VOICE_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ texto:text, lenta:slow }) });
+    if(!resp.ok) throw new Error((await resp.json().catch(()=>({}))).error || ('Error ' + resp.status));
+    url = URL.createObjectURL(await resp.blob());
+    voiceCache.set(key, url);
+  }
+  return url;
+}
+
+// Textos largos: se dividen por oraciones en trozos de hasta 280 caracteres
+// (el límite del servidor es 300) y se reproducen seguidos con la voz de Azure.
+function splitForVoice(text, max = 280){
+  const partes = [];
+  (text.match(/[^.!?]+[.!?]*["')\]]*\s*/g) || [text]).forEach(oracion => {
+    let o = oracion.trim();
+    while(o.length > max){
+      let corte = o.lastIndexOf(', ', max); if(corte < max/2) corte = o.lastIndexOf(' ', max); if(corte < 1) corte = max;
+      partes.push(o.slice(0, corte + 1).trim()); o = o.slice(corte + 1).trim();
+    }
+    if(!o) return;
+    if(partes.length && (partes[partes.length-1] + ' ' + o).length <= max) partes[partes.length-1] += ' ' + o;
+    else partes.push(o);
+  });
+  return partes;
+}
+
+let longPlay = null;   // { btn, label, cancel }
+async function playVoiceLong(text, btn){
+  if(longPlay){                       // segundo toque: detener
+    const prev = longPlay; prev.cancel = true; longPlay = null;
+    if(voicePlayer) voicePlayer.pause();
+    prev.btn.textContent = prev.label;
+    if(prev.btn === btn) return;
+  }
+  const estado = { btn, label: btn.textContent, cancel:false };
+  longPlay = estado;
+  btn.textContent = '■ Detener';
+  const partes = splitForVoice(text);
+  try{
+    let siguiente = voiceUrl(partes[0], false);
+    for(let i = 0; i < partes.length; i++){
+      const url = await siguiente;
+      if(estado.cancel) return;
+      if(i + 1 < partes.length) siguiente = voiceUrl(partes[i+1], false);   // se descarga mientras suena la actual
+      if(voicePlayer) voicePlayer.pause();
+      voicePlayer = new Audio(url);
+      await new Promise((ok, ko) => { voicePlayer.onended = ok; voicePlayer.onerror = ko; voicePlayer.play().catch(ko); });
+      if(estado.cancel) return;
+    }
+  }catch(err){
+    console.error('Voz (texto largo):', err);
+    if(!estado.cancel) speakFallback(text, false);
+  }finally{
+    if(longPlay === estado){ longPlay = null; btn.textContent = estado.label; }
+  }
+}
+
+async function playVoice(text, slow, btn){
   if(btn) btn.classList.add('busy');
   try{
-    let url = voiceCache.get(key);
-    if(!url){
-      const resp = await fetch(VOICE_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ texto:text, lenta:slow }) });
-      if(!resp.ok) throw new Error((await resp.json().catch(()=>({}))).error || ('Error ' + resp.status));
-      url = URL.createObjectURL(await resp.blob());
-      voiceCache.set(key, url);
-    }
+    const url = await voiceUrl(text, slow);
     if(voicePlayer) voicePlayer.pause();
     voicePlayer = new Audio(url);
     await voicePlayer.play();

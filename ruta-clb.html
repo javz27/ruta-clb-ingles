@@ -208,6 +208,13 @@
   .say-score small{font-size:14px;color:var(--caption);font-weight:500;}
   .say-msg{color:var(--text-2);margin:2px 0 10px;line-height:1.45;}
   .mic-select{font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--text);max-width:100%;}
+  .ipa-help{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.5;}
+  .ipa-help summary{cursor:pointer;color:var(--accent);font-weight:500;}
+  .ipa-help p,.ipa-help ul{margin:10px 0;color:var(--text-2);} .ipa-help ul{padding-left:20px;}
+  .ipa-help table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;}
+  .ipa-help th{text-align:left;font-size:12px;color:var(--caption);text-transform:uppercase;letter-spacing:.03em;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);}
+  .ipa-help td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+  .ipa-help code{font-family:var(--font-mono);font-size:15px;color:var(--text);}
   .say-ph{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;}
   .say-ph span{font-size:16px;padding:3px 9px;border-radius:10px;border:1px solid;font-family:var(--font-mono);}
   .word-es{font-weight:600;font-size:28px;letter-spacing:-0.015em;color:var(--text);margin-bottom:10px;}
@@ -546,6 +553,32 @@
         <button class="grade-btn good" data-grade="good">Bien<small>~intervalo</small></button>
         <button class="grade-btn easy" data-grade="easy">Fácil<small>intervalo ×1.3</small></button>
       </div>
+
+      <details class="ipa-help" id="ipaHelp">
+        <summary>¿Cómo leer la pronunciación? (símbolos IPA)</summary>
+        <p>Es el <b>Alfabeto Fonético Internacional (IPA)</b>, el que usan los diccionarios Cambridge y Oxford. Representa <b>sonidos</b>, no letras.</p>
+        <ul>
+          <li>Las barras <code>/ /</code> solo indican "esto es pronunciación".</li>
+          <li><code>ˈ</code> va antes de la sílaba fuerte: <code>/ˈnoʊtəri/</code> → <b>NOU</b>-te-ri.</li>
+          <li>En "Repítela", cada cuadrito es un sonido: <span style="color:var(--green)">verde</span> bien, <span style="color:var(--orange)">naranja</span> regular, <span style="color:var(--red)">rojo</span> a mejorar.</li>
+        </ul>
+        <table>
+          <thead><tr><th>Símbolo</th><th>Suena como</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>ə</code></td><td>"e" muy corta y relajada, casi sin abrir la boca</td><td><b>a</b>bout, not<b>a</b>ry</td></tr>
+            <tr><td><code>ʌ</code></td><td>"a" corta y seca</td><td>c<b>u</b>p, c<b>o</b>verage</td></tr>
+            <tr><td><code>ɪ</code></td><td>entre "i" y "e", corta</td><td>s<b>i</b>t</td></tr>
+            <tr><td><code>i</code> / <code>iː</code></td><td>"i" larga, como en español</td><td>s<b>ee</b></td></tr>
+            <tr><td><code>æ</code></td><td>entre "a" y "e", con la boca abierta</td><td>c<b>a</b>t</td></tr>
+            <tr><td><code>oʊ</code></td><td>"ou"</td><td>n<b>o</b>tary, g<b>o</b></td></tr>
+            <tr><td><code>dʒ</code></td><td>"y" fuerte y sonora (como "ll" argentina)</td><td><b>j</b>ob, covera<b>ge</b></td></tr>
+            <tr><td><code>ʃ</code></td><td>"sh"</td><td><b>sh</b>e</td></tr>
+            <tr><td><code>θ</code> / <code>ð</code></td><td>"z" de España (sin voz / con voz)</td><td><b>th</b>ink / <b>th</b>is</td></tr>
+            <tr><td><code>ɹ</code> o <code>r</code></td><td>"r" suave sin vibrar; la lengua no toca el paladar</td><td><b>r</b>ed</td></tr>
+          </tbody>
+        </table>
+        <p>Ejemplos: <code>/ˈnoʊtəri/</code> ≈ <b>NOU</b>-te-ri · <code>/ˈkʌvərɪdʒ/</code> ≈ <b>KA</b>-ve-rich (con "ch" sonora).</p>
+      </details>
 
       <div class="route-label" style="margin-top:36px;"><span>Repaso de verbos irregulares</span><span id="irregProgress"></span></div>
       <div class="card" id="irregularReviewCard"></div>
@@ -1175,18 +1208,38 @@ function renderIrregularReview(){
     <div class="tag">Verbo irregular</div>
     <div id="irregFrontWrap">
       <div class="word-en">${escapeHtml(v.base)}</div>
-      <div class="flip-hint" id="irregFlipBtn">Mostrar pasado y participio</div>
     </div>
     <div id="irregBackWrap" style="display:none;">
-      <div class="word-es">${escapeHtml(v.past)} &nbsp;&middot;&nbsp; ${escapeHtml(v.participle)}</div>
-      <div class="example">${escapeHtml(v.es)}</div>
+      <div class="word-en" style="font-size:40px;">${escapeHtml(v.base)} · ${escapeHtml(v.past)} · ${escapeHtml(v.participle)}</div>
+      <div class="example" style="margin-bottom:14px;">${escapeHtml(v.es)}</div>
     </div>
+    <div class="say-row">
+      <button class="say-btn" id="irSayNormal" title="Escuchar">🔊 Escuchar</button>
+      <button class="say-btn" id="irSaySlow" title="Escuchar despacio">🐢 Lento</button>
+      <button class="say-btn" id="irSayRepeat" title="Di el verbo y recibe un puntaje">🎙 Repítela</button>
+    </div>
+    <div class="say-result" id="irSayResult"></div>
+    <div class="flip-hint" id="irregFlipBtn">Mostrar pasado y participio</div>
   `;
+  // Antes de voltear se practica la forma base; después, las tres formas seguidas.
+  let irregBack = false;
+  const objetivo = () => irregBack ? verbForms(v).join(', ') : v.base;
+  document.getElementById('irSayNormal').onclick = e => playVoice(objetivo(), false, e.currentTarget);
+  document.getElementById('irSaySlow').onclick = e => playVoice(objetivo(), true, e.currentTarget);
+  document.getElementById('irSayRepeat').onclick = e => repeatWord(objetivo().replace(/,/g, ''), e.currentTarget, document.getElementById('irSayResult'));
   document.getElementById('irregFlipBtn').onclick = ()=>{
+    irregBack = true;
     document.getElementById('irregFrontWrap').style.display = 'none';
     document.getElementById('irregBackWrap').style.display = 'block';
+    document.getElementById('irregFlipBtn').style.display = 'none';
+    document.getElementById('irSayResult').innerHTML = '<div class="say-msg">Ahora los botones usan las tres formas.</div>';
   };
   document.getElementById('irregProgress').textContent = (irregularIndex+1)+' / '+IRREGULAR_VERBS.length;
+}
+
+// "was/were" -> ["was", "were"]: cada forma se pronuncia por separado.
+function verbForms(v){
+  return [v.base, ...v.past.split('/'), ...v.participle.split('/')].map(x => x.trim()).filter(Boolean);
 }
 
 function irregularNext(){
@@ -1207,13 +1260,26 @@ function renderIrregularList(filter){
   );
   if(list.length===0){ el.innerHTML = '<div class="empty">No se encontraron verbos.</div>'; return; }
   el.innerHTML = list.map(v=>`
-    <div class="word-row">
+    <div class="word-row" style="flex-wrap:wrap;">
       <div>
         <div class="en">${escapeHtml(v.base)} &rarr; ${escapeHtml(v.past)} &rarr; ${escapeHtml(v.participle)}</div>
         <div class="es">${escapeHtml(v.es)}</div>
       </div>
+      <div style="white-space:nowrap;">
+        <button class="say-btn mini" data-verb="${escapeHtml(v.base)}" data-act="n" title="Escuchar">🔊</button><button class="say-btn mini" data-verb="${escapeHtml(v.base)}" data-act="l" title="Escuchar despacio">🐢</button><button class="say-btn mini" data-verb="${escapeHtml(v.base)}" data-act="r" title="Repítelo y recibe un puntaje">🎙</button>
+      </div>
+      <div class="say-result" style="margin:8px 0 0;max-width:none;flex-basis:100%;display:none;"></div>
     </div>
   `).join('');
+  el.querySelectorAll('button[data-verb]').forEach(b => b.onclick = () => {
+    const v = IRREGULAR_VERBS.find(x => x.base === b.dataset.verb);
+    const texto = verbForms(v).join(', ');
+    if(b.dataset.act === 'r'){
+      const out = b.closest('.word-row').querySelector('.say-result');
+      out.style.display = 'block';
+      repeatWord(texto.replace(/,/g, ''), b, out);
+    }else playVoice(texto, b.dataset.act === 'l', b);
+  });
 }
 
 const ERROR_PATTERNS = [
@@ -1377,7 +1443,7 @@ function renderReview(){
     <div class="stamp" id="stampEl"></div>
     <div class="front">
       <div class="word-en">${escapeHtml(current.en)}</div>
-      ${current.ipa ? `<div class="word-ipa">${escapeHtml(current.ipa)}</div>` : ''}
+      ${current.ipa ? `<div class="word-ipa" style="cursor:pointer;" title="¿Cómo se lee?" onclick="const h=document.getElementById('ipaHelp');h.open=true;h.scrollIntoView({behavior:'smooth',block:'start'});">${escapeHtml(current.ipa)} <span style="color:var(--accent);font-size:14px;">ⓘ</span></div>` : ''}
     </div>
     <div class="say-row">
       <button class="say-btn" id="sayNormal" title="Escuchar la pronunciación">🔊 Escuchar</button>
@@ -2135,8 +2201,8 @@ async function playVoice(text, slow, btn){
 
 function sayColor(v){ return v >= 80 ? 'var(--green)' : v >= 60 ? 'var(--orange)' : 'var(--red)'; }
 
-async function repeatWord(text, btn){
-  const out = document.getElementById('sayResult');
+async function repeatWord(text, btn, out){
+  out = out || document.getElementById('sayResult');
   if(sayRec){ finishRepeat(); return; }          // segundo toque: terminar antes
   try{
     const stream = await getMicStream();
@@ -2144,11 +2210,11 @@ async function repeatWord(text, btn){
     await ctx.resume();
     const source = ctx.createMediaStreamSource(stream);
     const node = ctx.createScriptProcessor(4096, 1, 1);
-    sayRec = { ctx, stream, source, node, chunks:[], rate:ctx.sampleRate, text, btn };
+    sayRec = { ctx, stream, source, node, chunks:[], rate:ctx.sampleRate, text, btn, out, label: btn.textContent };
     node.onaudioprocess = e => { if(sayRec) sayRec.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
     source.connect(node); node.connect(ctx.destination);
-    btn.classList.add('rec'); btn.textContent = '■ Listo';
-    out.innerHTML = `<div class="say-msg">Grabando… di <b>${escapeHtml(text)}</b> y toca "Listo".</div>`;
+    btn.classList.add('rec'); btn.textContent = btn.classList.contains('mini') ? '■' : '■ Listo';
+    out.innerHTML = `<div class="say-msg">Grabando… di <b>${escapeHtml(text)}</b> y toca "${btn.classList.contains('mini') ? '■' : 'Listo'}".</div>`;
     sayRec.timer = setTimeout(finishRepeat, 5000);   // máximo 5 segundos
   }catch(err){
     console.error('Micrófono:', err);
@@ -2163,8 +2229,8 @@ async function finishRepeat(){
   try{ rec.source.disconnect(); rec.node.disconnect(); }catch(e){}
   rec.stream.getTracks().forEach(t => t.stop());
   rec.ctx.close().catch(()=>{});
-  rec.btn.classList.remove('rec'); rec.btn.textContent = '🎙 Repítela'; rec.btn.classList.add('busy');
-  const out = document.getElementById('sayResult');
+  rec.btn.classList.remove('rec'); rec.btn.textContent = rec.label; rec.btn.classList.add('busy');
+  const out = rec.out;
   out.innerHTML = '<div class="say-msg">Calificando tu pronunciación…</div>';
   if(micPeak(rec.chunks) < 0.003){
     out.innerHTML = await micSilentHtml((rec.stream.getAudioTracks()[0] || {}).label);

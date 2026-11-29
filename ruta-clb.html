@@ -1603,17 +1603,9 @@ function pickDictationSentence(){
   document.getElementById('dictLevel').textContent = currentDictation.level;
 }
 
-function speakDictation(rate){
+function speakDictation(rate, btn){
   if(!currentDictation) return;
-  if(!('speechSynthesis' in window)){
-    alert('Tu navegador no soporta lectura en voz alta (Web Speech API).');
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(currentDictation.text);
-  u.lang = 'en-US';
-  u.rate = rate || 1;
-  window.speechSynthesis.speak(u);
+  playVoice(currentDictation.text, rate < 1, btn);   // voz de Azure (en-CA), normal o lenta
 }
 
 function normalizeWords(str){
@@ -2163,11 +2155,14 @@ async function authHeaders(){
   return { 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token };
 }
 
-function speakFallback(text, slow){
-  if(!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-CA'; u.rate = slow ? 0.7 : 0.95;
-  speechSynthesis.speak(u);
+// Todas las voces de la app son de Azure. Si Azure no responde, se avisa en el botón
+// (no se usa la voz del navegador).
+function voiceError(btn){
+  if(!btn) return;
+  const label = btn.dataset.label || btn.textContent;
+  btn.dataset.label = label;
+  btn.textContent = '⚠ Sin conexión con la voz';
+  setTimeout(() => { btn.textContent = btn.dataset.label; delete btn.dataset.label; }, 2500);
 }
 
 async function voiceUrl(text, slow){
@@ -2224,9 +2219,10 @@ async function playVoiceLong(text, btn){
     }
   }catch(err){
     console.error('Voz (texto largo):', err);
-    if(!estado.cancel) speakFallback(text, false);
+    if(!estado.cancel){ btn.textContent = estado.label; estado.error = true; }
   }finally{
     if(longPlay === estado){ longPlay = null; btn.textContent = estado.label; }
+    if(estado.error) voiceError(btn);
   }
 }
 
@@ -2238,9 +2234,8 @@ async function playVoice(text, slow, btn){
     voicePlayer = new Audio(url);
     await voicePlayer.play();
   }catch(err){
-    // Si Azure no responde, se usa la voz del navegador para no dejarte sin audio.
     console.error('Voz:', err);
-    speakFallback(text, slow);
+    voiceError(btn);
   }finally{
     if(btn) btn.classList.remove('busy');
   }
@@ -2352,8 +2347,8 @@ document.getElementById('crCheckBtn').onclick = checkCelpipReading;
 document.getElementById('crResetBtn').onclick = renderCelpipReading;
 document.getElementById('crNewBtn').onclick = pickClozePassage;
 
-document.getElementById('dictPlayBtn').onclick = ()=>speakDictation(1);
-document.getElementById('dictSlowBtn').onclick = ()=>speakDictation(0.7);
+document.getElementById('dictPlayBtn').onclick = e=>speakDictation(1, e.currentTarget);
+document.getElementById('dictSlowBtn').onclick = e=>speakDictation(0.7, e.currentTarget);
 document.getElementById('dictNewBtn').onclick = pickDictationSentence;
 document.getElementById('dictCheckBtn').onclick = checkDictation;
 

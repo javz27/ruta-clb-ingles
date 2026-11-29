@@ -286,6 +286,10 @@
   .gq-feedback .ok{color:var(--green);font-weight:600;} .gq-feedback .bad{color:var(--red);font-weight:600;}
   .gq-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
   .gq-score{font-weight:600;color:var(--accent);}
+  .gq-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .gq-info{font-size:14px;color:var(--text-2);}
+  .gq-tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:980px;padding:2px 8px;margin-left:8px;vertical-align:middle;}
+  .gq-tag.fallo{color:var(--red);background:rgba(255,69,58,.12);} .gq-tag.nueva{color:var(--accent);background:rgba(41,151,255,.12);}
 
   /* Revisar */
   .rv-intro{font-size:15px;color:var(--text-2);margin-bottom:18px;line-height:1.5;}
@@ -621,11 +625,15 @@
     <!-- ===================== Gramática ===================== -->
     <div id="panel-grammar" class="panel" style="display:none;">
       <h2 class="page-title">Gramática</h2>
-      <p class="page-sub">Elige tus respuestas y pulsa Corregir. La corrección es inmediata.</p>
+      <p class="page-sub">Rondas cortas de 10 preguntas. Primero salen las que fallaste y las nuevas del agente. Responde las que quieras y pulsa Corregir.</p>
+      <div class="gq-top">
+        <select id="gqTopic" class="mic-select" aria-label="Tema"></select>
+        <span id="gqRoundInfo" class="gq-info"></span>
+      </div>
       <div id="grammarQuiz"></div>
       <div class="gq-actions">
         <button class="add-btn" id="gqCheckBtn">Corregir</button>
-        <button class="add-btn secondary" id="gqResetBtn">Reiniciar</button>
+        <button class="add-btn secondary" id="gqResetBtn">Nueva ronda ↻</button>
         <span id="gqScore" class="gq-score"></span>
       </div>
 
@@ -776,9 +784,57 @@ async function loadGrammarExercises(){
   const { data, error } = await supabaseClient.from('grammar_exercises').select('*').eq('status','approved');
   if(error){ console.error('Supabase: error al cargar grammar_exercises:', error); GRAMMAR_QUESTIONS = []; return; }
   GRAMMAR_QUESTIONS = data.map(row => ({
-    id: row.id, category: row.category || null,
+    id: row.id, category: row.category || null, source: row.source || 'manual',
     prompt: row.question, options: row.options, answer: row.correct_index, explain: row.explanation || ''
   }));
+  await loadGrammarHistory();
+}
+
+/* ---------- Gramática: rondas cortas con prioridad a tus errores ---------- */
+const GRAMMAR_ROUND = 10;
+let grammarRound = [];        // preguntas de la ronda actual
+let grammarTopic = 'all';
+let grammarHistory = {};      // exercise_id -> [acierto más reciente, anterior, ...]
+
+async function loadGrammarHistory(){
+  const { data, error } = await supabaseClient.from('practice_attempts')
+    .select('exercise_id, correct, created_at').eq('exercise_type','grammar')
+    .order('created_at', { ascending:false }).limit(2000);
+  grammarHistory = {};
+  if(error){ console.error('Supabase: error al cargar el historial de gramática:', error); return; }
+  (data || []).forEach(r => { if(r.exercise_id) (grammarHistory[r.exercise_id] = grammarHistory[r.exercise_id] || []).push(r.correct); });
+}
+
+// 0 = la fallaste la última vez · 1 = nueva del agente · 2 = nunca respondida
+// 3 = acertada una vez · 4 = dominada (2 aciertos seguidos)
+function grammarPriority(q){
+  const h = grammarHistory[q.id] || [];
+  if(h.length && !h[0]) return 0;
+  if(!h.length) return q.source === 'agent' ? 1 : 2;
+  return (h.length >= 2 && h[0] && h[1]) ? 4 : 3;
+}
+
+function buildGrammarRound(){
+  const pool = GRAMMAR_QUESTIONS.filter(q => grammarTopic === 'all' || q.category === grammarTopic);
+  grammarRound = pool.map(q => ({ q, p: grammarPriority(q), r: Math.random() }))
+    .sort((a,b) => a.p - b.p || a.r - b.r).slice(0, GRAMMAR_ROUND).map(x => x.q);
+}
+
+function renderGrammarTopics(){
+  const sel = document.getElementById('gqTopic');
+  const cuenta = {};
+  GRAMMAR_QUESTIONS.forEach(q => { if(q.category) cuenta[q.category] = (cuenta[q.category] || 0) + 1; });
+  if(grammarTopic !== 'all' && !cuenta[grammarTopic]) grammarTopic = 'all';
+  sel.innerHTML = `<option value="all">Todos los temas (${GRAMMAR_QUESTIONS.length})</option>` +
+    Object.keys(cuenta).sort((a,b) => a.localeCompare(b, 'es')).map(c =>
+      `<option value="${escapeHtml(c)}" ${c === grammarTopic ? 'selected' : ''}>${escapeHtml(c)} (${cuenta[c]})</option>`).join('');
+  sel.onchange = () => { grammarTopic = sel.value; renderGrammar(); };
+}
+
+// La oración completa con la respuesta correcta en el espacio en blanco.
+function grammarSentence(q){
+  const r = q.options[q.answer];
+  return /_{2,}/.test(q.prompt) ? q.prompt.replace(/_{2,}/, r) : q.prompt + ' ' + r;
 }
 
 // Convierte el texto de un pasaje (con marcadores ___1___, ___2___, ...) y su columna
@@ -1513,9 +1569,24 @@ function renderAll(){
 /* ---------- Gramática ---------- */
 function renderGrammar(){
   const el = document.getElementById('grammarQuiz');
-  el.innerHTML = GRAMMAR_QUESTIONS.map((q,i)=>`
+  renderGrammarTopics();
+  buildGrammarRound();
+  const fallos = grammarRound.filter(q => grammarPriority(q) === 0).length;
+  const nuevas = grammarRound.filter(q => grammarPriority(q) === 1).length;
+  document.getElementById('gqRoundInfo').textContent = grammarRound.length
+    ? `Ronda de ${grammarRound.length}` + (fallos ? ` · ${fallos} que fallaste` : '') + (nuevas ? ` · ${nuevas} nuevas del agente` : '')
+    : '';
+  if(!grammarRound.length){
+    el.innerHTML = '<div class="empty">No hay ejercicios para este tema todavía.</div>';
+    document.getElementById('gqScore').textContent = '';
+    return;
+  }
+  el.innerHTML = grammarRound.map((q,i)=>{
+    const p = grammarPriority(q);
+    const tag = p === 0 ? '<span class="gq-tag fallo">Repaso</span>' : p === 1 ? '<span class="gq-tag nueva">Nueva</span>' : '';
+    return `
     <div class="gq-item" data-qi="${i}">
-      <div class="gq-prompt"><b>${i+1}.</b> ${escapeHtml(q.prompt)}</div>
+      <div class="gq-prompt"><b>${i+1}.</b> ${escapeHtml(q.prompt)}${tag}</div>
       <div class="gq-options">
         ${q.options.map((opt,oi)=>`
           <label class="gq-option">
@@ -1525,8 +1596,8 @@ function renderGrammar(){
         `).join('')}
       </div>
       <div class="gq-feedback" id="gqf${i}"></div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
   document.getElementById('gqScore').textContent = '';
   grammarAttemptSaved = false;
 }
@@ -1534,8 +1605,10 @@ function renderGrammar(){
 function checkGrammar(){
   let correct = 0;
   const attempts = [];
-  GRAMMAR_QUESTIONS.forEach((q,i)=>{
+  let respondidas = 0;
+  grammarRound.forEach((q,i)=>{
     const sel = document.querySelector(`input[name="gq${i}"]:checked`);
+    if(sel) respondidas++;
     const fb = document.getElementById(`gqf${i}`);
     const item = document.querySelector(`.gq-item[data-qi="${i}"]`);
     item.querySelectorAll('.gq-option').forEach((label,oi)=>{
@@ -1544,15 +1617,22 @@ function checkGrammar(){
       else if(sel && parseInt(sel.value,10)===oi) label.classList.add('incorrect');
     });
     if(sel && q.id) attempts.push({ exercise_type:'grammar', exercise_id:q.id, category:q.category, correct: parseInt(sel.value,10)===q.answer });
+    const oir = `<button class="say-btn mini" data-gq-say="${i}" title="Escuchar la oración completa">🔊</button>`;
     if(sel && parseInt(sel.value,10)===q.answer){
       correct++;
-      fb.innerHTML = `<span class="ok">&check; Correcto.</span> ${escapeHtml(q.explain||'')}`;
+      fb.innerHTML = `<span class="ok">&check; Correcto.</span> ${escapeHtml(q.explain||'')} ${oir}`;
     }else{
-      fb.innerHTML = `<span class="bad">&cross; ${sel?'Incorrecto.':'Sin responder.'}</span> Respuesta correcta: <b>${escapeHtml(q.options[q.answer])}</b>. ${escapeHtml(q.explain||'')}`;
+      fb.innerHTML = `<span class="bad">&cross; ${sel?'Incorrecto.':'Sin responder.'}</span> Respuesta correcta: <b>${escapeHtml(q.options[q.answer])}</b>. ${escapeHtml(q.explain||'')} ${oir}`;
     }
   });
-  document.getElementById('gqScore').textContent = `Resultado: ${correct}/${GRAMMAR_QUESTIONS.length}`;
-  if(!grammarAttemptSaved && attempts.length){ grammarAttemptSaved = true; savePracticeAttempts(attempts); }
+  document.querySelectorAll('[data-gq-say]').forEach(b => b.onclick = () => playVoiceLong(grammarSentence(grammarRound[+b.dataset.gqSay]), b));
+  document.getElementById('gqScore').textContent = `Resultado: ${correct}/${respondidas} respondidas` + (respondidas < grammarRound.length ? ` (de ${grammarRound.length})` : '');
+  if(!grammarAttemptSaved && attempts.length){
+    grammarAttemptSaved = true;
+    savePracticeAttempts(attempts);
+    // Actualiza la prioridad local para la próxima ronda sin recargar.
+    attempts.forEach(a => (grammarHistory[a.exercise_id] = grammarHistory[a.exercise_id] || []).unshift(a.correct));
+  }
 }
 
 /* ---------- Lectura CELPIP (cloze) ---------- */
@@ -2204,7 +2284,7 @@ async function playVoiceLong(text, btn){
   }
   const estado = { btn, label: btn.textContent, cancel:false };
   longPlay = estado;
-  btn.textContent = '■ Detener';
+  btn.textContent = btn.classList.contains('mini') ? '■' : '■ Detener';
   const partes = splitForVoice(text);
   try{
     let siguiente = voiceUrl(partes[0], false);
@@ -2341,7 +2421,7 @@ document.getElementById('themeBtn').onclick = () => {
 };
 
 document.getElementById('gqCheckBtn').onclick = checkGrammar;
-document.getElementById('gqResetBtn').onclick = renderGrammar;
+document.getElementById('gqResetBtn').onclick = () => { renderGrammar(); document.getElementById('panel-grammar').scrollIntoView({ behavior:'smooth', block:'start' }); };
 
 document.getElementById('crCheckBtn').onclick = checkCelpipReading;
 document.getElementById('crResetBtn').onclick = renderCelpipReading;

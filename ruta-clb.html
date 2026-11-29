@@ -459,6 +459,7 @@
         <button class="tab" data-tab="dictation">♪ Dictado</button>
         <button class="tab" data-tab="add">＋ Añadir palabra</button>
         <button class="tab" data-tab="list">☰ Mis palabras</button>
+        <button class="tab" data-tab="phrasal">⇢ Phrasal verbs</button>
         <button class="tab" data-tab="reglas">§ Reglas</button>
         <button class="tab" data-tab="irregulars">⇄ Verbos irregulares</button>
         <div class="sep"></div>
@@ -613,6 +614,22 @@
       <p class="page-sub">Todo tu vocabulario, ordenado por próximo repaso.</p>
       <div class="list-actions"><button class="add-btn secondary" id="exportCsvBtn">Exportar CSV</button></div>
       <div class="word-list" id="wordList"></div>
+    </div>
+
+    <!-- ===================== Phrasal verbs ===================== -->
+    <div id="panel-phrasal" class="panel" style="display:none;">
+      <h2 class="page-title">Phrasal verbs</h2>
+      <p class="page-sub">Verbos con preposición o adverbio (<i>get up, fill out</i>). Se guardan como tu vocabulario y también salen en tu repaso diario de Repasar.</p>
+      <div class="form-grid">
+        <div class="field"><label>Phrasal verb</label><input id="pvEn" placeholder="e.g. fill out"></div>
+        <div class="field"><label>Significado</label><input id="pvEs" placeholder="ej. llenar (un formulario)"></div>
+        <div class="field"><label>Pronunciación (opcional)</label><input id="pvIpa" placeholder="/fɪl aʊt/"></div>
+        <div class="field"><label>Frase de ejemplo</label><input id="pvEx" placeholder="Please fill out this form."></div>
+      </div>
+      <button class="add-btn" id="pvAddBtn">Guardar phrasal verb</button>
+      <div class="route-label" style="margin-top:32px;"><span>Tus phrasal verbs</span><span id="pvCount"></span></div>
+      <div class="field" style="margin-bottom:14px;max-width:420px;"><input id="pvSearch" placeholder="Buscar por inglés o significado…"></div>
+      <div class="word-list" id="pvList"></div>
     </div>
 
     <!-- ===================== Revisar ===================== -->
@@ -1087,7 +1104,7 @@ function renderHome(){
 }
 
 /* ---------- Navegación ---------- */
-const PANELS = ['home','review','add','list','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
+const PANELS = ['home','review','add','list','phrasal','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
 
 async function goTo(tab){
   document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
@@ -1097,6 +1114,7 @@ async function goTo(tab){
   if(tab === 'home'){ renderStats(); await loadPendingExercises(); loadHomeData(); }
   if(tab === 'review') renderReview();
   if(tab === 'list'){ await loadWords(); renderList(); }
+  if(tab === 'phrasal') renderPhrasal();
   if(tab === 'writing'){ await loadErrorLog(); renderErrorHistory(); }
   if(tab === 'speaking') loadSpeakingHistory();
   if(tab !== 'speaking' && spRec){ spStop(true); renderSpeakingIdle(); }
@@ -1535,8 +1553,9 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; 
 
 function renderList(){
   const el = document.getElementById('wordList');
-  if(words.length===0){ el.innerHTML = '<div class="empty">Aún no has añadido palabras.</div>'; return; }
-  const sorted = [...words].sort((a,b)=>a.due-b.due);
+  const vocab = words.filter(w => !isPhrasal(w));
+  if(vocab.length===0){ el.innerHTML = '<div class="empty">Aún no has añadido palabras.</div>'; return; }
+  const sorted = [...vocab].sort((a,b)=>a.due-b.due);
   el.innerHTML = sorted.map(w=>`
     <div class="word-row">
       <div>
@@ -1564,6 +1583,64 @@ function renderAll(){
   renderStats();
   renderReview();
   renderList();
+  renderPhrasal();
+}
+
+/* ---------- Phrasal verbs (misma tabla "words", categoría fija) ---------- */
+const PHRASAL_CAT = 'Phrasal verb';
+function isPhrasal(w){ return (w.cat || '').toLowerCase() === PHRASAL_CAT.toLowerCase(); }
+
+function renderPhrasal(){
+  const el = document.getElementById('pvList');
+  if(!el) return;
+  const f = (document.getElementById('pvSearch').value || '').trim().toLowerCase();
+  const todos = words.filter(isPhrasal).sort((a,b) => a.en.localeCompare(b.en));
+  document.getElementById('pvCount').textContent = todos.length ? todos.length + (todos.length === 1 ? ' guardado' : ' guardados') : '';
+  const list = f ? todos.filter(w => w.en.toLowerCase().includes(f) || w.es.toLowerCase().includes(f)) : todos;
+  if(!list.length){ el.innerHTML = `<div class="empty">${todos.length ? 'No se encontraron phrasal verbs.' : 'Aún no tienes phrasal verbs. Agrega el primero arriba.'}</div>`; return; }
+  el.innerHTML = list.map(w => `
+    <div class="word-row" style="flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;">
+        <div class="en">${escapeHtml(w.en)} ${w.ipa ? `<span style="color:var(--caption);font-weight:400;font-size:14px;">${escapeHtml(w.ipa)}</span>` : ''}</div>
+        <div class="es">${escapeHtml(w.es)}</div>
+        ${w.example ? `<div class="es" style="font-style:italic;margin-top:2px;">“${escapeHtml(w.example)}”</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;white-space:nowrap;">
+        <button class="say-btn mini" data-pv="${w.id}" data-act="n" title="Escuchar">🔊</button><button class="say-btn mini" data-pv="${w.id}" data-act="l" title="Escuchar despacio">🐢</button><button class="say-btn mini" data-pv="${w.id}" data-act="r" title="Repítelo y recibe un puntaje">🎙</button>${w.example ? `<button class="say-btn mini" data-pv="${w.id}" data-act="e" title="Escuchar el ejemplo">💬</button>` : ''}
+        <button class="del" data-pvdel="${w.id}" title="Eliminar">&times;</button>
+      </div>
+      <div class="say-result" style="margin:8px 0 0;max-width:none;flex-basis:100%;display:none;"></div>
+    </div>`).join('');
+  el.querySelectorAll('button[data-pv]').forEach(b => b.onclick = () => {
+    const w = words.find(x => x.id === b.dataset.pv); if(!w) return;
+    if(b.dataset.act === 'r'){
+      const out = b.closest('.word-row').querySelector('.say-result');
+      out.style.display = 'block';
+      repeatWord(w.en, b, out);
+    }else if(b.dataset.act === 'e') playVoiceLong(w.example, b);
+    else playVoice(w.en, b.dataset.act === 'l', b);
+  });
+  el.querySelectorAll('button[data-pvdel]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.pvdel;
+    const { error } = await supabaseClient.from('words').delete().eq('id', id);
+    if(error){ console.error('Supabase: error al eliminar el phrasal verb:', error); alert('No se pudo eliminar.'); return; }
+    words = words.filter(w => w.id !== id);
+    renderAll();
+  });
+}
+
+async function addPhrasal(){
+  const en = document.getElementById('pvEn').value.trim();
+  const es = document.getElementById('pvEs').value.trim();
+  if(!en || !es){ alert('Escribe al menos el phrasal verb y su significado.'); return; }
+  if(words.some(w => isPhrasal(w) && w.en.toLowerCase() === en.toLowerCase())){ alert('Ya tienes guardado ese phrasal verb.'); return; }
+  const rec = newWordRecord({ en, es, cat: PHRASAL_CAT,
+    ipa: document.getElementById('pvIpa').value.trim(), example: document.getElementById('pvEx').value.trim() });
+  const { data, error } = await supabaseClient.from('words').insert(wordToRow(rec)).select().single();
+  if(error){ console.error('Supabase: error al guardar el phrasal verb:', error); alert('No se pudo guardar en Supabase.'); return; }
+  words.push(rowToWord(data));
+  ['pvEn','pvEs','pvIpa','pvEx'].forEach(id => document.getElementById(id).value = '');
+  renderAll();
 }
 
 /* ---------- Gramática ---------- */
@@ -2325,6 +2402,7 @@ function sayColor(v){ return v >= 80 ? 'var(--green)' : v >= 60 ? 'var(--orange)
 
 async function repeatWord(text, btn, out){
   out = out || document.getElementById('sayResult');
+  text = text.replace(/[()\/]/g, ' ').replace(/\s+/g, ' ').trim();   // "sign up (for)" -> "sign up for"
   if(sayRec){ finishRepeat(); return; }          // segundo toque: terminar antes
   try{
     const stream = await getMicStream();
@@ -2445,6 +2523,8 @@ document.getElementById('irregShuffleBtn').onclick = ()=>{ shuffleIrregulars(); 
 document.getElementById('irregSearch').oninput = (e)=>renderIrregularList(e.target.value);
 
 document.getElementById('exportCsvBtn').onclick = exportCSV;
+document.getElementById('pvAddBtn').onclick = addPhrasal;
+document.getElementById('pvSearch').oninput = renderPhrasal;
 
 document.getElementById('gradeRow').addEventListener('click', (e)=>{
   const btn = e.target.closest('.grade-btn');

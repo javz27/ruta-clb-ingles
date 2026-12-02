@@ -114,6 +114,9 @@
   .more-menu .tab{text-align:left;width:100%;padding:10px 14px;}
   .more-menu.glass{background:var(--card);}
   .dock.glass{background:var(--glass-strong);}
+  .voice-pick{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:14px;color:var(--text-2);}
+  .voice-pick label{white-space:nowrap;}
+  .voice-pick select{flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--text);}
   .more-menu .sep{height:1px;background:var(--line);margin:4px 8px;}
   .more-menu .danger{color:var(--red);}
   @keyframes pop-in{from{opacity:0;transform:translateY(-6px) scale(.97);}to{opacity:1;transform:none;}}
@@ -562,6 +565,10 @@
         <button class="tab" data-tab="reglas">§ Reglas</button>
         <button class="tab" data-tab="irregulars">⇄ Verbos irregulares</button>
         <div class="sep"></div>
+        <div class="voice-pick">
+          <label for="voiceSelect">🗣 Voz</label>
+          <select id="voiceSelect"></select>
+        </div>
         <button class="tab" id="themeBtn">◐ Modo claro / oscuro</button>
         <button class="tab danger" id="logoutBtn">Cerrar sesión</button>
       </div>
@@ -2472,11 +2479,34 @@ function voiceError(btn){
   setTimeout(() => { btn.textContent = btn.dataset.label; delete btn.dataset.label; }, 2500);
 }
 
+/* Voz elegida (se recuerda en este navegador). La lista coincide con la del servidor. */
+const VOICES = [
+  ['en-CA-ClaraNeural','Clara · mujer · Canadá'], ['en-CA-LiamNeural','Liam · hombre · Canadá'],
+  ['en-US-AvaNeural','Ava · mujer · EE. UU.'], ['en-US-JennyNeural','Jenny · mujer · EE. UU.'],
+  ['en-US-AndrewNeural','Andrew · hombre · EE. UU.'], ['en-US-GuyNeural','Guy · hombre · EE. UU.'],
+  ['en-GB-SoniaNeural','Sonia · mujer · Reino Unido'], ['en-GB-RyanNeural','Ryan · hombre · Reino Unido']
+];
+const VOICE_KEY = 'clbpath-voz';
+function currentVoice(){
+  let v = null; try{ v = localStorage.getItem(VOICE_KEY); }catch(e){}
+  return VOICES.some(x => x[0] === v) ? v : VOICES[0][0];
+}
+function initVoiceSelect(){
+  const sel = document.getElementById('voiceSelect');
+  const v = currentVoice();
+  sel.innerHTML = VOICES.map(([id, label]) => `<option value="${id}" ${id === v ? 'selected' : ''}>${label}</option>`).join('');
+  sel.onchange = () => {
+    try{ localStorage.setItem(VOICE_KEY, sel.value); }catch(e){}
+    playVoice("Hi! This is my voice. Let's practise English together.", false, null);   // muestra de la voz nueva
+  };
+}
+
 async function voiceUrl(text, slow){
-  const key = (slow ? 'L|' : 'N|') + text;
+  const voz = currentVoice();
+  const key = voz + '|' + (slow ? 'L|' : 'N|') + text;
   let url = voiceCache.get(key);
   if(!url){
-    const resp = await fetch(VOICE_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ texto:text, lenta:slow }) });
+    const resp = await fetch(VOICE_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ texto:text, lenta:slow, voz }) });
     if(!resp.ok) throw new Error((await resp.json().catch(()=>({}))).error || ('Error ' + resp.status));
     url = URL.createObjectURL(await resp.blob());
     voiceCache.set(key, url);
@@ -3045,6 +3075,7 @@ document.getElementById('irregSearch').oninput = (e)=>renderIrregularList(e.targ
 
 document.getElementById('exportCsvBtn').onclick = exportCSV;
 document.getElementById('pvAddBtn').onclick = addPhrasal;
+initVoiceSelect();
 document.getElementById('vcPlay').onclick = () => { if(!(vcPlayer && vcReady)) return; vcPlayer.getPlayerState() === YT.PlayerState.PLAYING ? vcPlayer.pauseVideo() : vcPlayer.playVideo(); };
 document.getElementById('vcBack5').onclick = () => vcSeek(vcNow() - 5, true);
 document.getElementById('vcScrub').onclick = e => {

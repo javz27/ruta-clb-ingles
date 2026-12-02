@@ -3465,7 +3465,8 @@ function lrStopAll(){ lrStopReading(); lrClosePop(); lrFlushTime(); clearInterva
 /* --- Tarjeta de palabra --- */
 async function lrApi(body){
   const resp = await fetch(LECTURA_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify(body) });
-  const d = await resp.json().catch(() => ({ error: 'Respuesta no válida.' }));
+  if(resp.status === 404) throw new Error('Esta función aún no está publicada en Azure. Corre "bash publicar.sh" en tu Mac.');
+  const d = await resp.json().catch(() => ({ error: 'El servidor no respondió bien. Inténtalo de nuevo en un momento.' }));
   if(!resp.ok) throw new Error(d.error || ('Error ' + resp.status));
   return d;
 }

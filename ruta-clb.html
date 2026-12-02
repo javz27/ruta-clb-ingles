@@ -115,6 +115,7 @@
   .more-menu.glass{background:var(--card);}
   .dock.glass{background:var(--glass-strong);}
   .voice-pick{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:14px;color:var(--text-2);}
+  .link-btn{background:none;border:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:4px;}
   .voice-pick label{white-space:nowrap;}
   .voice-pick select{flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--text);}
   .more-menu .sep{height:1px;background:var(--line);margin:4px 8px;}
@@ -625,6 +626,24 @@
     </div>
     <button class="add-btn" id="loginBtn">Iniciar sesión</button>
     <div id="loginError" style="color:var(--red);font-size:14px;margin-top:10px;text-align:center;"></div>
+    <div style="text-align:center;margin-top:14px;"><button class="link-btn" id="forgotBtn">¿Olvidaste tu contraseña?</button></div>
+    <div id="forgotBox" style="display:none;margin-top:12px;">
+      <p class="page-sub" style="font-size:14px;margin:0 0 10px;">Escribe tu correo arriba y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <button class="add-btn secondary" id="forgotSend" style="width:100%;">Enviar enlace</button>
+      <div id="forgotMsg" style="font-size:14px;margin-top:10px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <div id="pwScreen" class="login glass" style="display:none;">
+    <div style="text-align:center;margin-bottom:22px;">
+      <span class="logo" style="display:inline-block;width:44px;height:44px;border-radius:13px;margin-bottom:14px;"></span>
+      <h1 id="pwTitle">Crea tu contraseña</h1>
+      <p class="page-sub" style="margin:0;" id="pwSub">Bienvenido a CLB Path. Elige una contraseña para entrar desde cualquier dispositivo.</p>
+    </div>
+    <div class="field"><label>Contraseña nueva</label><input id="pwNew" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+    <div class="field"><label>Repítela</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
+    <button class="add-btn" id="pwSave">Guardar y entrar</button>
+    <div id="pwError" style="color:var(--red);font-size:14px;margin-top:10px;text-align:center;"></div>
   </div>
 
   <div id="appContent" style="display:none;">
@@ -695,7 +714,7 @@
             </div>
           </div>
           <div>
-            <div class="route-label" style="margin:0;"><span>CLB 1</span><span id="routePct">0%</span><span>Meta CLB 7</span></div>
+            <div class="route-label" style="margin:0;"><span>CLB 1</span><span id="routePct">0%</span><span id="routeGoal">Meta CLB 7</span></div>
             <div class="clb-path" id="routeStations"></div>
             <div id="routeFill" style="display:none;"></div>
           </div>
@@ -1058,6 +1077,10 @@
 // --- Configuración de Supabase ---
 const SUPABASE_URL = 'https://rponjrezlflyclshhgpl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_AGI27HOQaQmLvWFEq9jTgQ_c7CO2MP0';
+const AUTH_LINK = (() => {   // enlace de invitación o de "olvidé mi contraseña"
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  return { type: h.get('type'), error: h.get('error_description') };
+})();
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // Convierte una fila de la tabla "words" al formato interno que usa la app.
@@ -1290,8 +1313,8 @@ const WRITING_CATEGORY_NAMES = {
 
 async function loadHomeData(){
   try{
-    const { data: perfil } = await supabaseClient.from('learner_profile').select('current_level, level_updated_at').maybeSingle();
-    if(perfil){ homeData.level = perfil.current_level; homeData.levelSince = perfil.level_updated_at; }
+    const { data: perfil } = await supabaseClient.from('learner_profile').select('current_level, level_updated_at, target_clb, display_name').maybeSingle();
+    if(perfil){ homeData.level = perfil.current_level; homeData.levelSince = perfil.level_updated_at; homeData.goal = perfil.target_clb || 7; homeData.name = perfil.display_name || null; }
 
     let q = supabaseClient.from('practice_attempts').select('correct').eq('exercise_type','grammar')
       .order('created_at', { ascending:false }).limit(LEVEL_WINDOW);
@@ -1332,7 +1355,8 @@ function formatRunTime(iso){
 function renderHome(){
   const h = new Date().getHours();
   const saludo = h < 5 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-  const nombre = currentUser && currentUser.user_metadata && (currentUser.user_metadata.first_name || currentUser.user_metadata.full_name);
+  const nombre = homeData.name || (currentUser && currentUser.user_metadata && (currentUser.user_metadata.first_name || currentUser.user_metadata.full_name));
+  document.getElementById('routeGoal').textContent = 'Meta CLB ' + (homeData.goal || 7);
   document.getElementById('homeGreeting').innerHTML = nombre
     ? `${saludo}, <span class="grad">${escapeHtml(String(nombre).split(' ')[0])}.</span>`
     : `<span class="grad">${saludo}.</span>`;
@@ -3868,8 +3892,48 @@ async function startApp(){
 
 function showLogin(){
   document.getElementById('appContent').style.display = 'none';
+  document.getElementById('pwScreen').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'block';
 }
+
+function showPasswordScreen(tipo){
+  document.getElementById('appContent').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('pwScreen').style.display = 'block';
+  if(tipo === 'recovery'){
+    document.getElementById('pwTitle').textContent = 'Nueva contraseña';
+    document.getElementById('pwSub').textContent = 'Escribe tu contraseña nueva para volver a entrar.';
+  }
+}
+
+document.getElementById('pwSave').onclick = async () => {
+  const a = document.getElementById('pwNew').value, b = document.getElementById('pwNew2').value;
+  const err = document.getElementById('pwError'); err.textContent = '';
+  if(a.length < 8){ err.textContent = 'Usa al menos 8 caracteres.'; return; }
+  if(a !== b){ err.textContent = 'Las dos contraseñas no coinciden.'; return; }
+  const btn = document.getElementById('pwSave'); btn.disabled = true;
+  const { error } = await supabaseClient.auth.updateUser({ password: a });
+  btn.disabled = false;
+  if(error){ err.textContent = 'No se pudo guardar: ' + error.message; return; }
+  document.getElementById('pwNew').value = ''; document.getElementById('pwNew2').value = '';
+  history.replaceState(null, '', location.pathname + location.search);
+  document.getElementById('pwScreen').style.display = 'none';
+  await startApp();
+};
+
+document.getElementById('forgotBtn').onclick = () => {
+  const box = document.getElementById('forgotBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+};
+document.getElementById('forgotSend').onclick = async () => {
+  const email = document.getElementById('loginEmail').value.trim(), msg = document.getElementById('forgotMsg');
+  if(!email){ msg.style.color = 'var(--red)'; msg.textContent = 'Escribe tu correo arriba.'; return; }
+  const btn = document.getElementById('forgotSend'); btn.disabled = true;
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  btn.disabled = false;
+  msg.style.color = error ? 'var(--red)' : 'var(--green)';
+  msg.textContent = error ? 'No se pudo enviar: ' + error.message : 'Listo. Revisa tu correo (y la carpeta de spam) y abre el enlace.';
+};
 
 document.getElementById('loginBtn').onclick = async ()=>{
   const email = document.getElementById('loginEmail').value.trim();
@@ -3891,13 +3955,17 @@ document.getElementById('logoutBtn').onclick = async ()=>{
   showLogin();
 };
 
+supabaseClient.auth.onAuthStateChange(evento => { if(evento === 'PASSWORD_RECOVERY') showPasswordScreen('recovery'); });
+
 (async function init(){
   const { data: { session } } = await supabaseClient.auth.getSession();
   if(session){
     currentUser = session.user;
-    await startApp();
+    if(AUTH_LINK.type === 'invite' || AUTH_LINK.type === 'recovery') showPasswordScreen(AUTH_LINK.type);
+    else await startApp();
   }else{
     showLogin();
+    if(AUTH_LINK.error) document.getElementById('loginError').textContent = 'El enlace no es válido o ya venció. Pide uno nuevo con "¿Olvidaste tu contraseña?".';
   }
 })();
 </script>

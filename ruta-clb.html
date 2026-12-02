@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="CLB Path">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
   /* =====================================================================
      CLB Path — Sistema visual (oscuro por defecto + claro)
@@ -487,6 +487,95 @@
   .vc-watch{display:inline-block;margin-top:10px;font-size:14px;color:var(--accent);cursor:pointer;background:none;border:none;font-family:inherit;}
   @media (max-width:900px){ .vc-studio{grid-template-columns:1fr;} .vc-side{position:static;} }
   @media (max-width:520px){ .vc-index .term{font-size:30px;} .vc-index textarea{font-size:21px;} .vc-big .vc-fc{height:260px;} .vc-big .vc-face .t{font-size:42px;margin-top:56px;} }
+  /* ---------- Lecturas ---------- */
+  :root{ --lr-page:#f7f3ea; --lr-ink:#2b2620; --lr-soft:#7a705f; --lr-serif:'Literata',Georgia,'Times New Roman',serif; }
+  .lr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+  .lr-stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;}
+  .lr-stat .n{font-size:28px;font-weight:600;letter-spacing:-.02em;} .lr-stat .n small{font-size:14px;color:var(--caption);font-weight:500;}
+  .lr-stat .l{font-size:13px;color:var(--text-2);}
+  .lr-shelf{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:22px;}
+  .lr-book{flex:0 0 150px;cursor:pointer;transition:transform .25s var(--spring);position:relative;}
+  .lr-book:hover{transform:translateY(-4px);}
+  .lr-cover{height:212px;border-radius:6px 12px 12px 6px;position:relative;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    box-shadow:0 16px 34px rgba(0,0,0,.5), inset 6px 0 0 rgba(0,0,0,.18);}
+  .lr-cover .ct{font-family:var(--lr-serif);font-weight:600;font-size:18px;line-height:1.18;color:#fff;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
+  .lr-cover .ca{font-size:12px;color:rgba(255,255,255,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lr-cover .fmt{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:980px;color:#fff;}
+  .lr-book.active .lr-cover{outline:2px solid var(--accent);outline-offset:3px;}
+  .lr-book .bmeta{font-size:12px;color:var(--text-2);margin-top:10px;}
+  .lr-book .del{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.55);color:#fff;width:26px;height:26px;font-size:16px;margin:0;opacity:0;transition:opacity .2s;z-index:2;}
+  .lr-book:hover .del{opacity:1;} @media (hover:none){ .lr-book .del{opacity:1;} }
+  .lr-pbar{height:4px;background:var(--card-2);border-radius:980px;margin-top:6px;overflow:hidden;} .lr-pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));}
+  .lr-add{flex:0 0 150px;height:212px;border:1.5px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--accent);
+    font-weight:600;font-size:14px;background:var(--card);cursor:pointer;padding:12px;}
+  .lr-add span{font-size:30px;} .lr-add small{color:var(--caption);font-weight:400;font-size:12px;}
+  .lr-reader{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start;}
+  .lr-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .lr-bar .title{font-weight:600;font-size:15px;margin-right:auto;min-width:0;} .lr-bar .title small{display:block;color:var(--caption);font-weight:400;font-size:13px;}
+  .lr-tool{font:inherit;font-size:13px;font-weight:500;padding:7px 12px;border-radius:980px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:transform .2s var(--spring);}
+  .lr-tool:active{transform:scale(.96);} .lr-tool.on{background:rgba(41,151,255,.18);border-color:rgba(41,151,255,.5);color:#7cc0ff;}
+  .lr-page{background:var(--lr-page);color:var(--lr-ink);border-radius:18px;padding:40px clamp(20px,5vw,60px) 26px;box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative;min-height:360px;touch-action:pan-y;}
+  .lr-page.dark{background:#141416;color:#e8e3d8;}
+  .lr-chap{font-family:var(--lr-serif);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9a8f7c;margin-bottom:14px;}
+  .lr-para{display:grid;grid-template-columns:1fr;gap:22px;margin-bottom:16px;}
+  .lr-page.split .lr-para{grid-template-columns:1fr 1fr;}
+  .lr-en{font-family:var(--lr-serif);font-size:var(--lr-fs,20px);line-height:1.75;word-wrap:break-word;}
+  .lr-en.h{font-weight:600;font-size:calc(var(--lr-fs,20px) + 6px);line-height:1.3;}
+  .lr-es{font-family:var(--lr-serif);font-size:calc(var(--lr-fs,20px) - 3px);line-height:1.7;color:var(--lr-soft);border-left:3px solid #e6dfcf;padding-left:16px;display:none;}
+  .lr-page.dark .lr-es{color:#a49c8c;border-color:#2a2a2e;}
+  .lr-page.split .lr-es{display:block;} .lr-page.split.hidees .lr-es{filter:blur(6px);cursor:pointer;transition:filter .2s;}
+  .lr-page.split.hidees .lr-es:hover,.lr-page.split.hidees .lr-es.peek{filter:none;}
+  .lw{cursor:pointer;border-radius:4px;transition:background .15s;}
+  .lw:hover{background:rgba(41,151,255,.14);}
+  .lw.saved{background:rgba(255,159,10,.22);border-bottom:2px solid var(--orange);}
+  .lw.sel{background:rgba(41,151,255,.3);}
+  .ls.reading{background:rgba(48,209,88,.22);border-radius:4px;box-shadow:0 0 0 3px rgba(48,209,88,.22);}
+  .lr-foot{display:flex;align-items:center;gap:12px;margin-top:24px;padding-top:14px;border-top:1px solid rgba(0,0,0,.08);font-size:13px;color:#8a8070;}
+  .lr-page.dark .lr-foot{border-color:rgba(255,255,255,.08);}
+  .lr-foot .track{flex:1;height:5px;background:rgba(0,0,0,.08);border-radius:980px;overflow:hidden;} .lr-foot .track i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));}
+  .lr-foot button{font:inherit;font-size:15px;border:1px solid rgba(0,0,0,.14);background:transparent;color:inherit;border-radius:980px;padding:5px 13px;cursor:pointer;}
+  .lr-page.dark .lr-foot button{border-color:rgba(255,255,255,.18);}
+  .lr-pop{position:absolute;z-index:20;width:330px;max-width:calc(100% - 24px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop-in .3s var(--spring);}
+  .lr-pop .h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-right:22px;} .lr-pop .h b{font-size:22px;} .lr-pop .ipa{color:var(--caption);font-size:14px;}
+  .lr-pop .kind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--violet);margin-top:2px;}
+  .lr-pop .def{margin:10px 0 4px;font-size:15px;line-height:1.45;} .lr-pop .tr{color:var(--text-2);font-size:15px;}
+  .lr-pop .ctx{margin-top:10px;font-size:13px;color:var(--text-2);background:var(--card-2);border-radius:12px;padding:8px 10px;line-height:1.45;font-style:italic;max-height:96px;overflow:auto;}
+  .lr-pop .ctx mark{background:rgba(255,159,10,.28);color:inherit;border-radius:3px;padding:0 2px;font-style:normal;}
+  .lr-pop .sentr{margin-top:10px;font-size:14px;border-left:3px solid var(--accent);padding-left:10px;line-height:1.45;}
+  .lr-pop .acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+  .lr-pop .x{position:absolute;top:8px;right:12px;background:none;border:none;color:var(--caption);font-size:22px;cursor:pointer;}
+  .lr-btn{font:inherit;font-size:13px;font-weight:600;padding:8px 13px;border-radius:980px;border:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--violet));}
+  .lr-btn.ghost{background:var(--card-2);color:var(--text);border:1px solid var(--line);font-weight:500;}
+  .lr-btn.done{background:rgba(48,209,88,.16);color:var(--green);border:1px solid rgba(48,209,88,.45);}
+  .lr-btn:disabled{opacity:.55;}
+  .lr-skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--card-2),#2e2e34,var(--card-2));background-size:200% 100%;animation:lrShimmer 1.2s infinite;margin:8px 0;}
+  @keyframes lrShimmer{to{background-position:-200% 0;}}
+  .lr-side{position:sticky;top:86px;display:flex;flex-direction:column;gap:14px;}
+  .lr-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;}
+  .lr-panel h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center;}
+  .lr-panel h3 small{font-size:12px;color:var(--caption);font-weight:500;}
+  .lr-panel > p{margin:0 0 10px;color:var(--text-2);font-size:14px;line-height:1.45;}
+  .lr-vlist{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;}
+  .lr-vitem{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--card-2);border-radius:12px;font-size:14px;}
+  .lr-vitem span{color:var(--text-2);font-size:13px;text-align:right;}
+  .lr-panel textarea{width:100%;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--text);resize:vertical;min-height:90px;}
+  .lr-fb{margin-top:10px;font-size:14px;line-height:1.5;}
+  .lr-fb .wa-err{margin-bottom:8px;}
+  .lr-modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;}
+  .lr-modal.show{display:flex;}
+  .lr-mbox{width:100%;max-width:540px;max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;animation:pop-in .35s var(--spring);}
+  .lr-mbox h3{margin:0 0 4px;} .lr-mbox .q{margin:18px 0 8px;font-weight:600;line-height:1.4;}
+  .lr-opt{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 14px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--text);cursor:pointer;}
+  .lr-opt.ok{border-color:var(--green);background:rgba(48,209,88,.14);} .lr-opt.bad{border-color:var(--red);background:rgba(255,69,58,.12);}
+  .lr-exp{font-size:14px;color:var(--text-2);margin:4px 0 0;}
+  .lr-msg{font-size:14px;color:var(--text-2);margin-top:8px;}
+  @media (max-width:960px){ .lr-reader{grid-template-columns:1fr;} .lr-side{position:static;} .lr-stats{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:640px){
+    .lr-page.split .lr-para{grid-template-columns:1fr;gap:8px;}
+    .lr-page{padding:28px 18px 20px;border-radius:14px;}
+    .lr-pop{position:fixed;left:10px !important;right:10px;top:auto !important;bottom:86px;width:auto;max-width:none;max-height:62vh;overflow:auto;}
+  }
   @media (max-width:860px){ .nav-tabs .tab.wide{display:none;} }
   @media (max-width:734px){
     .wrap{padding:74px 16px 116px;}
@@ -550,6 +639,7 @@
       <button class="tab wide" data-tab="writing">Escritura</button>
       <button class="tab wide" data-tab="speaking">Speaking</button>
       <button class="tab wide" data-tab="videoclass">VideoClass</button>
+      <button class="tab wide" data-tab="lecturas">Lecturas</button>
       <button class="tab" data-tab="revisar">Revisar<span class="rv-badge" data-badge="revisar"></span></button>
     </div>
     <div class="more">
@@ -562,6 +652,7 @@
         <button class="tab" data-tab="list">☰ Mis palabras</button>
         <button class="tab" data-tab="phrasal">⇢ Phrasal verbs</button>
         <button class="tab" data-tab="videoclass">▶ VideoClass</button>
+        <button class="tab" data-tab="lecturas">📖 Lecturas</button>
         <button class="tab" data-tab="reglas">§ Reglas</button>
         <button class="tab" data-tab="irregulars">⇄ Verbos irregulares</button>
         <div class="sep"></div>
@@ -720,6 +811,60 @@
       <p class="page-sub">Todo tu vocabulario, ordenado por próximo repaso.</p>
       <div class="list-actions"><button class="add-btn secondary" id="exportCsvBtn">Exportar CSV</button></div>
       <div class="word-list" id="wordList"></div>
+    </div>
+
+    <!-- ===================== Lecturas ===================== -->
+    <div id="panel-lecturas" class="panel" style="display:none;">
+      <h2 class="page-title"><span class="vc-title">Lecturas</span></h2>
+      <p class="page-sub">Tus libros y artículos en PDF o EPUB. Toca cualquier palabra para entenderla y guardarla en tu repaso; traduce solo cuando lo necesites y escucha la página con tu voz.</p>
+      <div class="lr-stats" id="lrStats"></div>
+      <div class="route-label"><span>Tu biblioteca</span><span id="lrUploadMsg"></span></div>
+      <div class="lr-shelf" id="lrShelf"></div>
+      <input type="file" id="lrFile" accept=".pdf,.epub,application/pdf,application/epub+zip" style="display:none;">
+      <div id="lrReaderWrap" style="display:none;">
+        <div class="lr-reader">
+          <div>
+            <div class="lr-bar">
+              <div class="title" id="lrTitle"></div>
+              <button class="lr-tool" id="lrRead">🔊 Leer en voz alta</button>
+              <button class="lr-tool" id="lrSplit">🌐 Traducir página</button>
+              <button class="lr-tool" id="lrHide" style="display:none;">🙈 Ocultar traducción</button>
+              <button class="lr-tool" id="lrFont" title="Tamaño de letra">Aa</button>
+              <button class="lr-tool" id="lrTheme" title="Página clara u oscura">◐</button>
+            </div>
+            <div class="lr-page" id="lrPage">
+              <div class="lr-chap" id="lrChap"></div>
+              <div id="lrText"></div>
+              <div class="lr-foot">
+                <button id="lrPrev" title="Página anterior">‹</button>
+                <span id="lrPageNum"></span><div class="track"><i id="lrTrack"></i></div><span id="lrPct"></span>
+                <button id="lrNext" title="Página siguiente">›</button>
+              </div>
+            </div>
+          </div>
+          <aside class="lr-side">
+            <div class="lr-panel">
+              <h3>Palabras de este libro <small id="lrVcount">0</small></h3>
+              <div class="lr-vlist" id="lrVlist"></div>
+            </div>
+            <div class="lr-panel">
+              <h3>Comprueba lo que leíste</h3>
+              <p>Un mini-quiz sobre las últimas páginas y un resumen corto que la IA corrige como en Escritura.</p>
+              <button class="lr-btn" id="lrQuizBtn">📝 Mini-quiz</button>
+              <div style="height:12px"></div>
+              <textarea id="lrSum" placeholder="Resume en inglés lo que leíste, en 3 o 4 líneas…"></textarea>
+              <div style="height:8px"></div>
+              <button class="lr-btn ghost" id="lrSumBtn">✨ Corregir resumen</button>
+              <div class="lr-fb" id="lrFb"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="lr-modal" id="lrQuiz"><div class="lr-mbox">
+        <h3>Mini-quiz</h3><div style="color:var(--text-2);font-size:14px;" id="lrQuizSub">Preguntas sobre lo que acabas de leer.</div>
+        <div id="lrQbody"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="lr-btn ghost" id="lrQuizClose">Cerrar</button></div>
+      </div></div>
     </div>
 
     <!-- ===================== VideoClass ===================== -->
@@ -1256,7 +1401,7 @@ function renderHome(){
 }
 
 /* ---------- Navegación ---------- */
-const PANELS = ['home','review','add','list','phrasal','videoclass','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
+const PANELS = ['home','review','add','list','phrasal','videoclass','lecturas','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
 
 async function goTo(tab){
   document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
@@ -1268,6 +1413,8 @@ async function goTo(tab){
   if(tab === 'list'){ await loadWords(); renderList(); }
   if(tab === 'phrasal') renderPhrasal();
   if(tab === 'videoclass') renderVideoClass();
+  if(tab === 'lecturas') renderLecturas();
+  else if(lrBook){ lrStopReading(); lrClosePop(); lrFlushTime(); }
   else if(vcPlayer && vcReady){ try{ vcPlayer.pauseVideo(); }catch(e){} vcSavePosition(true); }
   if(tab === 'writing'){ await loadErrorLog(); renderErrorHistory(); }
   if(tab === 'speaking') loadSpeakingHistory();
@@ -3009,6 +3156,536 @@ function renderVideoClass(){
   if(!vcLesson && vcLessons.length) vcOpen(vcLessons[0]);
 }
 
+/* ---------- Lecturas: libros PDF/EPUB con vocabulario, traducción y voz ---------- */
+const LECTURA_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/lectura';
+const LR_LIBS = {
+  pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+};
+const LR_COLORS = ['linear-gradient(160deg,#1e3a5f,#3a6ea5)','linear-gradient(160deg,#5b2a86,#a0457e)','linear-gradient(160deg,#0f5132,#2f8f5b)',
+  'linear-gradient(160deg,#7a3e00,#c77d1a)','linear-gradient(160deg,#3a0ca3,#4895ef)','linear-gradient(160deg,#5c1a1b,#b23a48)'];
+const LR_PAGE_CHARS = 1600;       // tamaño de "página" para EPUB (el PDF usa sus páginas reales)
+let lrBooks = [], lrWords = [], lrSessions = [], lrBook = null, lrDoc = null, lrPageIdx = 0, lrPage = null;
+let lrFs = 20, lrReading = null, lrTimer = null, lrSecs = 0, lrSaveT = null, lrCache = new Map(), lrDefs = new Map();
+
+function lrLoadScript(src){
+  return new Promise((ok, ko) => {
+    if(document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + src));
+    document.head.appendChild(s);
+  });
+}
+async function lrLibs(format){
+  if(format === 'pdf'){
+    await lrLoadScript(LR_LIBS.pdf);
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = LR_LIBS.pdfWorker;
+  }else await lrLoadScript(LR_LIBS.zip);
+}
+const lrToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+
+async function loadLecturas(){
+  const [b, w, s] = await Promise.all([
+    supabaseClient.from('reading_books').select('*').order('last_read_at', { ascending:false }),
+    supabaseClient.from('reading_words').select('*').order('created_at', { ascending:false }),
+    supabaseClient.from('reading_sessions').select('*').gte('day', new Date(Date.now() - 60*DAY).toISOString().slice(0,10))
+  ]);
+  [b, w, s].forEach(r => { if(r.error) console.error('Supabase (Lecturas):', r.error); });
+  lrBooks = b.data || []; lrWords = w.data || []; lrSessions = s.data || [];
+}
+
+function renderLrStats(){
+  const porDia = {};
+  lrSessions.forEach(x => porDia[x.day] = (porDia[x.day] || 0) + x.seconds);
+  let racha = 0; const d = new Date();
+  if(!(porDia[lrToday()] >= 60)) d.setDate(d.getDate() - 1);            // si hoy aún no lees, cuenta desde ayer
+  for(;;){ const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if(porDia[k] >= 60){ racha++; d.setDate(d.getDate() - 1); } else break; }
+  const desde = new Date(Date.now() - 6*DAY).toISOString().slice(0,10);
+  const minutos = Math.round(lrSessions.filter(x => x.day >= desde).reduce((a, x) => a + x.seconds, 0) / 60);
+  document.getElementById('lrStats').innerHTML = `
+    <div class="lr-stat"><div class="n">${racha} <small>${racha === 1 ? 'día' : 'días'}</small></div><div class="l">Racha de lectura</div></div>
+    <div class="lr-stat"><div class="n">${minutos} <small>min</small></div><div class="l">Leídos en 7 días</div></div>
+    <div class="lr-stat"><div class="n">${lrWords.length}</div><div class="l">Palabras guardadas de lecturas</div></div>
+    <div class="lr-stat"><div class="n">${lrBooks.filter(b => b.finished).length}</div><div class="l">${lrBooks.filter(b => b.finished).length === 1 ? 'Libro terminado' : 'Libros terminados'}</div></div>`;
+}
+
+function lrProgress(b){ return b.total_pages ? Math.min(100, Math.round(((b.current_page || 0) + 1) / b.total_pages * 100)) : 0; }
+function renderLrShelf(){
+  const el = document.getElementById('lrShelf');
+  el.innerHTML = lrBooks.map(b => {
+    const pct = b.finished ? 100 : lrProgress(b);
+    return `<div class="lr-book ${lrBook && lrBook.id === b.id ? 'active' : ''}" data-book="${b.id}">
+      <button class="del" data-delbook="${b.id}" title="Eliminar libro">&times;</button>
+      <div class="lr-cover" style="background:${LR_COLORS[b.color % LR_COLORS.length]}"><span class="fmt">${b.format.toUpperCase()}</span>
+        <div class="ct">${escapeHtml(b.title)}</div><div class="ca">${escapeHtml(b.author || '')}</div></div>
+      <div class="bmeta">${b.finished ? 'Terminado ✓' : (b.total_pages ? `Pág. ${(b.current_page || 0) + 1} de ${b.total_pages} · ${pct} %` : 'Sin empezar')}</div>
+      <div class="lr-pbar"><i style="width:${pct}%"></i></div></div>`;
+  }).join('') + `<div class="lr-add" id="lrAdd"><span>＋</span>Subir libro<small>PDF o EPUB con texto</small></div>`;
+  el.querySelectorAll('[data-book]').forEach(d => d.onclick = e => { if(!e.target.closest('[data-delbook]')) lrOpen(lrBooks.find(b => b.id === +d.dataset.book)); });
+  el.querySelectorAll('[data-delbook]').forEach(btn => btn.onclick = e => { e.stopPropagation(); lrDeleteBook(+btn.dataset.delbook, btn); });
+  document.getElementById('lrAdd').onclick = () => document.getElementById('lrFile').click();
+}
+
+/* --- Subir libro --- */
+async function lrUpload(file){
+  const msg = document.getElementById('lrUploadMsg');
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const format = ext === 'epub' || file.type === 'application/epub+zip' ? 'epub' : (ext === 'pdf' || file.type === 'application/pdf' ? 'pdf' : null);
+  if(!format){ msg.innerHTML = '<span style="color:var(--red)">Solo PDF o EPUB.</span>'; return; }
+  if(file.size > 50 * 1024 * 1024){ msg.innerHTML = '<span style="color:var(--red)">El archivo pesa más de 50 MB.</span>'; return; }
+  msg.textContent = 'Leyendo el libro…';
+  try{
+    const data = await file.arrayBuffer();
+    const doc = await lrParse(format, data.slice(0));
+    if(!doc.hasText){ msg.innerHTML = '<span style="color:var(--red)">Este archivo no tiene texto seleccionable (¿es escaneado?).</span>'; return; }
+    msg.textContent = 'Subiendo…';
+    const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${format}`;
+    const up = await supabaseClient.storage.from('books').upload(path, file, { contentType: format === 'pdf' ? 'application/pdf' : 'application/epub+zip' });
+    if(up.error) throw up.error;
+    const titulo = (doc.title || file.name.replace(/\.(pdf|epub)$/i, '')).slice(0, 300);
+    const { data: row, error } = await supabaseClient.from('reading_books').insert({
+      user_id: currentUser.id, title: titulo, author: (doc.author || '').slice(0, 200) || null, format, storage_path: path,
+      total_pages: doc.pageCount, color: Math.floor(Math.random() * LR_COLORS.length)
+    }).select().single();
+    if(error) throw error;
+    lrBooks.unshift(row); lrCache.set(row.id, doc);
+    msg.textContent = '';
+    renderLrShelf(); renderLrStats(); lrOpen(row);
+  }catch(err){
+    console.error('Lecturas: error al subir:', err);
+    msg.innerHTML = '<span style="color:var(--red)">No se pudo subir el libro.</span>';
+  }
+}
+
+async function lrDeleteBook(id, btn){
+  if(btn.dataset.armed !== '1'){
+    btn.dataset.armed = '1'; btn.textContent = '¿?'; btn.title = 'Toca otra vez para borrar el libro';
+    setTimeout(() => { if(btn.isConnected){ btn.dataset.armed = ''; btn.innerHTML = '&times;'; } }, 3000);
+    return;
+  }
+  const b = lrBooks.find(x => x.id === id); if(!b) return;
+  await supabaseClient.storage.from('books').remove([b.storage_path]);
+  const { error } = await supabaseClient.from('reading_books').delete().eq('id', id);
+  if(error){ console.error('Lecturas: error al borrar:', error); return; }
+  lrBooks = lrBooks.filter(x => x.id !== id); lrWords = lrWords.filter(w => w.book_id !== id); lrCache.delete(id);
+  if(lrBook && lrBook.id === id){ lrStopAll(); lrBook = null; document.getElementById('lrReaderWrap').style.display = 'none'; }
+  renderLrShelf(); renderLrStats();
+}
+
+/* --- Convertir PDF / EPUB en páginas de párrafos --- */
+async function lrParse(format, data){
+  await lrLibs(format);
+  return format === 'pdf' ? lrParsePdf(data) : lrParseEpub(data);
+}
+
+async function lrParsePdf(data){
+  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(data) }).promise;
+  let title = '', author = '';
+  try{ const m = await pdf.getMetadata(); title = (m.info && m.info.Title) || ''; author = (m.info && m.info.Author) || ''; }catch(e){}
+  const pages = new Map();
+  const getPage = async i => {
+    if(pages.has(i)) return pages.get(i);
+    const page = await pdf.getPage(i + 1);
+    const tc = await page.getTextContent();
+    const lines = [];
+    tc.items.forEach(it => {
+      if(!('str' in it)) return;
+      const y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
+      let line = lines.find(l => Math.abs(l.y - y) < h * 0.5);
+      if(!line){ line = { y, h, parts: [] }; lines.push(line); }
+      line.parts.push({ x: it.transform[4], s: it.str });
+    });
+    lines.sort((a, b) => b.y - a.y);
+    const paras = []; let cur = '', prevY = null, prevH = 10;
+    lines.forEach(l => {
+      const txt = l.parts.sort((a, b) => a.x - b.x).map(p => p.s).join('').replace(/\s+/g, ' ').trim();
+      if(!txt) return;
+      const gap = prevY === null ? 0 : prevY - l.y;
+      const cambioLetra = cur && Math.abs(l.h - prevH) > prevH * 0.2;          // título vs. texto normal
+      if(cur && (gap > Math.max(prevH, l.h) * 1.7 || cambioLetra)){ paras.push(cur); cur = ''; }
+      if(!cur) cur = txt;
+      else if(/[A-Za-z]-$/.test(cur)) cur = cur.slice(0, -1) + txt;      // palabra cortada con guion
+      else cur += ' ' + txt;
+      prevY = l.y; prevH = l.h;
+    });
+    if(cur) paras.push(cur);
+    const out = { chapter: 'Página ' + (i + 1), paragraphs: paras };
+    pages.set(i, out);
+    return out;
+  };
+  let hasText = false;
+  for(let i = 0; i < Math.min(pdf.numPages, 5) && !hasText; i++) hasText = (await getPage(i)).paragraphs.join('').length > 40;
+  return { pageCount: pdf.numPages, getPage, title, author, hasText };
+}
+
+async function lrParseEpub(data){
+  const zip = await window.JSZip.loadAsync(data);
+  const xml = async p => new DOMParser().parseFromString(await zip.file(p).async('text'), 'application/xml');
+  const container = await xml('META-INF/container.xml');
+  const opfPath = container.getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+  const opf = await xml(opfPath);
+  const meta = n => { const e = opf.getElementsByTagNameNS('*', n)[0]; return e ? e.textContent.trim() : ''; };
+  const manifest = {}; [...opf.getElementsByTagNameNS('*', 'item')].forEach(i => manifest[i.getAttribute('id')] = i.getAttribute('href'));
+  const spine = [...opf.getElementsByTagNameNS('*', 'itemref')].map(r => manifest[r.getAttribute('idref')]).filter(Boolean);
+  const pages = [];
+  for(const href of spine){
+    const path = decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1));
+    const f = zip.file(path); if(!f) continue;
+    const doc = new DOMParser().parseFromString(await f.async('text'), 'text/html');
+    doc.querySelectorAll('script,style,nav[epub\\:type="toc"]').forEach(n => n.remove());
+    const blocks = [...doc.body.querySelectorAll('h1,h2,h3,h4,p,li,blockquote,pre,div')].filter(b => !b.querySelector('h1,h2,h3,h4,p,li,blockquote,pre,div'));
+    const items = blocks.map(b => ({ t: b.textContent.replace(/\s+/g, ' ').trim(), h: /^H[1-4]$/.test(b.tagName) })).filter(x => x.t);
+    if(!items.length) continue;
+    const chapter = (items.find(x => x.h) || {}).t || (doc.title || '').trim() || 'Capítulo';
+    let page = { chapter, paragraphs: [], heads: [] }, size = 0;
+    items.forEach(it => {
+      if(size > 0 && size + it.t.length > LR_PAGE_CHARS){ pages.push(page); page = { chapter, paragraphs: [], heads: [] }; size = 0; }
+      if(it.h) page.heads.push(page.paragraphs.length);
+      page.paragraphs.push(it.t); size += it.t.length;
+    });
+    if(page.paragraphs.length) pages.push(page);
+  }
+  return { pageCount: pages.length, getPage: async i => pages[i], title: meta('title'), author: meta('creator'), hasText: pages.length > 0 };
+}
+
+/* --- Abrir y mostrar --- */
+async function lrOpen(b){
+  if(!b) return;
+  lrStopAll();
+  lrBook = b; lrPageIdx = Math.max(0, b.current_page || 0);
+  document.getElementById('lrReaderWrap').style.display = 'block';
+  document.getElementById('lrTitle').innerHTML = `${escapeHtml(b.title)}<small>${escapeHtml(b.author || '')}</small>`;
+  document.getElementById('lrText').innerHTML = '<div class="lr-msg">Abriendo el libro…</div>';
+  document.getElementById('lrFb').innerHTML = '';
+  renderLrShelf(); renderLrWords();
+  try{
+    lrDoc = lrCache.get(b.id);
+    if(!lrDoc){
+      const { data, error } = await supabaseClient.storage.from('books').download(b.storage_path);
+      if(error) throw error;
+      lrDoc = await lrParse(b.format, await data.arrayBuffer());
+      lrCache.set(b.id, lrDoc);
+    }
+    if(lrBook !== b) return;
+    if(b.total_pages !== lrDoc.pageCount){ b.total_pages = lrDoc.pageCount; supabaseClient.from('reading_books').update({ total_pages: lrDoc.pageCount }).eq('id', b.id).then(()=>{}); }
+    lrPageIdx = Math.min(lrPageIdx, lrDoc.pageCount - 1);
+    await lrShow(lrPageIdx, false);
+    lrStartTimer();
+    if(window.innerWidth <= 960) document.getElementById('lrReaderWrap').scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){
+    console.error('Lecturas: error al abrir:', err);
+    document.getElementById('lrText').innerHTML = '<div class="lr-msg" style="color:var(--red)">No se pudo abrir el libro. Revisa tu conexión e inténtalo de nuevo.</div>';
+  }
+}
+
+function lrTokenize(text, sentStart){
+  const sents = text.match(/[^.!?]+(?:[.!?]+["'”’)\]]*|$)\s*/g) || [text];
+  let n = sentStart;
+  return { html: sents.map(s => {
+    let out = '', last = 0;
+    s.replace(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’-]*/g, (w, i) => { out += escapeHtml(s.slice(last, i)) + `<span class="lw">${escapeHtml(w)}</span>`; last = i + w.length; return w; });
+    out += escapeHtml(s.slice(last));
+    return `<span class="ls" data-s="${n++}">${out}</span>`;
+  }).join(''), next: n };
+}
+
+async function lrShow(i, guardar = true){
+  lrStopReading(); lrClosePop();
+  const page = await lrDoc.getPage(i);
+  lrPageIdx = i; lrPage = page;
+  const heads = new Set(page.heads || []);
+  let n = 0;
+  document.getElementById('lrChap').textContent = page.chapter;
+  const textEl = document.getElementById('lrText');
+  textEl.innerHTML = page.paragraphs.length ? page.paragraphs.map((p, pi) => {
+    const t = lrTokenize(p, n); n = t.next;
+    return `<div class="lr-para"><div class="lr-en ${heads.has(pi) ? 'h' : ''}">${t.html}</div><div class="lr-es" data-p="${pi}"></div></div>`;
+  }).join('') : '<div class="lr-msg">Esta página no tiene texto.</div>';
+  textEl.querySelectorAll('.lw').forEach(w => w.onclick = e => { e.stopPropagation(); lrOpenWord(w); });
+  textEl.querySelectorAll('.lr-es').forEach(e => e.onclick = () => e.classList.toggle('peek'));
+  lrMarkSaved();
+  const total = lrDoc.pageCount, pct = Math.round((i + 1) / total * 100);
+  document.getElementById('lrPageNum').textContent = `Pág. ${i + 1} de ${total}`;
+  document.getElementById('lrPct').textContent = pct + ' %';
+  document.getElementById('lrTrack').style.width = pct + '%';
+  document.getElementById('lrPrev').disabled = i === 0;
+  document.getElementById('lrNext').disabled = i >= total - 1;
+  if(document.getElementById('lrPage').classList.contains('split')) lrTranslatePage();
+  if(guardar) lrSaveProgress();
+}
+
+function lrGo(delta){
+  if(!lrDoc) return;
+  const i = lrPageIdx + delta;
+  if(i < 0 || i >= lrDoc.pageCount) return;
+  lrShow(i).then(() => { if(lrSessionToday()) lrSessionToday().pages += Math.max(0, delta); });
+  document.getElementById('lrPage').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function lrSaveProgress(){
+  clearTimeout(lrSaveT);
+  lrSaveT = setTimeout(async () => {
+    if(!lrBook) return;
+    const fin = lrPageIdx >= lrDoc.pageCount - 1;
+    lrBook.current_page = lrPageIdx; if(fin) lrBook.finished = true;
+    lrBook.last_read_at = new Date().toISOString();
+    const { error } = await supabaseClient.from('reading_books').update({ current_page: lrPageIdx, finished: lrBook.finished, last_read_at: lrBook.last_read_at }).eq('id', lrBook.id);
+    if(error) console.error('Lecturas: error al guardar el avance:', error);
+    renderLrShelf(); renderLrStats();
+  }, 1200);
+}
+
+/* --- Tiempo de lectura (solo mientras la página está visible) --- */
+function lrSessionToday(){
+  if(!lrBook) return null;
+  let s = lrSessions.find(x => x.book_id === lrBook.id && x.day === lrToday());
+  if(!s){ s = { book_id: lrBook.id, day: lrToday(), seconds: 0, pages: 0 }; lrSessions.push(s); }
+  return s;
+}
+function lrStartTimer(){
+  clearInterval(lrTimer);
+  lrTimer = setInterval(() => {
+    if(document.hidden || document.getElementById('panel-lecturas').style.display === 'none' || !lrBook) return;
+    const s = lrSessionToday(); s.seconds += 5; lrSecs += 5;
+    if(lrSecs >= 30) lrFlushTime();
+  }, 5000);
+}
+async function lrFlushTime(){
+  if(!lrBook || !lrSecs) return;
+  lrSecs = 0;
+  const s = lrSessionToday();
+  const { error } = await supabaseClient.from('reading_sessions').upsert({ user_id: currentUser.id, book_id: lrBook.id, day: s.day, seconds: Math.min(86400, s.seconds), pages: s.pages }, { onConflict: 'user_id,book_id,day' });
+  if(error) console.error('Lecturas: error al guardar el tiempo:', error);
+  renderLrStats();
+}
+function lrStopAll(){ lrStopReading(); lrClosePop(); lrFlushTime(); clearInterval(lrTimer); }
+
+/* --- Tarjeta de palabra --- */
+async function lrApi(body){
+  const resp = await fetch(LECTURA_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify(body) });
+  const d = await resp.json().catch(() => ({ error: 'Respuesta no válida.' }));
+  if(!resp.ok) throw new Error(d.error || ('Error ' + resp.status));
+  return d;
+}
+function lrClosePop(){
+  document.querySelectorAll('.lr-pop').forEach(p => p.remove());
+  document.querySelectorAll('#lrText .lw.sel').forEach(x => x.classList.remove('sel'));
+}
+function lrSavedTerm(term){ return lrWords.find(w => w.book_id === (lrBook && lrBook.id) && w.term.toLowerCase() === term.toLowerCase()); }
+
+async function lrOpenWord(wEl){
+  lrClosePop();
+  wEl.classList.add('sel');
+  const sentence = wEl.closest('.ls').textContent.trim();
+  const pop = document.createElement('div'); pop.className = 'lr-pop';
+  pop.innerHTML = `<button class="x" aria-label="Cerrar">×</button><div class="h"><b>${escapeHtml(wEl.textContent)}</b></div><div class="lr-skel" style="width:80%"></div><div class="lr-skel" style="width:60%"></div><div class="lr-skel" style="width:40%"></div>`;
+  const page = document.getElementById('lrPage'); page.appendChild(pop);
+  const place = () => {
+    if(window.innerWidth <= 640) return;
+    const r = wEl.getBoundingClientRect(), pr = page.getBoundingClientRect();
+    let left = Math.max(12, Math.min(r.left - pr.left - 20, pr.width - pop.offsetWidth - 12));
+    let top = r.bottom - pr.top + 10;
+    if(top + pop.offsetHeight > pr.height - 10) top = Math.max(10, r.top - pr.top - pop.offsetHeight - 10);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  };
+  place();
+  pop.onclick = e => e.stopPropagation();
+  pop.querySelector('.x').onclick = lrClosePop;
+  const key = wEl.textContent.toLowerCase() + '|' + sentence.toLowerCase();
+  try{
+    const d = lrDefs.get(key) || await lrApi({ accion:'palabra', termino: wEl.textContent, oracion: sentence });
+    lrDefs.set(key, d);
+    if(!pop.isConnected) return;
+    // si es una expresión (get used to), resalta todas sus palabras en la oración
+    const partes = d.termino.toLowerCase().split(/\s+/);
+    if(partes.length > 1) wEl.closest('.ls').querySelectorAll('.lw').forEach(x => { if(partes.includes(x.textContent.toLowerCase())) x.classList.add('sel'); });
+    const ya = lrSavedTerm(d.termino);
+    const marcada = escapeHtml(sentence).replace(new RegExp('(' + d.termino.split(/\s+/).map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\W+') + ')', 'i'), '<mark>$1</mark>');
+    pop.innerHTML = `<button class="x" aria-label="Cerrar">×</button>
+      <div class="h"><b>${escapeHtml(d.termino)}</b><span class="ipa">${escapeHtml(d.ipa)}</span></div>
+      <div class="kind">${escapeHtml(d.tipo)}${d.lema && d.lema.toLowerCase() !== d.termino.toLowerCase() ? ' · ' + escapeHtml(d.lema) : ''}</div>
+      <div class="def">${escapeHtml(d.definicion)}</div><div class="tr">🇪🇸 ${escapeHtml(d.traduccion)}</div>
+      <div class="ctx">“${marcada}”</div>
+      <div class="sentr" style="display:none;"></div>
+      <div class="acts">
+        <button class="lr-btn ghost" data-a="say" title="Escuchar">🔊</button>
+        <button class="lr-btn ghost" data-a="sent">🌐 Traducir oración</button>
+        <button class="lr-btn ${ya ? 'done' : ''}" data-a="save">${ya ? '✓ En Repasar' : '＋ Guardar en Repasar'}</button>
+      </div>`;
+    pop.querySelector('.x').onclick = lrClosePop;
+    pop.querySelector('[data-a="say"]').onclick = e => playVoice(d.termino, false, e.currentTarget);
+    pop.querySelector('[data-a="sent"]').onclick = async e => {
+      const btn = e.currentTarget, box = pop.querySelector('.sentr');
+      btn.disabled = true; box.style.display = 'block'; box.textContent = 'Traduciendo…';
+      try{ const t = await lrApi({ accion:'traducir', textos:[sentence] }); box.textContent = '🇪🇸 ' + t.traducciones[0]; }
+      catch(err){ box.textContent = err.message; }
+      btn.disabled = false; place();
+    };
+    pop.querySelector('[data-a="save"]').onclick = e => lrSaveWord(d, sentence, e.currentTarget);
+    place();
+  }catch(err){
+    if(pop.isConnected) pop.innerHTML = `<button class="x" aria-label="Cerrar">×</button><div class="h"><b>${escapeHtml(wEl.textContent)}</b></div><div class="lr-msg" style="color:var(--red)">${escapeHtml(err.message)}</div>`;
+    const x = pop.querySelector('.x'); if(x) x.onclick = lrClosePop;
+  }
+}
+
+async function lrSaveWord(d, sentence, btn){
+  if(lrSavedTerm(d.termino)) return;
+  btn.disabled = true;
+  try{
+    const cat = d.tipo === 'phrasal verb' ? PHRASAL_CAT : 'Lectura';
+    let w = words.find(x => x.en.toLowerCase() === d.termino.toLowerCase());
+    if(!w){
+      const rec = newWordRecord({ en: d.termino, es: d.traduccion, ipa: d.ipa, example: sentence.slice(0, 300), cat });
+      const { data, error } = await supabaseClient.from('words').insert(wordToRow(rec)).select().single();
+      if(error) throw error;
+      w = rowToWord(data); words.push(w);
+    }
+    const { data: rw, error } = await supabaseClient.from('reading_words').insert({
+      user_id: currentUser.id, book_id: lrBook.id, word_id: w.id, term: d.termino, translation: d.traduccion, page: lrPageIdx
+    }).select().single();
+    if(error) throw error;
+    lrWords.unshift(rw);
+    btn.className = 'lr-btn done'; btn.textContent = '✓ En Repasar';
+    lrMarkSaved(); renderLrWords(); renderLrStats(); renderStats(); renderPhrasal();
+  }catch(err){
+    console.error('Lecturas: error al guardar la palabra:', err);
+    btn.disabled = false; btn.textContent = 'No se pudo guardar';
+  }
+}
+
+function lrMarkSaved(){
+  if(!lrBook) return;
+  const terms = lrWords.filter(w => w.book_id === lrBook.id).map(w => w.term.toLowerCase());
+  const simples = new Set(terms.filter(t => !t.includes(' ')));
+  const frases = terms.filter(t => t.includes(' '));
+  document.querySelectorAll('#lrText .ls').forEach(s => {
+    const st = s.textContent.toLowerCase();
+    const enFrase = new Set(frases.filter(f => new RegExp(f.split(/\s+/).join('\\W+')).test(st)).flatMap(f => f.split(/\s+/)));
+    s.querySelectorAll('.lw').forEach(w => { const t = w.textContent.toLowerCase(); w.classList.toggle('saved', simples.has(t) || enFrase.has(t)); });
+  });
+}
+function renderLrWords(){
+  const lista = lrBook ? lrWords.filter(w => w.book_id === lrBook.id) : [];
+  document.getElementById('lrVcount').textContent = lista.length;
+  document.getElementById('lrVlist').innerHTML = lista.length
+    ? lista.map(w => `<div class="lr-vitem"><b>${escapeHtml(w.term)}</b><span>${escapeHtml(w.translation || '')}</span></div>`).join('')
+    : '<div class="lr-msg" style="margin:0;">Toca una palabra del texto y guárdala: aparecerá aquí y en Repasar.</div>';
+}
+
+/* --- Traducir página (se guarda para no volver a pagarla) --- */
+async function lrTranslatePage(){
+  const book = lrBook, idx = lrPageIdx, paras = lrPage.paragraphs;
+  const box = i => document.querySelector(`#lrText .lr-es[data-p="${i}"]`);
+  const pintar = arr => arr.forEach((t, i) => { const b = box(i); if(b) b.textContent = t; });
+  paras.forEach((_, i) => { const b = box(i); if(b && !b.textContent) b.textContent = '…'; });
+  try{
+    const { data } = await supabaseClient.from('reading_translations').select('paragraphs').eq('book_id', book.id).eq('page', idx).maybeSingle();
+    if(data && data.paragraphs && data.paragraphs.length === paras.length){ if(lrBook === book && lrPageIdx === idx) pintar(data.paragraphs); return; }
+    const salida = [];
+    let lote = [], tam = 0;
+    const enviar = async () => { if(!lote.length) return; const t = await lrApi({ accion:'traducir', textos: lote }); salida.push(...t.traducciones); lote = []; tam = 0; };
+    for(const p of paras){ if(tam + p.length > 5500) await enviar(); lote.push(p.slice(0, 5500)); tam += p.length; }
+    await enviar();
+    if(lrBook === book && lrPageIdx === idx) pintar(salida);
+    await supabaseClient.from('reading_translations').upsert({ user_id: currentUser.id, book_id: book.id, page: idx, paragraphs: salida }, { onConflict: 'book_id,page' });
+  }catch(err){
+    console.error('Lecturas: error al traducir:', err);
+    if(lrBook === book && lrPageIdx === idx) paras.forEach((_, i) => { const b = box(i); if(b) b.textContent = i === 0 ? 'No se pudo traducir: ' + err.message : ''; });
+  }
+}
+
+/* --- Leer en voz alta: oración por oración, resaltando, y sigue en la página siguiente --- */
+function lrStopReading(){
+  if(lrReading){ lrReading.stop = true; lrReading = null; }
+  if(voicePlayer) voicePlayer.pause();
+  document.querySelectorAll('#lrText .ls.reading').forEach(s => s.classList.remove('reading'));
+  const b = document.getElementById('lrRead'); if(b){ b.textContent = '🔊 Leer en voz alta'; b.classList.remove('on'); }
+}
+async function lrReadAloud(){
+  if(lrReading){ lrStopReading(); return; }
+  const estado = { stop:false }; lrReading = estado;
+  const btn = document.getElementById('lrRead'); btn.textContent = '■ Detener'; btn.classList.add('on');
+  try{
+    for(;;){
+      const sents = [...document.querySelectorAll('#lrText .ls')];
+      for(let i = 0; i < sents.length; i++){
+        if(estado.stop) return;
+        const texto = sents[i].textContent.trim(); if(!/[A-Za-z]/.test(texto)) continue;
+        sents.forEach(s => s.classList.remove('reading')); sents[i].classList.add('reading');
+        sents[i].scrollIntoView({ block:'nearest', behavior:'smooth' });
+        for(const parte of splitForVoice(texto)){
+          const url = await voiceUrl(parte, false);
+          if(estado.stop) return;
+          if(voicePlayer) voicePlayer.pause();
+          voicePlayer = new Audio(url);
+          await new Promise((ok, ko) => { voicePlayer.onended = ok; voicePlayer.onerror = ko; voicePlayer.play().catch(ko); });
+        }
+        if(i + 1 < sents.length) voiceUrl(sents[i+1].textContent.trim().slice(0, 280), false).catch(()=>{});   // adelanta la siguiente
+      }
+      if(estado.stop || lrPageIdx >= lrDoc.pageCount - 1) break;
+      lrReading = null;                                  // evita que lrShow detenga esta lectura
+      await lrShow(lrPageIdx + 1);
+      lrReading = estado; btn.textContent = '■ Detener'; btn.classList.add('on');
+    }
+  }catch(err){
+    console.error('Lecturas: error al leer en voz alta:', err);
+    if(!estado.stop) voiceError(btn);
+  }finally{
+    if(lrReading === estado) lrStopReading();
+  }
+}
+
+/* --- Mini-quiz y resumen --- */
+async function lrQuiz(){
+  const modal = document.getElementById('lrQuiz'), body = document.getElementById('lrQbody');
+  modal.classList.add('show');
+  body.innerHTML = '<div class="lr-skel" style="width:90%;margin-top:18px;"></div><div class="lr-skel" style="width:70%"></div><div class="lr-skel" style="width:80%"></div>';
+  try{
+    let texto = '';
+    for(let i = Math.max(0, lrPageIdx - 2); i <= lrPageIdx; i++) texto += (await lrDoc.getPage(i)).paragraphs.join('\n') + '\n';
+    const d = await lrApi({ accion:'quiz', texto: texto.slice(-11000) });
+    body.innerHTML = d.preguntas.map((q, qi) => `<div class="q">${qi + 1}. ${escapeHtml(q.pregunta)}</div>` +
+      q.opciones.map((o, oi) => `<button class="lr-opt" data-q="${qi}" data-o="${oi}">${escapeHtml(o)}</button>`).join('') +
+      `<div class="lr-exp" id="lrExp${qi}" style="display:none;">${escapeHtml(q.explicacion)}</div>`).join('');
+    body.querySelectorAll('.lr-opt').forEach(b => b.onclick = () => {
+      const qi = +b.dataset.q, oi = +b.dataset.o, q = d.preguntas[qi];
+      body.querySelectorAll(`.lr-opt[data-q="${qi}"]`).forEach(x => x.disabled = true);
+      b.classList.add(oi === q.correcta ? 'ok' : 'bad');
+      body.querySelector(`.lr-opt[data-q="${qi}"][data-o="${q.correcta}"]`).classList.add('ok');
+      document.getElementById('lrExp' + qi).style.display = 'block';
+    });
+  }catch(err){
+    body.innerHTML = `<div class="lr-msg" style="color:var(--red);margin-top:16px;">${escapeHtml(err.message)}</div>`;
+  }
+}
+async function lrSummary(){
+  const texto = document.getElementById('lrSum').value.trim(), fb = document.getElementById('lrFb'), btn = document.getElementById('lrSumBtn');
+  if(texto.length < 20){ fb.innerHTML = '<div class="lr-msg">Escribe al menos una o dos oraciones.</div>'; return; }
+  btn.disabled = true; fb.innerHTML = '<div class="lr-msg">Corrigiendo…</div>';
+  try{
+    const resp = await fetch(WRITING_API, { method:'POST', headers: await authHeaders(),
+      body: JSON.stringify({ texto, modo:'libre', consigna:`Resumen de lectura: "${lrBook.title}", página ${lrPageIdx + 1}` }) });
+    const d = await resp.json().catch(() => ({ error:'Respuesta no válida.' }));
+    if(!resp.ok) throw new Error(d.error || ('Error ' + resp.status));
+    fb.innerHTML = `<div class="lr-msg" style="color:var(--text);">✨ ${escapeHtml(d.resumen || '')}</div>` +
+      (d.errores || []).map(e => `<div class="wa-err"><div class="cat">${escapeHtml(e.categoria_nombre || e.categoria || '')}</div>
+        <div class="fix"><s>${escapeHtml(e.original)}</s> → <b>${escapeHtml(e.correccion)}</b></div><div class="why">${escapeHtml(e.explicacion)}</div></div>`).join('') +
+      (d.texto_corregido ? `<div class="wa-box" style="margin-top:8px;">${escapeHtml(d.texto_corregido)}</div>` : '');
+  }catch(err){
+    fb.innerHTML = `<div class="lr-msg" style="color:var(--red)">${escapeHtml(err.message)}</div>`;
+  }finally{ btn.disabled = false; }
+}
+
+async function renderLecturas(){
+  await loadLecturas();
+  renderLrStats(); renderLrShelf();
+  if(lrBook){ lrBook = lrBooks.find(b => b.id === lrBook.id) || null; if(lrBook) { renderLrWords(); lrStartTimer(); } }
+  else if(lrBooks.length) lrOpen(lrBooks[0]);
+}
+
 /* ---------- Exportar CSV ---------- */
 function csvEscape(v){
   const s = String(v ?? '');
@@ -3076,6 +3753,39 @@ document.getElementById('irregSearch').oninput = (e)=>renderIrregularList(e.targ
 document.getElementById('exportCsvBtn').onclick = exportCSV;
 document.getElementById('pvAddBtn').onclick = addPhrasal;
 initVoiceSelect();
+document.getElementById('lrFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) lrUpload(f); };
+document.getElementById('lrPrev').onclick = () => lrGo(-1);
+document.getElementById('lrNext').onclick = () => lrGo(1);
+document.getElementById('lrRead').onclick = lrReadAloud;
+document.getElementById('lrSplit').onclick = () => {
+  const p = document.getElementById('lrPage'), on = p.classList.toggle('split');
+  document.getElementById('lrSplit').classList.toggle('on', on);
+  document.getElementById('lrHide').style.display = on ? '' : 'none';
+  if(on) lrTranslatePage(); else { p.classList.remove('hidees'); document.getElementById('lrHide').classList.remove('on'); }
+};
+document.getElementById('lrHide').onclick = () => { const on = document.getElementById('lrPage').classList.toggle('hidees'); document.getElementById('lrHide').classList.toggle('on', on); };
+document.getElementById('lrFont').onclick = () => { lrFs = lrFs >= 24 ? 17 : lrFs + 2; document.getElementById('lrPage').style.setProperty('--lr-fs', lrFs + 'px'); };
+document.getElementById('lrTheme').onclick = () => document.getElementById('lrPage').classList.toggle('dark');
+document.getElementById('lrQuizBtn').onclick = lrQuiz;
+document.getElementById('lrQuizClose').onclick = () => document.getElementById('lrQuiz').classList.remove('show');
+document.getElementById('lrSumBtn').onclick = lrSummary;
+document.addEventListener('click', e => { if(!e.target.closest('.lr-pop')) lrClosePop(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden) lrFlushTime(); });
+document.addEventListener('keydown', e => {
+  if(document.getElementById('panel-lecturas').style.display === 'none' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if(e.key === 'ArrowRight') lrGo(1); else if(e.key === 'ArrowLeft') lrGo(-1); else if(e.key === 'Escape') lrClosePop();
+});
+(() => {   // deslizar para pasar de página (iPhone / iPad)
+  let x0 = null, y0 = null;
+  const pg = document.getElementById('lrPage');
+  pg.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  pg.addEventListener('touchend', e => {
+    if(x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if(Math.abs(dx) > 70 && Math.abs(dy) < 50) lrGo(dx < 0 ? 1 : -1);
+  }, { passive:true });
+})();
+
 document.getElementById('vcPlay').onclick = () => { if(!(vcPlayer && vcReady)) return; vcPlayer.getPlayerState() === YT.PlayerState.PLAYING ? vcPlayer.pauseVideo() : vcPlayer.playVideo(); };
 document.getElementById('vcBack5').onclick = () => vcSeek(vcNow() - 5, true);
 document.getElementById('vcScrub').onclick = e => {

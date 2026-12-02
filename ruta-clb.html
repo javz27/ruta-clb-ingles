@@ -605,6 +605,69 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;transition:none !important;}
   }
+
+  /* ===== Examen CELPIP: mapa, secciones y Base ===== */
+  :root{ --ex-listen:#64d2ff; --ex-read:#30d158; --ex-write:#ff9f0a; --ex-speak:#bf5af2; }
+  :root[data-theme="light"]{ --ex-listen:#0a84c6; --ex-read:#1f9d47; --ex-write:#c76a00; --ex-speak:#8e44c9; }
+  .t-exam{grid-column:span 4;}
+  .ex-map{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;}
+  .ex-sec{background:var(--card-2);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;text-align:left;color:var(--text);font:inherit;transition:transform .2s var(--ease);}
+  .ex-sec:active{transform:scale(.97);}
+  .ex-sec .ic{font-size:22px;line-height:1;}
+  .ex-sec .n{font-weight:600;font-size:16px;margin-top:8px;}
+  .ex-sec .lv{font-size:13px;color:var(--text-2);margin-top:2px;}
+  .ex-bar{height:6px;border-radius:6px;background:var(--line);margin-top:10px;position:relative;}
+  .ex-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;}
+  .ex-bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.7;}
+  .ex-weak{display:inline-block;font-size:11px;font-weight:600;color:var(--red);background:rgba(255,69,58,.14);padding:2px 8px;border-radius:980px;margin-top:8px;}
+  .ex-note{font-size:13px;color:var(--caption);margin-top:12px;line-height:1.45;}
+  .ex-note a{color:var(--accent);}
+  .ex-steps{display:flex;gap:6px;overflow-x:auto;margin:18px 0 6px;padding-bottom:4px;scrollbar-width:none;}
+  .ex-steps::-webkit-scrollbar{display:none;}
+  .ex-steps button{flex:none;font:inherit;font-size:14px;font-weight:500;padding:8px 15px;border-radius:980px;border:1px solid var(--line);background:var(--card);color:var(--text-2);cursor:pointer;}
+  .ex-steps button.on{background:var(--text);color:var(--bg);border-color:var(--text);}
+  .ex-pane{display:none;} .ex-pane.on{display:block;}
+  .ex-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:14px;}
+  .ex-card h3{font-size:13px;font-weight:600;color:var(--caption);text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px;}
+  .ex-card p{color:var(--text-2);font-size:15px;line-height:1.5;margin:0;}
+  .ex-card p + p{margin-top:8px;}
+  .ex-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+  .ex-fact{background:var(--card-2);border-radius:14px;padding:12px 8px;text-align:center;}
+  .ex-fact .v{font-size:20px;font-weight:700;}
+  .ex-fact .k{font-size:12px;color:var(--text-2);margin-top:2px;}
+  .ex-crit{display:grid;gap:8px;}
+  .ex-crit div{background:var(--card-2);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.45;color:var(--text-2);}
+  .ex-crit b{display:block;color:var(--text);margin-bottom:2px;}
+  .ex-tips{margin:0;padding-left:20px;color:var(--text-2);font-size:15px;line-height:1.55;}
+  .ex-tips li + li{margin-top:6px;}
+  .ex-tips b{color:var(--text);font-weight:600;}
+  .ex-part{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);}
+  .ex-part:first-of-type{border-top:0;padding-top:0;}
+  .ex-part .num{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;}
+  .ex-part .t{font-weight:500;font-size:15px;}
+  .ex-part .d{font-size:13px;color:var(--text-2);margin-top:2px;}
+  .ex-part.go{cursor:pointer;}
+  .ex-part .arrow{margin-left:auto;color:var(--caption);font-size:20px;}
+  .ex-soon,.ex-here{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;white-space:nowrap;}
+  .ex-soon{color:var(--caption);background:var(--card-2);border:1px solid var(--line);}
+  .ex-here{color:var(--green);background:rgba(48,209,88,.14);}
+  .ex-tpl{width:100%;border-collapse:collapse;font-size:14px;}
+  .ex-tpl td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45;color:var(--text-2);}
+  .ex-tpl tr:first-child td{border-top:0;}
+  .ex-tpl td:first-child{font-weight:600;color:var(--text);width:32%;}
+  .ex-tpl em{display:block;font-style:normal;color:var(--caption);font-size:13px;margin-top:3px;}
+  .ex-email{background:var(--card-2);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;}
+  .ex-email .seg{border-left:3px solid;padding-left:10px;margin:8px 0;}
+  .ex-email .lab{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+  .ex-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .base-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px;}
+  .base-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;cursor:pointer;color:var(--text);font:inherit;transition:transform .2s var(--ease);}
+  .base-item:active{transform:scale(.97);}
+  .base-item .ic{font-size:20px;}
+  .base-item .n{font-weight:600;font-size:15px;margin-top:8px;}
+  .base-item .d{font-size:12px;color:var(--text-2);margin-top:3px;}
+  @media (max-width:900px){ .t-exam{grid-column:span 2;} .base-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .ex-map{grid-template-columns:1fr 1fr;} .dock .tab{padding:6px 6px;} }
 </style>
 </head>
 <body>
@@ -653,19 +716,19 @@
     <div class="brand"><span class="logo"></span><span>CLB Path</span></div>
     <div class="nav-tabs">
       <button class="tab active" data-tab="home">Inicio</button>
-      <button class="tab" data-tab="review">Repasar</button>
-      <button class="tab" data-tab="grammar">Gramática</button>
-      <button class="tab wide" data-tab="writing">Escritura</button>
-      <button class="tab wide" data-tab="speaking">Speaking</button>
-      <button class="tab wide" data-tab="videoclass">VideoClass</button>
-      <button class="tab wide" data-tab="lecturas">Lecturas</button>
+      <button class="tab" data-tab="listen">Escuchar</button>
+      <button class="tab" data-tab="read">Leer</button>
+      <button class="tab" data-tab="writing">Escribir</button>
+      <button class="tab" data-tab="speaking">Hablar</button>
+      <button class="tab" data-tab="base">Base</button>
       <button class="tab" data-tab="revisar">Revisar<span class="rv-badge" data-badge="revisar"></span></button>
     </div>
     <div class="more">
       <button class="icon-btn" id="moreBtn" title="Más secciones" aria-haspopup="true" aria-expanded="false">⋯</button>
       <div class="more-menu glass" id="moreMenu" role="menu">
-        <button class="tab" data-tab="writing">✎ Escritura</button>
-        <button class="tab" data-tab="speaking">🎙 Speaking</button>
+        <button class="tab" data-tab="review">↻ Repasar</button>
+        <button class="tab" data-tab="grammar">Aa Gramática</button>
+        <button class="tab" data-tab="revisar">✓ Revisar<span class="rv-badge" data-badge="revisar"></span></button>
         <button class="tab" data-tab="dictation">♪ Dictado</button>
         <button class="tab" data-tab="add">＋ Añadir palabra</button>
         <button class="tab" data-tab="list">☰ Mis palabras</button>
@@ -697,6 +760,12 @@
       <p class="lead" id="homeLead">Tu práctica de hoy, adaptada a tus errores.</p>
 
       <section class="bento">
+        <div class="tile glass t-exam">
+          <div class="cap">Mapa del examen CELPIP</div>
+          <div class="ex-map" id="exMap"></div>
+          <div class="ex-note" id="exMapNote">La rayita marca tu meta. El nivel sale de tus últimas prácticas con nota CLB.</div>
+        </div>
+
         <div class="tile glass t-level">
           <div class="cap">Nivel actual · MCER</div>
           <div class="ring-wrap">
@@ -969,16 +1038,118 @@
         <button class="add-btn secondary" id="gqResetBtn">Nueva ronda ↻</button>
         <span id="gqScore" class="gq-score"></span>
       </div>
+    </div>
 
-      <h2 class="page-title" style="margin-top:48px;font-size:28px;">Lectura CELPIP</h2>
-      <p class="page-sub">Completa el texto eligiendo la palabra correcta.</p>
-      <div id="celpipTitle" class="cap" style="margin-bottom:8px;"></div>
-      <div id="celpipReading"></div>
-      <div class="gq-actions">
-        <button class="add-btn" id="crCheckBtn">Corregir</button>
-        <button class="add-btn secondary" id="crResetBtn">Reiniciar</button>
-        <button class="add-btn secondary" id="crNewBtn">Nueva lectura</button>
-        <span id="crScore" class="gq-score"></span>
+    <!-- ===================== Escuchar (examen) ===================== -->
+    <div id="panel-listen" class="panel" style="display:none;">
+      <h2 class="page-title">🎧 Escuchar</h2>
+      <p class="page-sub" id="exLvl-listen">Sección 1 del examen.</p>
+      <div class="ex-steps"><button class="on" data-pane="how">1 · Cómo es</button><button data-pane="learn">2 · Aprende</button><button data-pane="practice">3 · Practica</button><button data-pane="prog">4 · Mi avance</button></div>
+      <div class="ex-pane on" data-pane="how">
+        <div class="ex-card">
+          <div class="ex-facts"><div class="ex-fact"><div class="v">6</div><div class="k">partes</div></div><div class="ex-fact"><div class="v">38</div><div class="k">preguntas</div></div><div class="ex-fact"><div class="v">46-55</div><div class="k">minutos</div></div></div>
+          <p>Escuchas conversaciones, una noticia y opiniones, y respondes preguntas de opción múltiple. <b>Cada audio suena una sola vez</b>. Te dan papel y lápiz para tomar notas.</p>
+        </div>
+        <div class="ex-card"><h3>Cómo se califica</h3><div class="ex-crit"><div><b>Respuestas correctas</b>Tu nivel sale de cuántas aciertas. No se resta por equivocarte: responde todas, aunque no estés seguro.</div></div></div>
+      </div>
+      <div class="ex-pane" data-pane="learn">
+        <div class="ex-card"><h3>Consejos para el examen</h3>
+          <ul class="ex-tips">
+            <li><b>Toma notas cortas:</b> solo palabras clave, números, nombres y flechas (→ causa, ✗ problema).</li>
+            <li><b>Escucha quién habla:</b> muchas preguntas son "¿qué piensa el hombre?" o "¿qué sugiere la mujer?".</li>
+            <li><b>Atento a las palabras de cambio:</b> <i>but, however, actually, instead</i>. Lo que viene después suele ser la respuesta.</li>
+            <li><b>Números y fechas:</b> a menudo dicen uno y luego lo corrigen ("at 3… no, make it 4").</li>
+            <li><b>No te quedes en una pregunta:</b> si dudas, elige la más probable y sigue.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ex-pane" data-pane="practice">
+        <div class="ex-card"><h3>Las 6 partes del examen</h3>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">1</span><div><div class="t">Resolver un problema<span class="ex-soon">PRONTO</span></div><div class="d">Conversación de 2 personas · 8 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">2</span><div><div class="t">Conversación diaria<span class="ex-soon">PRONTO</span></div><div class="d">5 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">3</span><div><div class="t">Pedir información<span class="ex-soon">PRONTO</span></div><div class="d">6 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">4</span><div><div class="t">Una noticia<span class="ex-soon">PRONTO</span></div><div class="d">5 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">5</span><div><div class="t">Una discusión<span class="ex-soon">PRONTO</span></div><div class="d">3 personas · 8 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">6</span><div><div class="t">Opiniones<span class="ex-soon">PRONTO</span></div><div class="d">6 preguntas</div></div></div>
+        </div>
+        <div class="ex-card"><h3>Mientras tanto, entrena el oído</h3>
+          <div class="ex-part go" data-go="dictation"><span class="num" style="background:var(--card-2)">♪</span><div><div class="t">Dictado<span class="ex-here">YA EXISTE</span></div><div class="d">Escucha una frase y escríbela</div></div><span class="arrow">›</span></div>
+          <div class="ex-part go" data-go="videoclass"><span class="num" style="background:var(--card-2)">▶</span><div><div class="t">VideoClass<span class="ex-here">YA EXISTE</span></div><div class="d">Videos con tus tarjetas</div></div><span class="arrow">›</span></div>
+        </div>
+      </div>
+      <div class="ex-pane" data-pane="prog">
+        <div class="ex-card"><h3>Tu avance</h3><p>Cuando esté lista la práctica de las 6 partes, aquí verás tu nivel CLB estimado y lo que más fallas.</p>
+          <p class="ex-note">Para saber dónde estás hoy, haz uno de los <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">exámenes de práctica gratis de CELPIP</a>.</p></div>
+      </div>
+    </div>
+
+    <!-- ===================== Leer (examen) ===================== -->
+    <div id="panel-read" class="panel" style="display:none;">
+      <h2 class="page-title">📖 Leer</h2>
+      <p class="page-sub" id="exLvl-read">Sección 2 del examen.</p>
+      <div class="ex-steps"><button class="on" data-pane="how">1 · Cómo es</button><button data-pane="learn">2 · Aprende</button><button data-pane="practice">3 · Practica</button><button data-pane="prog">4 · Mi avance</button></div>
+      <div class="ex-pane on" data-pane="how">
+        <div class="ex-card">
+          <div class="ex-facts"><div class="ex-fact"><div class="v">4</div><div class="k">partes</div></div><div class="ex-fact"><div class="v">38</div><div class="k">preguntas</div></div><div class="ex-fact"><div class="v">43-56</div><div class="k">minutos</div></div></div>
+          <p>Lees textos de la vida diaria y eliges la respuesta en <b>listas desplegables</b>. El reto es el tiempo: hay que leer rápido y encontrar lo importante.</p>
+        </div>
+        <div class="ex-card"><h3>Cómo se califica</h3><div class="ex-crit"><div><b>Respuestas correctas</b>Tu nivel sale de cuántas aciertas. Responde todas: no se resta por error.</div></div></div>
+      </div>
+      <div class="ex-pane" data-pane="learn">
+        <div class="ex-card"><h3>Consejos para el examen</h3>
+          <ul class="ex-tips">
+            <li><b>Lee primero las preguntas</b> y luego busca la respuesta en el texto.</li>
+            <li><b>Idea principal:</b> suele estar en la primera o la última oración de cada párrafo.</li>
+            <li><b>Sinónimos:</b> la respuesta casi nunca usa las mismas palabras del texto (<i>cheap</i> = <i>inexpensive</i>).</li>
+            <li><b>Hecho u opinión:</b> palabras como <i>I believe, should, in my view</i> marcan una opinión.</li>
+            <li><b>Controla el reloj:</b> unos 12-14 minutos por parte.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ex-pane" data-pane="practice">
+        <div class="ex-card"><h3>Las 4 partes del examen</h3>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">1</span><div><div class="t">Un correo o carta<span class="ex-soon">PRONTO</span></div><div class="d">11 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">2</span><div><div class="t">Un diagrama o anuncio<span class="ex-soon">PRONTO</span></div><div class="d">8 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">3</span><div><div class="t">Un texto informativo<span class="ex-soon">PRONTO</span></div><div class="d">9 preguntas</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">4</span><div><div class="t">Opiniones<span class="ex-soon">PRONTO</span></div><div class="d">10 preguntas</div></div></div>
+        </div>
+        <div class="ex-card"><h3>Completa el texto <span class="ex-here">YA EXISTE</span></h3>
+          <p style="margin-bottom:12px;">Elige la palabra correcta para cada espacio.</p>
+          <div id="celpipTitle" class="cap" style="margin-bottom:8px;"></div>
+          <div id="celpipReading"></div>
+          <div class="gq-actions">
+            <button class="add-btn" id="crCheckBtn">Corregir</button>
+            <button class="add-btn secondary" id="crResetBtn">Reiniciar</button>
+            <button class="add-btn secondary" id="crNewBtn">Nueva lectura</button>
+            <span id="crScore" class="gq-score"></span>
+          </div>
+        </div>
+        <div class="ex-card">
+          <div class="ex-part go" data-go="lecturas"><span class="num" style="background:var(--card-2)">📖</span><div><div class="t">Lecturas<span class="ex-here">YA EXISTE</span></div><div class="d">Tus libros, con vocabulario y mini-quiz</div></div><span class="arrow">›</span></div>
+        </div>
+      </div>
+      <div class="ex-pane" data-pane="prog">
+        <div class="ex-card"><h3>Tu avance</h3><p>Cuando esté lista la práctica de las 4 partes, aquí verás tu nivel CLB estimado y lo que más fallas.</p>
+          <p class="ex-note">Para saber dónde estás hoy, haz uno de los <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">exámenes de práctica gratis de CELPIP</a>.</p></div>
+      </div>
+    </div>
+
+    <!-- ===================== Base ===================== -->
+    <div id="panel-base" class="panel" style="display:none;">
+      <h2 class="page-title">📚 Base</h2>
+      <p class="page-sub">El gimnasio del inglés: vocabulario, gramática y oído. Lo que practicas aquí te sirve en las 4 secciones del examen.</p>
+      <div class="base-grid">
+        <button class="base-item" data-go="review"><div class="ic">↻</div><div class="n">Repasar</div><div class="d" id="baseDue">Tu repaso de hoy</div></button>
+        <button class="base-item" data-go="grammar"><div class="ic">Aa</div><div class="n">Gramática</div><div class="d">Rondas de 10</div></button>
+        <button class="base-item" data-go="revisar"><div class="ic">✓</div><div class="n">Revisar <span class="rv-badge" data-badge="revisar"></span></div><div class="d">Ejercicios nuevos del agente</div></button>
+        <button class="base-item" data-go="irregulars"><div class="ic">⇄</div><div class="n">Verbos irregulares</div><div class="d">Con voz</div></button>
+        <button class="base-item" data-go="phrasal"><div class="ic">⇢</div><div class="n">Phrasal verbs</div><div class="d">Tu lista</div></button>
+        <button class="base-item" data-go="dictation"><div class="ic">♪</div><div class="n">Dictado</div><div class="d">Oído y ortografía</div></button>
+        <button class="base-item" data-go="videoclass"><div class="ic">▶</div><div class="n">VideoClass</div><div class="d">Videos con tarjetas</div></button>
+        <button class="base-item" data-go="lecturas"><div class="ic">📖</div><div class="n">Lecturas</div><div class="d">Tus libros</div></button>
+        <button class="base-item" data-go="list"><div class="ic">☰</div><div class="n">Mis palabras</div><div class="d" id="baseTotal">Todo tu vocabulario</div></button>
+        <button class="base-item" data-go="add"><div class="ic">＋</div><div class="n">Añadir palabra</div><div class="d">Guardar vocabulario</div></button>
+        <button class="base-item" data-go="reglas"><div class="ic">§</div><div class="n">Reglas</div><div class="d">Manual de gramática</div></button>
       </div>
     </div>
 
@@ -1020,8 +1191,54 @@
 
     <!-- ===================== Escritura ===================== -->
     <div id="panel-writing" class="panel" style="display:none;">
-      <h2 class="page-title">Escritura</h2>
-      <p class="page-sub">Escribe en inglés y recibe una corrección con IA a tu nivel.</p>
+      <h2 class="page-title">✎ Escribir</h2>
+      <p class="page-sub" id="exLvl-write">Sección 3 del examen.</p>
+      <div class="ex-steps"><button data-pane="how">1 · Cómo es</button><button data-pane="learn">2 · Aprende</button><button class="on" data-pane="practice">3 · Practica</button><button data-pane="prog">4 · Mi avance</button></div>
+      <div class="ex-pane" data-pane="how">
+        <div class="ex-card">
+          <div class="ex-facts"><div class="ex-fact"><div class="v">2</div><div class="k">tareas</div></div><div class="ex-fact"><div class="v">150-200</div><div class="k">palabras c/u</div></div><div class="ex-fact"><div class="v">53</div><div class="k">minutos</div></div></div>
+          <p><b>Tarea 1:</b> escribir un correo (unos 27 minutos). <b>Tarea 2:</b> responder una encuesta eligiendo una de dos opciones y explicando por qué (unos 26 minutos). Una persona califica tus textos.</p>
+        </div>
+        <div class="ex-card"><h3>Qué te califican</h3><div class="ex-crit">
+          <div><b>Contenido</b>Buenas ideas, bien ordenadas, con ejemplos y detalles.</div>
+          <div><b>Vocabulario</b>Palabras variadas, precisas y bien usadas.</div>
+          <div><b>Claridad</b>Párrafos, conectores, gramática, ortografía y puntuación.</div>
+          <div><b>Cumplir la tarea</b>Responder todo lo que pide la consigna, con el tono y el largo correctos.</div>
+        </div></div>
+      </div>
+      <div class="ex-pane" data-pane="learn">
+        <div class="ex-card"><h3>Cómo se arma el correo · Tarea 1</h3>
+          <table class="ex-tpl">
+            <tr><td>1. Saludo</td><td>Según a quién le escribes<em>Dear Mr. Smith, · Hi Sarah,</em></td></tr>
+            <tr><td>2. Motivo</td><td>Por qué escribes, en 1 o 2 líneas<em>I am writing to let you know about…</em></td></tr>
+            <tr><td>3. Detalles</td><td><b>Un párrafo por cada punto</b> que pide la consigna (casi siempre son 3)<em>First… · Because of this… · In addition…</em></td></tr>
+            <tr><td>4. Petición</td><td>Qué esperas que haga la otra persona<em>Could you please… by Friday?</em></td></tr>
+            <tr><td>5. Cierre</td><td>Una frase amable<em>Thank you for your help. I look forward to hearing from you.</em></td></tr>
+            <tr><td>6. Despedida</td><td>Y tu nombre<em>Kind regards, · Best regards, · Sincerely,</em></td></tr>
+          </table>
+          <p class="ex-note">El tono casi siempre es <b>semiformal</b>: educado, pero sin sonar rígido. Al casero, a una tienda o a tu jefe: más formal. A un amigo o compañero: más cercano.</p>
+        </div>
+        <div class="ex-card"><h3>Ejemplo con sus partes</h3>
+          <div class="ex-email">
+            <div class="seg" style="border-color:var(--accent)"><span class="lab" style="color:var(--accent)">Saludo</span>Dear Mr. Thompson,</div>
+            <div class="seg" style="border-color:var(--violet)"><span class="lab" style="color:var(--violet)">Motivo</span>I am writing to let you know that the heating in my apartment is not working properly.</div>
+            <div class="seg" style="border-color:var(--ex-write)"><span class="lab" style="color:var(--ex-write)">Detalles · un párrafo por punto</span>Since last Monday, the temperature at night has dropped to about 15 degrees… Because of this, my children have been sleeping in their coats… I would like to know what you are planning to do about it.</div>
+            <div class="seg" style="border-color:var(--green)"><span class="lab" style="color:var(--green)">Petición y cierre</span>Could you please send a technician before the weekend? Thank you for your attention.</div>
+            <div class="seg" style="border-color:var(--caption)"><span class="lab" style="color:var(--caption)">Despedida</span>Kind regards,<br>Juan</div>
+          </div>
+          <div class="ex-actions"><button class="add-btn" id="waTplBtn">Practicar con la plantilla <span class="chev">›</span></button></div>
+        </div>
+        <div class="ex-card"><h3>La encuesta · Tarea 2</h3>
+          <ul class="ex-tips">
+            <li><b>No lleva formato de correo.</b> Sin saludo ni despedida.</li>
+            <li><b>Elige una sola opción</b> y dila en la primera línea: <i>I prefer option A because…</i></li>
+            <li><b>Da 2 o 3 razones</b>, cada una con un ejemplo o detalle.</li>
+            <li>Puedes decir por qué la otra opción es peor: <i>Although option B is cheaper, …</i></li>
+            <li><b>Termina repitiendo tu elección:</b> <i>For these reasons, …</i></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ex-pane on" data-pane="practice">
       <div class="wa-modes" id="waModes">
         <button class="ref-filter-btn active" data-mode="libre">Texto libre</button>
         <button class="ref-filter-btn" data-mode="task1">CELPIP Tarea 1: correo</button>
@@ -1035,14 +1252,54 @@
       <div class="wa-count" id="waCount">0 palabras · 0 / 1500 caracteres</div>
       <button class="add-btn" id="waAnalyzeBtn">Corregir con IA</button>
       <div id="waResults"></div>
-      <div class="route-label" style="margin-top:32px;"><span>Tus errores más frecuentes</span></div>
-      <div id="waHistory"></div>
+      </div>
+      <div class="ex-pane" data-pane="prog">
+        <div class="ex-card"><h3>Tu nivel en Escribir</h3><div id="waLevel"></div></div>
+        <div class="route-label" style="margin-top:24px;"><span>Tus errores más frecuentes</span></div>
+        <div id="waHistory"></div>
+      </div>
     </div>
 
     <!-- ===================== Speaking ===================== -->
     <div id="panel-speaking" class="panel" style="display:none;">
-      <h2 class="page-title">Speaking</h2>
-      <p class="page-sub">Responde en voz alta como en CELPIP y recibe tu evaluación de pronunciación y contenido.</p>
+      <h2 class="page-title">🎙 Hablar</h2>
+      <p class="page-sub" id="exLvl-speak">Sección 4 del examen.</p>
+      <div class="ex-steps"><button data-pane="how">1 · Cómo es</button><button data-pane="learn">2 · Aprende</button><button class="on" data-pane="practice">3 · Practica</button><button data-pane="prog">4 · Mi avance</button></div>
+      <div class="ex-pane" data-pane="how">
+        <div class="ex-card">
+          <div class="ex-facts"><div class="ex-fact"><div class="v">8</div><div class="k">tareas</div></div><div class="ex-fact"><div class="v">30-90</div><div class="k">seg. c/u</div></div><div class="ex-fact"><div class="v">15</div><div class="k">minutos</div></div></div>
+          <p>Hablas frente a la computadora y se graba. Cada tarea tiene un tiempo para preparar y otro para hablar. Una persona escucha la grabación y la califica después.</p>
+        </div>
+        <div class="ex-card"><h3>Qué te califican</h3><div class="ex-crit">
+          <div><b>Contenido</b>Ideas claras y ordenadas, con ejemplos.</div>
+          <div><b>Vocabulario</b>Palabras variadas y precisas.</div>
+          <div><b>Claridad al hablar</b>Pronunciación, ritmo, entonación, pocas pausas y buena gramática.</div>
+          <div><b>Cumplir la tarea</b>Responder lo que piden, con el tono correcto para la persona con quien hablas.</div>
+        </div></div>
+        <div class="ex-card"><h3>Las 8 tareas</h3>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">1</span><div><div class="t">Dar un consejo<span class="ex-here">YA EXISTE</span></div><div class="d">Prepara 30 s · habla 90 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">2</span><div><div class="t">Contar una experiencia<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">3</span><div><div class="t">Describir una imagen<span class="ex-soon">PRONTO</span></div><div class="d">30 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">4</span><div><div class="t">Predecir qué pasará<span class="ex-soon">PRONTO</span></div><div class="d">30 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">5</span><div><div class="t">Comparar y convencer<span class="ex-here">YA EXISTE</span></div><div class="d">60 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">6</span><div><div class="t">Situación difícil<span class="ex-here">YA EXISTE</span></div><div class="d">60 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">7</span><div><div class="t">Dar tu opinión<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 90 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">8</span><div><div class="t">Describir una situación rara<span class="ex-soon">PRONTO</span></div><div class="d">30 s · 60 s</div></div></div>
+        </div>
+      </div>
+      <div class="ex-pane" data-pane="learn">
+        <div class="ex-card"><h3>Consejos para el examen</h3>
+          <ul class="ex-tips">
+            <li><b>Usa la preparación para ordenar,</b> no para escribir frases: idea principal + 2 detalles.</li>
+            <li><b>Empieza directo:</b> <i>I think the best option is… · My advice would be to…</i></li>
+            <li><b>Habla con quien te pide la tarea:</b> si es un amigo, tono cercano; si es tu jefe, más formal.</li>
+            <li><b>Usa todo el tiempo.</b> Si terminas antes, agrega un ejemplo o una razón más.</li>
+            <li><b>Voz firme y ritmo tranquilo:</b> es mejor hablar claro que rápido.</li>
+            <li><b>Para describir una imagen:</b> primero lo general (<i>This is a park on a sunny day</i>) y luego los detalles.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ex-pane on" data-pane="practice">
       <div class="wa-modes" id="spModes">
         <button class="ref-filter-btn active" data-task="task1">1 · Dar un consejo</button>
         <button class="ref-filter-btn" data-task="task2">2 · Experiencia personal</button>
@@ -1053,8 +1310,11 @@
       <div id="spTask"></div>
       <div class="sp-stage" id="spStage"></div>
       <div id="spResults"></div>
-      <div class="route-label" style="margin-top:32px;"><span>Tus últimas respuestas</span></div>
-      <div id="spHistory"></div>
+      </div>
+      <div class="ex-pane" data-pane="prog">
+        <div class="route-label" style="margin-top:14px;"><span>Tus últimas respuestas</span></div>
+        <div id="spHistory"></div>
+      </div>
     </div>
 
   </div>
@@ -1062,12 +1322,12 @@
 
   <!-- Barra inferior (móvil) -->
   <nav class="dock glass" aria-label="Secciones principales">
-    <button class="tab active" data-tab="home"><span class="ic">⌂</span>Inicio</button>
-    <button class="tab" data-tab="review"><span class="ic">↻</span>Repasar</button>
-    <button class="tab" data-tab="grammar"><span class="ic">Aa</span>Gramática</button>
-    <button class="tab" data-tab="writing"><span class="ic">✎</span>Escritura</button>
-    <button class="tab" data-tab="speaking"><span class="ic">🎙</span>Speaking</button>
-    <button class="tab" data-tab="revisar"><span class="ic">✓</span>Revisar<span class="rv-badge" data-badge="revisar"></span></button>
+    <button class="tab active" data-tab="home"><span class="ic">⌂</span>Inicio<span class="rv-badge" data-badge="revisar"></span></button>
+    <button class="tab" data-tab="listen"><span class="ic">🎧</span>Escuchar</button>
+    <button class="tab" data-tab="read"><span class="ic">📖</span>Leer</button>
+    <button class="tab" data-tab="writing"><span class="ic">✎</span>Escribir</button>
+    <button class="tab" data-tab="speaking"><span class="ic">🎙</span>Hablar</button>
+    <button class="tab" data-tab="base"><span class="ic">📚</span>Base</button>
   </nav>
 
   </div>
@@ -1337,11 +1597,98 @@ async function loadHomeData(){
     (escritos || []).forEach(e => (e.error_categories || []).forEach(c => { if(c !== 'otro') cuenta[c] = (cuenta[c]||0) + 1; }));
     const top = Object.entries(cuenta).sort((a,b) => b[1]-a[1])[0];
     homeData.topWritingError = top ? top[0] : null;
+    // Nivel de examen en Escribir: las tareas CELPIP con nota CLB (las 3 más recientes)
+    homeData.examWrite = examAverage((escritos || []).filter(e => e.mode !== 'libre'));
+    homeData.examWriteN = (escritos || []).filter(e => e.mode !== 'libre' && e.clb_estimate).length;
+
+    const { data: orales } = await supabaseClient.from('speaking_submissions')
+      .select('created_at, clb_estimate').gte('created_at', hace30)
+      .order('created_at', { ascending:false }).limit(20);
+    homeData.examSpeak = examAverage(orales || []);
+    homeData.examSpeakN = (orales || []).filter(e => e.clb_estimate).length;
   }catch(err){
     console.error('Inicio: no se pudieron cargar algunos datos', err);
   }
   renderHome();
 }
+
+/* ---------- Mapa del examen CELPIP ---------- */
+const EXAM_SECTIONS = [
+  { key:'listen', tab:'listen', n:'Escuchar', ic:'🎧', color:'var(--ex-listen)' },
+  { key:'read', tab:'read', n:'Leer', ic:'📖', color:'var(--ex-read)' },
+  { key:'write', tab:'writing', n:'Escribir', ic:'✎', color:'var(--ex-write)' },
+  { key:'speak', tab:'speaking', n:'Hablar', ic:'🎙', color:'var(--ex-speak)' }
+];
+
+// Promedio redondeado de las 3 notas CLB más recientes (las filas vienen de la más nueva a la más vieja)
+function examAverage(rows){
+  const notas = rows.map(r => r.clb_estimate).filter(v => typeof v === 'number' && v > 0).slice(0, 3);
+  return notas.length ? Math.round(notas.reduce((a,b) => a+b, 0) / notas.length) : null;
+}
+
+function examLevels(){
+  return { listen:null, read:null, write:homeData.examWrite ?? null, speak:homeData.examSpeak ?? null };
+}
+
+function renderExamMap(){
+  const el = document.getElementById('exMap');
+  if(!el) return;
+  const goal = homeData.goal || 7, lv = examLevels();
+  const conNota = EXAM_SECTIONS.filter(s => lv[s.key] !== null);
+  const debil = conNota.length === 4 ? conNota.reduce((a,b) => lv[a.key] <= lv[b.key] ? a : b).key : null;
+  el.innerHTML = EXAM_SECTIONS.map(s => {
+    const v = lv[s.key];
+    return `<button class="ex-sec" data-exgo="${s.tab}">
+      <div class="ic">${s.ic}</div><div class="n">${s.n}</div>
+      <div class="lv">${v !== null ? `CLB ${v} · meta ${goal}` : `Sin nota · meta ${goal}`}</div>
+      <div class="ex-bar"><i style="width:${v ? v/12*100 : 0}%;background:${s.color}"></i><b style="left:${goal/12*100}%"></b></div>
+      ${s.key === debil ? '<span class="ex-weak">Más débil</span>' : ''}
+    </button>`;
+  }).join('');
+  el.querySelectorAll('[data-exgo]').forEach(b => b.onclick = () => goTo(b.dataset.exgo));
+  document.getElementById('exMapNote').innerHTML = conNota.length === 4
+    ? 'La rayita marca tu meta. Cada nivel es el promedio de tus 3 últimas prácticas con nota CLB.'
+    : `La rayita marca tu meta. Escribir y Hablar toman la nota CLB de tus prácticas tipo examen. Escuchar y Leer tendrán nota cuando estén listas sus prácticas; mientras tanto, haz un <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">examen de práctica gratis de CELPIP</a> para saber dónde estás.`;
+  renderExamSubtitles();
+}
+
+function renderExamSubtitles(){
+  const goal = homeData.goal || 7, lv = examLevels();
+  const nombres = { listen:'Sección 1 del examen', read:'Sección 2 del examen', write:'Sección 3 del examen', speak:'Sección 4 del examen' };
+  EXAM_SECTIONS.forEach(s => {
+    const el = document.getElementById('exLvl-' + s.key);
+    if(el) el.innerHTML = `${nombres[s.key]} · ${lv[s.key] !== null ? `tu nivel: <b>CLB ${lv[s.key]}</b>` : 'aún sin nota'} · meta CLB ${goal}`;
+  });
+  const wl = document.getElementById('waLevel');
+  if(wl) wl.innerHTML = lv.write !== null
+    ? `<div style="display:flex;align-items:baseline;gap:10px;"><div class="big" style="font-size:40px;">CLB ${lv.write}</div><div style="color:var(--text-2);font-size:14px;">meta ${goal} · promedio de tus últimas tareas tipo examen (${homeData.examWriteN} en 30 días)</div></div>
+       <div class="ex-bar" style="margin-top:12px;"><i style="width:${lv.write/12*100}%;background:var(--ex-write)"></i><b style="left:${goal/12*100}%"></b></div>`
+    : '<p>Aún no tienes nota. Haz una Tarea 1 o Tarea 2 en <b>Practica</b> y la corrección te dará tu nivel CLB.</p>';
+}
+
+// Pasos "Cómo es · Aprende · Practica · Mi avance" dentro de cada sección
+function showExamPane(panel, pane){
+  panel.querySelectorAll('.ex-steps button').forEach(b => b.classList.toggle('on', b.dataset.pane === pane));
+  panel.querySelectorAll('.ex-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === pane));
+}
+document.querySelectorAll('.ex-steps button').forEach(b => {
+  b.onclick = () => showExamPane(b.closest('.panel'), b.dataset.pane);
+});
+
+const EMAIL_TEMPLATE = `Dear ___,
+
+I am writing to ___.
+
+(First point of the task) ___
+
+(Second point of the task) ___
+
+(Third point of the task) ___
+
+Could you please ___? Thank you for ___.
+
+Kind regards,
+___`;
 
 function formatRunTime(iso){
   const d = new Date(iso), hoy = new Date();
@@ -1357,6 +1704,7 @@ function renderHome(){
   const saludo = h < 5 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const nombre = homeData.name || (currentUser && currentUser.user_metadata && (currentUser.user_metadata.first_name || currentUser.user_metadata.full_name));
   document.getElementById('routeGoal').textContent = 'Meta CLB ' + (homeData.goal || 7);
+  renderExamMap();
   document.getElementById('homeGreeting').innerHTML = nombre
     ? `${saludo}, <span class="grad">${escapeHtml(String(nombre).split(' ')[0])}.</span>`
     : `<span class="grad">${saludo}.</span>`;
@@ -1425,10 +1773,18 @@ function renderHome(){
 }
 
 /* ---------- Navegación ---------- */
-const PANELS = ['home','review','add','list','phrasal','videoclass','lecturas','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
+const PANELS = ['home','listen','read','base','review','add','list','phrasal','videoclass','lecturas','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
+// Pestañas de Base: al abrirlas, se ilumina "Base" en la barra
+const PANEL_PARENT = { review:'base', add:'base', list:'base', phrasal:'base', videoclass:'base', lecturas:'base',
+  grammar:'base', reglas:'base', irregulars:'base', dictation:'base', revisar:'base' };
 
 async function goTo(tab){
-  document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab || x.dataset.tab === PANEL_PARENT[tab]));
+  if(['listen','read','writing','speaking'].includes(tab)) renderExamSubtitles();
+  if(tab === 'base'){
+    document.getElementById('baseDue').textContent = dueWords().length ? `${dueWords().length} palabras para hoy` : 'Al día ✓';
+    document.getElementById('baseTotal').textContent = `${words.length} palabras`;
+  }
   PANELS.forEach(name => { document.getElementById('panel-'+name).style.display = (name === tab) ? 'block' : 'none'; });
   closeMoreMenu();
   window.scrollTo({ top:0, behavior:'smooth' });
@@ -2189,6 +2545,15 @@ function setWritingMode(mode){
   if(mode==='libre'){ writingPrompt = null; renderWritingTask(); }
   else newWritingPrompt();
 }
+
+// "Practicar con la plantilla": abre la Tarea 1 con el esqueleto del correo (sin borrar lo que ya escribiste)
+document.getElementById('waTplBtn').onclick = () => {
+  if(writingMode !== 'task1') setWritingMode('task1');
+  const inp = document.getElementById('waInput');
+  if(!inp.value.trim()){ inp.value = EMAIL_TEMPLATE; inp.dispatchEvent(new Event('input')); }
+  showExamPane(document.getElementById('panel-writing'), 'practice');
+  inp.scrollIntoView({ behavior:'smooth', block:'center' });
+};
 
 function newWritingPrompt(){
   const list = WRITING_TASKS[writingMode];

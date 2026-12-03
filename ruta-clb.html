@@ -696,6 +696,27 @@
   .ls-line{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:var(--text-2);font:inherit;font-size:14px;line-height:1.5;cursor:pointer;}
   .ls-line b{color:var(--text);}
   .ls-err{color:var(--red);font-size:14px;margin-top:10px;}
+  /* Leer: textos, diagrama y listas desplegables */
+  .rd-bar{position:sticky;top:70px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;margin-top:14px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+  .rd-bar .t{font-weight:600;font-size:15px;min-width:0;}
+  .rd-timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;color:var(--ex-read);flex:none;}
+  .rd-timer.late{color:var(--red);}
+  .rd-grid{display:grid;grid-template-columns:1fr;gap:0 16px;}
+  .rd-left{scroll-margin-top:140px;}
+  @media (min-width:900px){ .rd-totext{display:none;} }
+  @media (min-width:900px){ .rd-grid{grid-template-columns:1fr 1fr;align-items:start;} .rd-grid .rd-left{position:sticky;top:140px;max-height:calc(100vh - 160px);overflow:auto;} }
+  .rd-head{font-weight:600;font-size:15px;color:var(--text);white-space:pre-line;margin-bottom:10px;}
+  .rd-text p{color:var(--text);font-size:16px;line-height:1.6;margin:0 0 12px;}
+  .rd-lab{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read);font-weight:700;font-size:13px;margin-right:8px;vertical-align:1px;}
+  .rd-table-wrap{overflow-x:auto;margin-top:6px;}
+  .rd-table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px;}
+  .rd-table th,.rd-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.4;}
+  .rd-table th{background:var(--card-2);font-weight:600;}
+  .rd-sel{width:100%;margin-top:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font:inherit;font-size:15px;}
+  .rd-sel.inline{width:auto;max-width:100%;display:inline-block;margin:2px 2px;padding:5px 8px;font-size:15px;}
+  .rd-sel.ok{border-color:var(--green);background:rgba(48,209,88,.14);}
+  .rd-sel.bad{border-color:var(--red);background:rgba(255,69,58,.12);}
+  .rd-gap{font-size:16px;line-height:2.1;color:var(--text);white-space:pre-line;}
   @media (max-width:900px){ .t-exam{grid-column:span 2;} .base-grid{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:560px){ .ex-map{grid-template-columns:1fr 1fr;} .dock .tab{padding:6px 6px;} }
 </style>
@@ -1135,12 +1156,12 @@
         </div>
       </div>
       <div class="ex-pane" data-pane="practice">
-        <div class="ex-card"><h3>Las 4 partes del examen</h3>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">1</span><div><div class="t">Un correo o carta<span class="ex-soon">PRONTO</span></div><div class="d">11 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">2</span><div><div class="t">Un diagrama o anuncio<span class="ex-soon">PRONTO</span></div><div class="d">8 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">3</span><div><div class="t">Un texto informativo<span class="ex-soon">PRONTO</span></div><div class="d">9 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">4</span><div><div class="t">Opiniones<span class="ex-soon">PRONTO</span></div><div class="d">10 preguntas</div></div></div>
+        <div class="ex-card" id="rdPicker"><h3>Las 4 partes del examen</h3>
+          <div id="rdParts"></div>
+          <p class="ex-note">Cada práctica es nueva: Claude escribe los textos y las preguntas a tu nivel. Respondes en listas desplegables, como en el examen, con el reloj del tiempo oficial.</p>
         </div>
+        <div id="rdPlayer" style="display:none;"></div>
+        <div id="rdExtra">
         <div class="ex-card"><h3>Completa el texto <span class="ex-here">YA EXISTE</span></h3>
           <p style="margin-bottom:12px;">Elige la palabra correcta para cada espacio.</p>
           <div id="celpipTitle" class="cap" style="margin-bottom:8px;"></div>
@@ -1155,9 +1176,11 @@
         <div class="ex-card">
           <div class="ex-part go" data-go="lecturas"><span class="num" style="background:var(--card-2)">📖</span><div><div class="t">Lecturas<span class="ex-here">YA EXISTE</span></div><div class="d">Tus libros, con vocabulario y mini-quiz</div></div><span class="arrow">›</span></div>
         </div>
+        </div>
       </div>
       <div class="ex-pane" data-pane="prog">
-        <div class="ex-card"><h3>Tu avance</h3><p>Cuando esté lista la práctica de las 4 partes, aquí verás tu nivel CLB estimado y lo que más fallas.</p>
+        <div id="rdProgress"></div>
+        <div class="ex-card"><h3>Punto de partida</h3><p>Las prácticas de la app te dan un nivel estimado.</p>
           <p class="ex-note">Para saber dónde estás hoy, haz uno de los <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">exámenes de práctica gratis de CELPIP</a>.</p></div>
       </div>
     </div>
@@ -1639,6 +1662,11 @@ async function loadHomeData(){
       .select('score, total, created_at').gte('created_at', hace30)
       .order('created_at', { ascending:false }).limit(5);
     homeData.examListen = lsPooledClb(escuchas || []);
+
+    const { data: lecturasEx } = await supabaseClient.from('reading_exam_attempts')
+      .select('score, total, created_at').gte('created_at', hace30)
+      .order('created_at', { ascending:false }).limit(5);
+    homeData.examRead = lsPooledClb(lecturasEx || []);
   }catch(err){
     console.error('Inicio: no se pudieron cargar algunos datos', err);
   }
@@ -1660,7 +1688,7 @@ function examAverage(rows){
 }
 
 function examLevels(){
-  return { listen:homeData.examListen ?? null, read:null, write:homeData.examWrite ?? null, speak:homeData.examSpeak ?? null };
+  return { listen:homeData.examListen ?? null, read:homeData.examRead ?? null, write:homeData.examWrite ?? null, speak:homeData.examSpeak ?? null };
 }
 
 function renderExamMap(){
@@ -1681,7 +1709,7 @@ function renderExamMap(){
   el.querySelectorAll('[data-exgo]').forEach(b => b.onclick = () => goTo(b.dataset.exgo));
   document.getElementById('exMapNote').innerHTML = conNota.length === 4
     ? 'La rayita marca tu meta. Cada nivel sale de tus últimas prácticas tipo examen (30 días).'
-    : `La rayita marca tu meta. Cada nivel sale de tus últimas prácticas tipo examen (30 días). ${lv.read === null ? 'Leer tendrá nota cuando esté lista su práctica. ' : ''}Para saber dónde estás hoy, haz un <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">examen de práctica gratis de CELPIP</a>.`;
+    : `La rayita marca tu meta. Cada nivel sale de tus últimas prácticas tipo examen (30 días). Para saber dónde estás hoy, haz un <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">examen de práctica gratis de CELPIP</a>.`;
   renderExamSubtitles();
 }
 
@@ -1926,6 +1954,208 @@ async function lsCheck(){
   }catch(err){ console.error('No se pudo guardar la práctica de Escuchar', err); }
 }
 
+
+/* ---------- Leer: práctica estilo CELPIP ---------- */
+const READ_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/leer';
+const RD_PARTS = [
+  [1, 'Un correo o carta', 'Correo + respuesta con espacios · 11 preguntas · 11 min'],
+  [2, 'Un diagrama o anuncio', 'Diagrama + correo con espacios · 8 preguntas · 9 min'],
+  [3, 'Un texto informativo', '4 párrafos, ¿dónde dice qué? · 9 preguntas · 10 min'],
+  [4, 'Opiniones', 'Artículo + comentario con espacios · 10 preguntas · 13 min']
+];
+let rd = null, rdRun = 0, rdTick = null;
+
+function renderRdParts(){
+  const el = document.getElementById('rdParts');
+  if(!el || el.dataset.ready) return;
+  el.dataset.ready = '1';
+  el.innerHTML = RD_PARTS.map(([n, t, d]) => `
+    <div class="ex-part go" data-rdpart="${n}"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">${n}</span>
+    <div><div class="t">${t}</div><div class="d">${d}</div></div><span class="arrow">›</span></div>`).join('');
+  el.querySelectorAll('[data-rdpart]').forEach(x => x.onclick = () => rdStart(+x.dataset.rdpart));
+}
+function rdPartName(n){ return (RD_PARTS.find(p => p[0] === n) || [n, ''])[1]; }
+function rdShowPlayer(on){
+  document.getElementById('rdPicker').style.display = on ? 'none' : '';
+  document.getElementById('rdExtra').style.display = on ? 'none' : '';
+  document.getElementById('rdPlayer').style.display = on ? '' : 'none';
+}
+function rdExit(){ rdRun++; clearInterval(rdTick); rd = null; rdShowPlayer(false); }
+
+async function rdStart(part){
+  const run = ++rdRun;
+  clearInterval(rdTick);
+  rd = { part };
+  rdShowPlayer(true);
+  const box = document.getElementById('rdPlayer');
+  const head = `<div class="ls-head"><div class="t">Parte ${part} · ${rdPartName(part)}</div><button class="ls-link" id="rdExitBtn">Salir</button></div>`;
+  box.innerHTML = `<div class="ex-card">${head}<p style="margin-top:14px;">Preparando tu práctica… Claude está escribiendo los textos y las preguntas (unos 30-40 segundos).</p></div>`;
+  document.getElementById('rdExitBtn').onclick = rdExit;
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+  try{
+    const resp = await fetch(READ_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ parte: part }) });
+    if(resp.status === 404) throw new Error('Esta función aún no está publicada en Azure. Corre "bash publicar.sh" en tu Mac.');
+    const d = await resp.json().catch(() => ({ error:'El servidor no respondió bien. Inténtalo de nuevo en un momento.' }));
+    if(!resp.ok) throw new Error(d.error || ('Error ' + resp.status));
+    if(run !== rdRun) return;
+    rd.data = d;
+    rdRender();
+  }catch(err){
+    if(run !== rdRun) return;
+    box.innerHTML = `<div class="ex-card">${head}<p class="ls-err">${escapeHtml(err.message || 'No se pudo crear la práctica.')}</p>
+      <div class="ex-actions"><button class="add-btn" id="rdRetry">Intentar de nuevo</button></div></div>`;
+    document.getElementById('rdExitBtn').onclick = rdExit;
+    document.getElementById('rdRetry').onclick = () => rdStart(part);
+  }
+}
+
+function rdSelect(opciones, attrs, inline){
+  return `<select class="rd-sel${inline ? ' inline' : ''}" ${attrs}><option value="">${inline ? '— elige —' : 'Elige una respuesta…'}</option>
+    ${opciones.map((o, j) => `<option value="${j}">${escapeHtml(o)}</option>`).join('')}</select>`;
+}
+
+function rdRender(){
+  const d = rd.data, box = document.getElementById('rdPlayer');
+  const parrafos = d.parrafos.map((t, i) => `<p>${d.con_letras ? `<span class="rd-lab">${'ABCD'[i] || ''}</span>` : ''}${escapeHtml(t)}</p>`).join('');
+  const diag = d.diagrama && d.diagrama.columnas ? `
+    <div class="ex-card"><h3>${escapeHtml(d.diagrama.titulo || 'Diagrama')}</h3><div class="rd-table-wrap"><table class="rd-table">
+      <tr>${d.diagrama.columnas.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>
+      ${(d.diagrama.filas || []).map(f => `<tr>${f.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}
+    </table></div></div>` : '';
+  // Texto con espacios: [1]..[5] se convierten en listas desplegables
+  let gap = '';
+  if(d.huecos.length){
+    const trozos = d.texto_huecos.split(/\[(\d)\]/);
+    gap = trozos.map((t, i) => {
+      if(i % 2 === 0) return escapeHtml(t);
+      const n = +t - 1;
+      return d.huecos[n] ? `<b style="color:var(--caption);font-size:13px;">${n + 1}</b>${rdSelect(d.huecos[n].opciones, `data-g="${n}"`, true)}` : '_____';
+    }).join('');
+    gap = `<div class="ex-card"><h3>${escapeHtml(d.texto_huecos_encabezado || 'Completa el texto')}</h3>
+      <p class="ex-note" style="margin:0 0 8px;">Elige la opción que completa cada espacio según lo que leíste.</p>
+      <div class="rd-gap">${gap}</div><div id="rdGapExp"></div></div>`;
+  }
+  const preguntas = `<div class="ex-card"><h3>${d.con_letras ? '¿En qué párrafo está esta información?' : 'Preguntas'}</h3>
+    ${d.con_letras ? '<p class="ex-note" style="margin:0 0 6px;">Elige A, B, C o D. Si la información no está en ningún párrafo, elige E.</p>' : ''}
+    ${d.preguntas.map((q, i) => `<div class="ls-q"><div class="p">${i + 1}. ${escapeHtml(q.pregunta)}</div>
+      ${rdSelect(q.opciones, `data-q="${i}"`, false)}<div class="ls-exp" id="rdExp${i}"></div></div>`).join('')}</div>`;
+  // Parte 1 y 4: primero preguntas, luego el texto con espacios. Parte 2: primero el correo con espacios.
+  const derecha = d.parte === 2 ? gap + preguntas : preguntas + gap;
+  box.innerHTML = `
+    <div class="rd-bar"><div class="t">Parte ${d.parte} · ${rdPartName(d.parte)}</div><span class="rd-timer" id="rdTimer"></span><button class="ls-link rd-totext" id="rdTextBtn">↑ Texto</button><button class="ls-link" id="rdExitBtn">Salir</button></div>
+    <div class="rd-grid">
+      <div class="rd-left">
+        <div class="ex-card rd-text"><div class="rd-head">${escapeHtml(d.encabezado || d.titulo || '')}</div>${parrafos}</div>
+        ${diag}
+      </div>
+      <div class="rd-right">
+        ${derecha}
+        <div class="ex-card"><div class="ex-actions" style="margin-top:0;"><button class="add-btn" id="rdCheck">Corregir</button><span class="ex-note" id="rdCheckMsg" style="margin:0;align-self:center;"></span></div></div>
+        <div id="rdResult"></div>
+      </div>
+    </div>`;
+  document.getElementById('rdExitBtn').onclick = rdExit;
+  document.getElementById('rdCheck').onclick = rdCheck;
+  document.getElementById('rdTextBtn').onclick = () => box.querySelector('.rd-left').scrollIntoView({ behavior:'smooth', block:'start' });
+  // Reloj con el tiempo oficial de la parte; al terminar sigue contando el tiempo extra
+  rd.start = Date.now(); rd.limit = (d.minutos || 10) * 60;
+  const run = rdRun, timer = document.getElementById('rdTimer');
+  const pinta = () => {
+    if(run !== rdRun){ clearInterval(rdTick); return; }
+    const resto = rd.limit - Math.floor((Date.now() - rd.start) / 1000), a = Math.abs(resto);
+    timer.textContent = (resto < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+    timer.classList.toggle('late', resto <= 60);
+    timer.title = resto < 0 ? 'Se acabó el tiempo oficial' : 'Tiempo que te queda';
+  };
+  pinta(); rdTick = setInterval(pinta, 1000);
+}
+
+async function rdCheck(){
+  const d = rd.data, box = document.getElementById('rdPlayer');
+  const val = el => el.value === '' ? undefined : +el.value;
+  const resp = { q:{}, g:{} };
+  box.querySelectorAll('select[data-q]').forEach(s => resp.q[s.dataset.q] = val(s));
+  box.querySelectorAll('select[data-g]').forEach(s => resp.g[s.dataset.g] = val(s));
+  const total = d.preguntas.length + d.huecos.length;
+  const faltan = [...Object.values(resp.q), ...Object.values(resp.g)].filter(v => v === undefined).length;
+  if(faltan > 0 && !rd.warned){
+    rd.warned = true;
+    document.getElementById('rdCheckMsg').textContent = `Te ${faltan === 1 ? 'falta 1 respuesta' : `faltan ${faltan} respuestas`}. En el examen no se resta por error. Toca Corregir otra vez para terminar así.`;
+    return;
+  }
+  clearInterval(rdTick);
+  const segundos = Math.round((Date.now() - rd.start) / 1000);
+  let score = 0; const fallos = {};
+  const marca = (sel, ok) => { sel.disabled = true; sel.classList.add(ok ? 'ok' : 'bad'); };
+  d.preguntas.forEach((q, i) => {
+    const a = resp.q[i], ok = a === q.correcta;
+    if(ok) score++; else fallos[q.habilidad] = (fallos[q.habilidad] || 0) + 1;
+    marca(box.querySelector(`select[data-q="${i}"]`), ok);
+    document.getElementById('rdExp' + i).innerHTML = `<b>${ok ? '✓ Correcto.' : `✗ Era: ${escapeHtml(q.opciones[q.correcta])}.`}</b> ${escapeHtml(q.explicacion || '')}`;
+  });
+  const gapExp = [];
+  d.huecos.forEach((h, i) => {
+    const a = resp.g[i], ok = a === h.correcta;
+    if(ok) score++; else fallos[h.habilidad] = (fallos[h.habilidad] || 0) + 1;
+    marca(box.querySelector(`select[data-g="${i}"]`), ok);
+    gapExp.push(`<div class="ls-exp"><b>${i + 1}. ${ok ? '✓' : '✗'} ${escapeHtml(h.opciones[h.correcta])}.</b> ${escapeHtml(h.explicacion || '')}</div>`);
+  });
+  if(gapExp.length) document.getElementById('rdGapExp').innerHTML = `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:6px;">${gapExp.join('')}</div>`;
+  const clb = lsClbFromPct(score / total), meta = homeData.goal || d.meta || 7;
+  const usado = `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
+  const tarde = segundos > rd.limit;
+  document.getElementById('rdCheck').closest('.ex-card').remove();
+  const chips = Object.entries(fallos).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${escapeHtml(k)}<b>${v}×</b></span>`).join('');
+  document.getElementById('rdResult').innerHTML = `
+    <div class="ex-card"><h3>Tu resultado</h3>
+      <div class="ls-score"><span class="v">${score} / ${total}</span><span style="color:var(--text-2);font-size:15px;">CLB estimado <b style="color:var(--text)">${clb}</b> · meta ${meta}</span></div>
+      <div class="ex-bar"><i style="width:${clb / 12 * 100}%;background:var(--ex-read)"></i><b style="left:${meta / 12 * 100}%"></b></div>
+      <p class="ex-note">Tiempo: ${usado} de ${d.minutos}:00${tarde ? ' — <b style="color:var(--red)">te pasaste del tiempo oficial</b>; en el examen las preguntas sin responder cuentan como error.' : ' ✓ dentro del tiempo.'}</p>
+      ${chips ? `<p class="ex-note">Dónde fallaste:</p><div class="ls-chips">${chips}</div>` : '<p class="ex-note">¡Todo correcto! 🎉</p>'}
+      <div class="ex-actions"><button class="add-btn" id="rdAgain">Otra práctica de esta parte</button><button class="add-btn secondary" id="rdOther">Elegir otra parte</button></div>
+    </div>`;
+  document.getElementById('rdAgain').onclick = () => rdStart(d.parte);
+  document.getElementById('rdOther').onclick = () => { rdExit(); document.getElementById('panel-read').scrollIntoView({ behavior:'smooth' }); };
+  document.getElementById('rdResult').scrollIntoView({ behavior:'smooth', block:'start' });
+  try{
+    const { error } = await supabaseClient.from('reading_exam_attempts').insert({
+      part: d.parte, title: (d.titulo || '').slice(0, 200), score, total, clb_estimate: clb, seconds_used: segundos, skills_missed: Object.keys(fallos)
+    });
+    if(error) throw error;
+    loadHomeData();
+  }catch(err){ console.error('No se pudo guardar la práctica de Leer', err); }
+}
+
+async function loadRdProgress(){
+  const el = document.getElementById('rdProgress');
+  if(!el) return;
+  try{
+    const { data, error } = await supabaseClient.from('reading_exam_attempts')
+      .select('part, title, score, total, clb_estimate, seconds_used, skills_missed, created_at')
+      .order('created_at', { ascending:false }).limit(30);
+    if(error) throw error;
+    if(!data.length){ el.innerHTML = '<div class="ex-card"><h3>Tu avance</h3><p>Aún no tienes prácticas. Ve a <b>Practica</b> y elige una parte.</p></div>'; return; }
+    const meta = homeData.goal || 7, lvl = lsPooledClb(data.slice(0, 5));
+    const fallos = {};
+    data.forEach(r => (r.skills_missed || []).forEach(k => fallos[k] = (fallos[k] || 0) + 1));
+    const chips = Object.entries(fallos).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<span>${escapeHtml(k)}<b>${v}×</b></span>`).join('');
+    const mmss = s => s == null ? '' : ` · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    el.innerHTML = `
+      <div class="ex-card"><h3>Tu nivel en Leer</h3>
+        <div class="ls-score"><span class="v">CLB ${lvl}</span><span style="color:var(--text-2);font-size:14px;">meta ${meta} · ${data.length === 1 ? 'según tu primera práctica' : `según tus últimas ${Math.min(5, data.length)} prácticas`}</span></div>
+        <div class="ex-bar"><i style="width:${lvl / 12 * 100}%;background:var(--ex-read)"></i><b style="left:${meta / 12 * 100}%"></b></div>
+        ${chips ? `<p class="ex-note">Lo que más fallas:</p><div class="ls-chips">${chips}</div>` : ''}
+      </div>
+      <div class="ex-card"><h3>Tus prácticas</h3>
+        ${data.slice(0, 10).map(r => `<div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-read) 18%,transparent);color:var(--ex-read)">${r.part}</span>
+          <div><div class="t">${escapeHtml(rdPartName(r.part))} · ${r.score}/${r.total}</div><div class="d">${new Date(r.created_at).toLocaleDateString('es', { day:'numeric', month:'short' })} · CLB ${r.clb_estimate ?? '—'}${mmss(r.seconds_used)}${r.title ? ' · ' + escapeHtml(r.title) : ''}</div></div></div>`).join('')}
+      </div>`;
+  }catch(err){
+    console.error('Leer: no se pudo cargar el avance', err);
+    el.innerHTML = '';
+  }
+}
+
 async function loadLsProgress(){
   const el = document.getElementById('lsProgress');
   if(!el) return;
@@ -2047,6 +2277,7 @@ async function goTo(tab){
   document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab || x.dataset.tab === PANEL_PARENT[tab]));
   if(['listen','read','writing','speaking'].includes(tab)) renderExamSubtitles();
   if(tab === 'listen'){ renderLsParts(); loadLsProgress(); }
+  if(tab === 'read'){ renderRdParts(); loadRdProgress(); }
   if(tab === 'base'){
     document.getElementById('baseDue').textContent = dueWords().length ? `${dueWords().length} palabras para hoy` : 'Al día ✓';
     document.getElementById('baseTotal').textContent = `${words.length} palabras`;

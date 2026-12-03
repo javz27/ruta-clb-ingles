@@ -344,6 +344,21 @@
   .wa-issue .ex{font-size:14px;color:var(--text-2);margin-top:4px;}
   .wa-clean{color:var(--green);font-weight:600;padding:12px 0;}
   .wa-task{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:16px;padding:14px 18px;margin-bottom:14px;font-size:16px;line-height:1.5;}
+  .wa-task .txt{white-space:pre-line;}
+  .wa-task .hint .btns{display:flex;gap:12px;flex:none;}
+  .crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  .crit-item{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:12px;}
+  .crit-item .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:600;font-size:14px;}
+  .crit-item .top b{font-size:18px;}
+  .crit-item .c{font-size:13px;color:var(--text-2);line-height:1.4;margin-top:6px;}
+  .crit-item .ex-bar{margin-top:8px;}
+  .struct{margin-top:8px;}
+  .struct div{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4;}
+  .struct div:first-child{border-top:0;}
+  .struct .ic{font-weight:700;flex:none;width:16px;}
+  .struct .ic.ok{color:var(--green);} .struct .ic.no{color:var(--red);}
+  .struct small{display:block;color:var(--text-2);font-size:13px;margin-top:2px;}
+  @media (max-width:560px){ .crit-grid{grid-template-columns:1fr;} }
   .wa-task .hint{font-size:12px;color:var(--caption);text-transform:uppercase;letter-spacing:.03em;font-weight:500;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;}
   .wa-task button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;padding:0;}
   .wa-count{font-size:13px;color:var(--caption);margin:8px 0 14px;}
@@ -1363,7 +1378,8 @@
       <div id="spResults"></div>
       </div>
       <div class="ex-pane" data-pane="prog">
-        <div class="route-label" style="margin-top:14px;"><span>Tus últimas respuestas</span></div>
+        <div class="ex-card"><h3>Tu nivel en Hablar</h3><div id="spLevel"></div></div>
+        <div class="route-label" style="margin-top:24px;"><span>Tus últimas respuestas</span></div>
         <div id="spHistory"></div>
       </div>
     </div>
@@ -1641,7 +1657,7 @@ async function loadHomeData(){
 
     const hace30 = new Date(Date.now() - 30*DAY).toISOString();
     const { data: escritos } = await supabaseClient.from('writing_submissions')
-      .select('created_at, mode, clb_estimate, error_categories').gte('created_at', hace30)
+      .select('created_at, mode, clb_estimate, error_categories, criterios:feedback->criterios').gte('created_at', hace30)
       .order('created_at', { ascending:false }).limit(50);
     homeData.writing = (escritos && escritos[0]) || null;
     const cuenta = {};
@@ -1651,11 +1667,13 @@ async function loadHomeData(){
     // Nivel de examen en Escribir: las tareas CELPIP con nota CLB (las 3 más recientes)
     homeData.examWrite = examAverage((escritos || []).filter(e => e.mode !== 'libre'));
     homeData.examWriteN = (escritos || []).filter(e => e.mode !== 'libre' && e.clb_estimate).length;
+    homeData.writeCrit = averageCriteria((escritos || []).filter(e => e.mode !== 'libre'));
 
     const { data: orales } = await supabaseClient.from('speaking_submissions')
-      .select('created_at, clb_estimate').gte('created_at', hace30)
+      .select('created_at, clb_estimate, criterios:feedback->criterios').gte('created_at', hace30)
       .order('created_at', { ascending:false }).limit(20);
     homeData.examSpeak = examAverage(orales || []);
+    homeData.speakCrit = averageCriteria(orales || []);
     homeData.examSpeakN = (orales || []).filter(e => e.clb_estimate).length;
 
     const { data: escuchas } = await supabaseClient.from('listening_attempts')
@@ -1725,6 +1743,13 @@ function renderExamSubtitles(){
     ? `<div style="display:flex;align-items:baseline;gap:10px;"><div class="big" style="font-size:40px;">CLB ${lv.write}</div><div style="color:var(--text-2);font-size:14px;">meta ${goal} · promedio de tus últimas tareas tipo examen (${homeData.examWriteN} en 30 días)</div></div>
        <div class="ex-bar" style="margin-top:12px;"><i style="width:${lv.write/12*100}%;background:var(--ex-write)"></i><b style="left:${goal/12*100}%"></b></div>`
     : '<p>Aún no tienes nota. Haz una Tarea 1 o Tarea 2 en <b>Practica</b> y la corrección te dará tu nivel CLB.</p>';
+  if(wl && homeData.writeCrit) wl.insertAdjacentHTML('beforeend', renderCriteria(homeData.writeCrit.datos, 'var(--ex-write)', 'Por criterio') + weakestCriterion(homeData.writeCrit));
+  const sl = document.getElementById('spLevel');
+  if(sl) sl.innerHTML = lv.speak !== null
+    ? `<div style="display:flex;align-items:baseline;gap:10px;"><div class="big" style="font-size:40px;">CLB ${lv.speak}</div><div style="color:var(--text-2);font-size:14px;">meta ${goal} · promedio de tus últimas respuestas (${homeData.examSpeakN} en 30 días)</div></div>
+       <div class="ex-bar" style="margin-top:12px;"><i style="width:${lv.speak/12*100}%;background:var(--ex-speak)"></i><b style="left:${goal/12*100}%"></b></div>`
+       + (homeData.speakCrit ? renderCriteria(homeData.speakCrit.datos, 'var(--ex-speak)', 'Por criterio') + weakestCriterion(homeData.speakCrit) : '')
+    : '<p>Aún no tienes nota. Graba una respuesta en <b>Practica</b> y la evaluación te dará tu nivel CLB.</p>';
 }
 
 // Pasos "Cómo es · Aprende · Practica · Mi avance" dentro de cada sección
@@ -3064,8 +3089,12 @@ function renderWritingTask(){
   const el = document.getElementById('waTask');
   if(writingMode==='libre'){ el.innerHTML = ''; return; }
   const name = writingMode==='task1' ? 'Tarea 1 · Correo · 150-200 palabras · 27 min' : 'Tarea 2 · Encuesta · 150-200 palabras · 26 min';
-  el.innerHTML = `<div class="wa-task"><div class="hint"><span>${name}</span><button id="waNewTask">Otra consigna ↻</button></div>${escapeHtml(writingPrompt)}</div>`;
+  el.innerHTML = `<div class="wa-task"><div class="hint"><span>${name}</span><span class="btns"><button id="waAiTask">✨ Nueva con IA</button><button id="waNewTask">Otra ↻</button></span></div><div class="txt">${escapeHtml(writingPrompt)}</div></div>`;
   document.getElementById('waNewTask').onclick = newWritingPrompt;
+  document.getElementById('waAiTask').onclick = async e => {
+    const modo = writingMode, nueva = await aiPrompt('escribir', modo, writingPrompt, e.currentTarget);
+    if(nueva && writingMode === modo){ writingPrompt = nueva; renderWritingTask(); }
+  };
 }
 
 const WRITING_MIN_CHARS = 20;  // igual que el mínimo del corrector en Azure
@@ -3103,6 +3132,7 @@ async function correctWithAI(){
     }
     if(!resp.ok) throw new Error(data.error || ('Error ' + resp.status));
     renderAIFeedback(data);
+    loadHomeData();   // actualiza el nivel en el mapa y en Mi avance
     await loadErrorLog();
     renderErrorHistory();
   }catch(err){
@@ -3115,6 +3145,57 @@ async function correctWithAI(){
   }
 }
 
+/* Nota por los 4 criterios de CELPIP y revisión de partes */
+const CRIT_NAMES = { contenido:'Contenido', vocabulario:'Vocabulario', claridad:'Claridad', cumplir_tarea:'Cumplir la tarea' };
+function renderCriteria(c, color, titulo){
+  if(!c) return '';
+  const meta = homeData.goal || 7;
+  return `<div class="route-label" style="margin-top:20px;"><span>${titulo}</span><span>meta CLB ${meta}</span></div>
+    <div class="crit-grid">${Object.keys(CRIT_NAMES).filter(k => c[k]).map(k => `
+      <div class="crit-item"><div class="top"><span>${CRIT_NAMES[k]}</span><b>CLB ${c[k].nivel}</b></div>
+        <div class="ex-bar"><i style="width:${c[k].nivel / 12 * 100}%;background:${color}"></i><b style="left:${meta / 12 * 100}%"></b></div>
+        ${c[k].comentario ? `<div class="c">${escapeHtml(c[k].comentario)}</div>` : ''}</div>`).join('')}</div>`;
+}
+function renderStructure(list, titulo){
+  if(!list || !list.length) return '';
+  return `<div class="route-label" style="margin-top:20px;"><span>${titulo}</span><span>${list.filter(x => x.ok).length}/${list.length} ✓</span></div>
+    <div class="wa-box struct">${list.map(x => `<div><span class="ic ${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span>
+      <span>${escapeHtml(x.parte)}${x.comentario ? `<small>${escapeHtml(x.comentario)}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+// Promedio por criterio de las últimas prácticas (filas de la más nueva a la más vieja)
+function averageCriteria(rows, n = 5){
+  const con = rows.map(r => r.criterios).filter(c => c && typeof c === 'object').slice(0, n);
+  if(!con.length) return null;
+  const out = {};
+  Object.keys(CRIT_NAMES).forEach(k => {
+    const v = con.map(c => c[k] && c[k].nivel).filter(x => typeof x === 'number');
+    if(v.length) out[k] = { nivel: Math.round(v.reduce((a, b) => a + b, 0) / v.length), comentario:'' };
+  });
+  return Object.keys(out).length ? { datos: out, n: con.length } : null;
+}
+function weakestCriterion(avg){
+  if(!avg) return '';
+  const [k, v] = Object.entries(avg.datos).sort((a, b) => a[1].nivel - b[1].nivel)[0];
+  return `<p class="ex-note">Tu punto más débil: <b>${CRIT_NAMES[k]}</b> (CLB ${v.nivel}), ${avg.n === 1 ? 'según tu primera práctica con nota por criterio' : `según tus últimas ${avg.n} prácticas con nota por criterio`}.</p>`;
+}
+
+/* Consigna nueva creada por la IA (Escribir y Hablar) */
+const CONSIGNA_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/consigna';
+async function aiPrompt(seccion, tarea, anterior, btn){
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Creando…';
+  try{
+    const resp = await fetch(CONSIGNA_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ seccion, tarea, anterior }) });
+    if(resp.status === 404) throw new Error('Publica en Azure con "bash publicar.sh".');
+    const d = await resp.json().catch(() => ({}));
+    if(!resp.ok || !d.consigna) throw new Error(d.error || 'No se pudo crear.');
+    return d.consigna;
+  }catch(err){
+    btn.textContent = '⚠ ' + (err.message || 'Error'); setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+    return null;
+  }
+}
+
 function renderAIFeedback(d){
   const out = document.getElementById('waResults');
   const errs = d.errores || [];
@@ -3123,7 +3204,9 @@ function renderAIFeedback(d){
       <div class="wa-ai-sum">${escapeHtml(d.resumen || '')}</div>
       ${d.clb_estimado ? `<div class="wa-clb">CLB ${escapeHtml(String(d.clb_estimado))} estimado</div>` : ''}
     </div>
-    <div class="route-label"><span>Errores (${errs.length})</span><span>Nivel ${escapeHtml(d.nivel || '')}</span></div>
+    ${renderCriteria(d.criterios, 'var(--ex-write)', 'Así lo calificaría el examen')}
+    ${renderStructure(d.estructura, writingMode === 'task2' ? 'Las partes de tu respuesta' : 'Las partes de tu correo')}
+    <div class="route-label" style="margin-top:20px;"><span>Errores (${errs.length})</span><span>Nivel ${escapeHtml(d.nivel || '')}</span></div>
     ${errs.length === 0 ? '<div class="wa-clean">No se encontraron errores. ¡Muy bien!</div>' : errs.map(e => `
       <div class="wa-err">
         <div class="cat">${escapeHtml(e.categoria_nombre || e.categoria)}</div>
@@ -3201,10 +3284,18 @@ function newSpeakingPrompt(){
   let next = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(next === spPrompt) next = list[Math.floor(Math.random()*list.length)];
   spPrompt = next;
+  renderSpeakingTask();
+}
+
+function renderSpeakingTask(){
   spStop(true);
   const t = SPEAKING_TASKS[spTask];
-  document.getElementById('spTask').innerHTML = `<div class="wa-task"><div class="hint"><span>${t.name} · prepárate ${t.prep} s · habla ${t.talk} s</span><button id="spNewTask">Otra consigna ↻</button></div>${escapeHtml(spPrompt)}</div>`;
+  document.getElementById('spTask').innerHTML = `<div class="wa-task"><div class="hint"><span>${t.name} · prepárate ${t.prep} s · habla ${t.talk} s</span><span class="btns"><button id="spAiTask">✨ Nueva con IA</button><button id="spNewTask">Otra ↻</button></span></div><div class="txt">${escapeHtml(spPrompt)}</div></div>`;
   document.getElementById('spNewTask').onclick = newSpeakingPrompt;
+  document.getElementById('spAiTask').onclick = async e => {
+    const tarea = spTask, nueva = await aiPrompt('hablar', tarea, spPrompt, e.currentTarget);
+    if(nueva && spTask === tarea){ spPrompt = nueva; renderSpeakingTask(); }
+  };
   document.getElementById('spResults').innerHTML = '';
   renderSpeakingIdle();
 }
@@ -3371,6 +3462,7 @@ async function spEvaluate(){
       return;
     }
     renderSpeakingFeedback(data);
+    loadHomeData();
     loadSpeakingHistory();
     loadErrorLog();
   }catch(err){
@@ -3397,7 +3489,8 @@ function renderSpeakingFeedback(d){
       <div class="wa-ai-sum">${escapeHtml(d.resumen || '')}</div>
       ${d.clb_estimado ? `<div class="wa-clb">CLB ${escapeHtml(String(d.clb_estimado))} estimado</div>` : ''}
     </div>
-    <div class="route-label"><span>Pronunciación · Azure Speech</span><span>${escapeHtml(String(p.palabras_por_minuto || 0))} palabras/min</span></div>
+    ${renderCriteria(d.criterios, 'var(--ex-speak)', 'Así lo calificaría el examen')}
+    <div class="route-label" style="margin-top:20px;"><span>Pronunciación · Azure Speech</span><span>${escapeHtml(String(p.palabras_por_minuto || 0))} palabras/min</span></div>
     <div class="sp-scores">${scores.map(([k,l]) => `
       <div class="sp-score"><div class="n">${p[k]}<small>/100</small></div><div class="l">${l}</div>
         <div class="bar-track"><div class="bar" style="width:${p[k]}%;background:${spScoreColor(p[k])}"></div></div></div>`).join('')}

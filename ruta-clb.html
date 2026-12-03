@@ -666,6 +666,36 @@
   .base-item .ic{font-size:20px;}
   .base-item .n{font-weight:600;font-size:15px;margin-top:8px;}
   .base-item .d{font-size:12px;color:var(--text-2);margin-top:3px;}
+  /* Escuchar: reproductor y preguntas */
+  .ls-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .ls-head .t{font-weight:600;font-size:17px;}
+  .ls-link{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;}
+  .ls-play{width:100%;margin-top:16px;padding:18px;border-radius:18px;border:0;font:inherit;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--accent),var(--violet));cursor:pointer;}
+  .ls-wave{display:flex;align-items:center;gap:12px;margin-top:16px;}
+  .ls-wave .who{font-weight:600;font-size:15px;min-width:0;flex:1;}
+  .ls-wave .who small{display:block;font-weight:400;color:var(--text-2);font-size:13px;}
+  .ls-dot{width:12px;height:12px;border-radius:50%;background:var(--ex-listen);animation:lsPulse 1s ease-in-out infinite;flex:none;}
+  @keyframes lsPulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+  .ls-notes{width:100%;min-height:110px;margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font:inherit;font-size:15px;line-height:1.5;resize:vertical;}
+  .ls-q{padding:16px 0;border-top:1px solid var(--line);}
+  .ls-q:first-of-type{border-top:0;padding-top:4px;}
+  .ls-q .p{font-weight:500;font-size:15px;line-height:1.45;margin-bottom:10px;}
+  .ls-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 13px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font:inherit;font-size:15px;line-height:1.4;cursor:pointer;}
+  .ls-opt .k{font-weight:600;color:var(--caption);flex:none;}
+  .ls-opt.sel{border-color:var(--accent);background:var(--accent-soft);}
+  .ls-opt.ok{border-color:var(--green);background:rgba(48,209,88,.14);}
+  .ls-opt.bad{border-color:var(--red);background:rgba(255,69,58,.12);}
+  .ls-opt:disabled{cursor:default;color:var(--text);}
+  .ls-exp{font-size:14px;color:var(--text-2);margin-top:8px;line-height:1.45;}
+  .ls-exp b{color:var(--text);}
+  .ls-score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .ls-score .v{font-size:40px;font-weight:700;}
+  .ls-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .ls-chips span{font-size:13px;background:var(--card-2);border-radius:980px;padding:5px 11px;color:var(--text-2);}
+  .ls-chips span b{color:var(--red);margin-left:4px;}
+  .ls-line{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:var(--text-2);font:inherit;font-size:14px;line-height:1.5;cursor:pointer;}
+  .ls-line b{color:var(--text);}
+  .ls-err{color:var(--red);font-size:14px;margin-top:10px;}
   @media (max-width:900px){ .t-exam{grid-column:span 2;} .base-grid{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:560px){ .ex-map{grid-template-columns:1fr 1fr;} .dock .tab{padding:6px 6px;} }
 </style>
@@ -1064,21 +1094,19 @@
         </div>
       </div>
       <div class="ex-pane" data-pane="practice">
-        <div class="ex-card"><h3>Las 6 partes del examen</h3>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">1</span><div><div class="t">Resolver un problema<span class="ex-soon">PRONTO</span></div><div class="d">Conversación de 2 personas · 8 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">2</span><div><div class="t">Conversación diaria<span class="ex-soon">PRONTO</span></div><div class="d">5 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">3</span><div><div class="t">Pedir información<span class="ex-soon">PRONTO</span></div><div class="d">6 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">4</span><div><div class="t">Una noticia<span class="ex-soon">PRONTO</span></div><div class="d">5 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">5</span><div><div class="t">Una discusión<span class="ex-soon">PRONTO</span></div><div class="d">3 personas · 8 preguntas</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">6</span><div><div class="t">Opiniones<span class="ex-soon">PRONTO</span></div><div class="d">6 preguntas</div></div></div>
+        <div class="ex-card" id="lsPicker"><h3>Las 6 partes del examen</h3>
+          <div id="lsParts"></div>
+          <p class="ex-note">Cada práctica es nueva: Claude escribe el audio y las preguntas a tu nivel, y Azure lo lee con voces distintas. Como en el examen, <b>el audio suena una sola vez</b>. Usa audífonos.</p>
         </div>
-        <div class="ex-card"><h3>Mientras tanto, entrena el oído</h3>
+        <div id="lsPlayer" style="display:none;"></div>
+        <div class="ex-card" id="lsExtra"><h3>También entrena el oído</h3>
           <div class="ex-part go" data-go="dictation"><span class="num" style="background:var(--card-2)">♪</span><div><div class="t">Dictado<span class="ex-here">YA EXISTE</span></div><div class="d">Escucha una frase y escríbela</div></div><span class="arrow">›</span></div>
           <div class="ex-part go" data-go="videoclass"><span class="num" style="background:var(--card-2)">▶</span><div><div class="t">VideoClass<span class="ex-here">YA EXISTE</span></div><div class="d">Videos con tus tarjetas</div></div><span class="arrow">›</span></div>
         </div>
       </div>
       <div class="ex-pane" data-pane="prog">
-        <div class="ex-card"><h3>Tu avance</h3><p>Cuando esté lista la práctica de las 6 partes, aquí verás tu nivel CLB estimado y lo que más fallas.</p>
+        <div id="lsProgress"></div>
+        <div class="ex-card"><h3>Punto de partida</h3><p>Las prácticas de la app te dan un nivel estimado.</p>
           <p class="ex-note">Para saber dónde estás hoy, haz uno de los <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">exámenes de práctica gratis de CELPIP</a>.</p></div>
       </div>
     </div>
@@ -1606,6 +1634,11 @@ async function loadHomeData(){
       .order('created_at', { ascending:false }).limit(20);
     homeData.examSpeak = examAverage(orales || []);
     homeData.examSpeakN = (orales || []).filter(e => e.clb_estimate).length;
+
+    const { data: escuchas } = await supabaseClient.from('listening_attempts')
+      .select('score, total, created_at').gte('created_at', hace30)
+      .order('created_at', { ascending:false }).limit(5);
+    homeData.examListen = lsPooledClb(escuchas || []);
   }catch(err){
     console.error('Inicio: no se pudieron cargar algunos datos', err);
   }
@@ -1627,7 +1660,7 @@ function examAverage(rows){
 }
 
 function examLevels(){
-  return { listen:null, read:null, write:homeData.examWrite ?? null, speak:homeData.examSpeak ?? null };
+  return { listen:homeData.examListen ?? null, read:null, write:homeData.examWrite ?? null, speak:homeData.examSpeak ?? null };
 }
 
 function renderExamMap(){
@@ -1647,8 +1680,8 @@ function renderExamMap(){
   }).join('');
   el.querySelectorAll('[data-exgo]').forEach(b => b.onclick = () => goTo(b.dataset.exgo));
   document.getElementById('exMapNote').innerHTML = conNota.length === 4
-    ? 'La rayita marca tu meta. Cada nivel es el promedio de tus 3 últimas prácticas con nota CLB.'
-    : `La rayita marca tu meta. Escribir y Hablar toman la nota CLB de tus prácticas tipo examen. Escuchar y Leer tendrán nota cuando estén listas sus prácticas; mientras tanto, haz un <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">examen de práctica gratis de CELPIP</a> para saber dónde estás.`;
+    ? 'La rayita marca tu meta. Cada nivel sale de tus últimas prácticas tipo examen (30 días).'
+    : `La rayita marca tu meta. Cada nivel sale de tus últimas prácticas tipo examen (30 días). ${lv.read === null ? 'Leer tendrá nota cuando esté lista su práctica. ' : ''}Para saber dónde estás hoy, haz un <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">examen de práctica gratis de CELPIP</a>.`;
   renderExamSubtitles();
 }
 
@@ -1689,6 +1722,238 @@ Could you please ___? Thank you for ___.
 
 Kind regards,
 ___`;
+
+
+/* ---------- Escuchar: práctica estilo CELPIP ---------- */
+const LISTEN_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/escucha';
+const LS_PARTS = [
+  [1, 'Resolver un problema', 'Conversación de 2 personas · 8 preguntas'],
+  [2, 'Conversación diaria', '2 personas · 5 preguntas'],
+  [3, 'Pedir información', '2 personas · 6 preguntas'],
+  [4, 'Una noticia', '1 reportero · 5 preguntas'],
+  [5, 'Una discusión', '3 personas · 8 preguntas'],
+  [6, 'Opiniones', '1 persona, 2 puntos de vista · 6 preguntas']
+];
+const LS_VOICES = { f:['en-CA-ClaraNeural','en-US-AvaNeural','en-US-JennyNeural'], m:['en-CA-LiamNeural','en-US-AndrewNeural','en-US-GuyNeural'] };
+let ls = null, lsAudio = null, lsRun = 0;
+
+// Nivel CLB estimado según el porcentaje de aciertos (aproximación de la tabla de CELPIP Listening, 38 preguntas)
+function lsClbFromPct(pct){
+  if(pct >= 0.92) return 10; if(pct >= 0.87) return 9; if(pct >= 0.74) return 8; if(pct >= 0.58) return 7;
+  if(pct >= 0.45) return 6; if(pct >= 0.29) return 5; if(pct >= 0.18) return 4; return 3;
+}
+function lsPooledClb(rows){
+  const total = rows.reduce((a, r) => a + (r.total || 0), 0);
+  return total ? lsClbFromPct(rows.reduce((a, r) => a + (r.score || 0), 0) / total) : null;
+}
+
+function renderLsParts(){
+  const el = document.getElementById('lsParts');
+  if(!el || el.dataset.ready) return;
+  el.dataset.ready = '1';
+  el.innerHTML = LS_PARTS.map(([n, t, d]) => `
+    <div class="ex-part go" data-lspart="${n}"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">${n}</span>
+    <div><div class="t">${t}</div><div class="d">${d}</div></div><span class="arrow">›</span></div>`).join('');
+  el.querySelectorAll('[data-lspart]').forEach(x => x.onclick = () => lsStart(+x.dataset.lspart));
+}
+
+function lsShowPlayer(on){
+  document.getElementById('lsPicker').style.display = on ? 'none' : '';
+  document.getElementById('lsExtra').style.display = on ? 'none' : '';
+  document.getElementById('lsPlayer').style.display = on ? '' : 'none';
+}
+function lsExit(){
+  lsRun++;                                   // detiene cualquier audio o carga en curso
+  if(lsAudio){ lsAudio.pause(); }
+  ls = null; lsShowPlayer(false);
+}
+function lsPartName(n){ return (LS_PARTS.find(p => p[0] === n) || [n, ''])[1]; }
+
+async function lsStart(part){
+  const run = ++lsRun;
+  if(lsAudio) lsAudio.pause();
+  ls = { part, answers:{}, done:false };
+  lsShowPlayer(true);
+  const box = document.getElementById('lsPlayer');
+  const head = `<div class="ls-head"><div class="t">Parte ${part} · ${lsPartName(part)}</div><button class="ls-link" id="lsExitBtn">Salir</button></div>`;
+  const status = msg => { if(run === lsRun) box.innerHTML = `<div class="ex-card">${head}<p style="margin-top:14px;">${msg}</p></div>`; bindExit(); };
+  const bindExit = () => { const b = document.getElementById('lsExitBtn'); if(b) b.onclick = lsExit; };
+  status('Preparando tu práctica… Claude está escribiendo el audio y las preguntas (unos 20-30 segundos).');
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+  try{
+    const resp = await fetch(LISTEN_API, { method:'POST', headers: await authHeaders(), body: JSON.stringify({ parte: part }) });
+    if(resp.status === 404) throw new Error('Esta función aún no está publicada en Azure. Corre "bash publicar.sh" en tu Mac.');
+    const d = await resp.json().catch(() => ({ error:'El servidor no respondió bien. Inténtalo de nuevo en un momento.' }));
+    if(!resp.ok) throw new Error(d.error || ('Error ' + resp.status));
+    if(run !== lsRun) return;
+    ls.data = d;
+    // Una voz distinta para cada hablante, según hombre o mujer
+    const usadas = { f:0, m:0 };
+    ls.voices = {};
+    d.hablantes.forEach(h => { const g = h.genero === 'm' ? 'm' : 'f'; ls.voices[h.id] = LS_VOICES[g][usadas[g]++ % 3]; });
+    // Se descarga todo el audio antes de empezar, para que suene seguido y sin pausas
+    ls.urls = new Array(d.lineas.length);
+    let listos = 0, next = 0;
+    status(`Preparando el audio… 0 / ${d.lineas.length}`);
+    const worker = async () => {
+      while(next < d.lineas.length && run === lsRun){
+        const i = next++;
+        const l = d.lineas[i];
+        ls.urls[i] = await voiceUrl(l.texto, false, ls.voices[l.hablante] || LS_VOICES.f[0]);
+        listos++; status(`Preparando el audio… ${listos} / ${d.lineas.length}`);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if(run !== lsRun) return;
+    lsRenderReady();
+  }catch(err){
+    if(run !== lsRun) return;
+    box.innerHTML = `<div class="ex-card">${head}<p class="ls-err">${escapeHtml(err.message || 'No se pudo crear la práctica.')}</p>
+      <div class="ex-actions"><button class="add-btn" id="lsRetry">Intentar de nuevo</button></div></div>`;
+    bindExit();
+    document.getElementById('lsRetry').onclick = () => lsStart(part);
+  }
+}
+
+function lsRenderReady(){
+  const d = ls.data, box = document.getElementById('lsPlayer');
+  const quien = d.hablantes.map(h => escapeHtml(h.nombre)).join(', ');
+  box.innerHTML = `
+    <div class="ex-card">
+      <div class="ls-head"><div class="t">Parte ${ls.part} · ${lsPartName(ls.part)}</div><button class="ls-link" id="lsExitBtn">Salir</button></div>
+      <p style="margin-top:10px;">${escapeHtml(d.contexto || '')}</p>
+      <p class="ex-note">Hablan: ${quien}. Vas a escuchar <b>una sola vez</b> y luego responderás ${d.preguntas.length} preguntas. Toma notas abajo mientras escuchas.</p>
+      <div id="lsStage"><button class="ls-play" id="lsPlayBtn">▶ Empezar a escuchar</button></div>
+      <textarea class="ls-notes" id="lsNotes" placeholder="Tus notas: palabras clave, números, nombres…"></textarea>
+    </div>
+    <div id="lsQuestions"></div>`;
+  document.getElementById('lsExitBtn').onclick = lsExit;
+  document.getElementById('lsPlayBtn').onclick = lsPlay;
+}
+
+async function lsPlay(){
+  const run = lsRun, d = ls.data;
+  // iPhone: un solo reproductor, activado con este toque, que se reutiliza para cada línea
+  if(!lsAudio) lsAudio = new Audio();
+  const stage = document.getElementById('lsStage');
+  const byId = Object.fromEntries(d.hablantes.map(h => [h.id, h.nombre]));
+  for(let i = 0; i < d.lineas.length; i++){
+    if(run !== lsRun) return;
+    stage.innerHTML = `<div class="ls-wave"><span class="ls-dot"></span><div class="who">${escapeHtml(byId[d.lineas[i].hablante] || '')}<small>Escuchando… ${i + 1} / ${d.lineas.length}</small></div></div>
+      <div class="ex-bar"><i style="width:${(i + 1) / d.lineas.length * 100}%;background:var(--ex-listen)"></i></div>`;
+    try{
+      lsAudio.src = ls.urls[i];
+      await new Promise((ok, fail) => { lsAudio.onended = ok; lsAudio.onerror = fail; lsAudio.play().catch(fail); });
+    }catch(e){
+      if(run !== lsRun) return;
+      stage.innerHTML = `<p class="ls-err">El audio se detuvo. Toca para continuar.</p><button class="ls-play" id="lsResume">▶ Continuar</button>`;
+      await new Promise(ok => document.getElementById('lsResume').onclick = ok);
+      i--; continue;
+    }
+    await new Promise(ok => setTimeout(ok, 300));
+  }
+  if(run !== lsRun) return;
+  stage.innerHTML = '<p class="ex-note" style="margin-top:16px;">✓ Terminó el audio. Responde las preguntas con ayuda de tus notas.</p>';
+  lsRenderQuestions();
+}
+
+function lsRenderQuestions(){
+  const d = ls.data, box = document.getElementById('lsQuestions');
+  box.innerHTML = `<div class="ex-card"><h3>Preguntas</h3>
+    ${d.preguntas.map((q, i) => `<div class="ls-q"><div class="p">${i + 1}. ${escapeHtml(q.pregunta)}</div>
+      ${q.opciones.map((o, j) => `<button class="ls-opt" data-q="${i}" data-o="${j}"><span class="k">${'ABCD'[j]}</span><span>${escapeHtml(o)}</span></button>`).join('')}
+      <div class="ls-exp" id="lsExp${i}"></div></div>`).join('')}
+    <div class="ex-actions"><button class="add-btn" id="lsCheck">Corregir</button><span class="ex-note" id="lsCheckMsg" style="margin:0;align-self:center;"></span></div></div>
+    <div id="lsResult"></div>`;
+  box.querySelectorAll('.ls-opt').forEach(b => b.onclick = () => {
+    if(ls.done) return;
+    ls.answers[b.dataset.q] = +b.dataset.o;
+    box.querySelectorAll(`.ls-opt[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle('sel', x === b));
+  });
+  document.getElementById('lsCheck').onclick = lsCheck;
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+async function lsCheck(){
+  const d = ls.data;
+  const faltan = d.preguntas.length - Object.keys(ls.answers).length;
+  const msg = document.getElementById('lsCheckMsg');
+  if(faltan > 0 && !ls.warned){
+    ls.warned = true;
+    msg.textContent = `Te ${faltan === 1 ? 'falta 1 pregunta' : `faltan ${faltan} preguntas`}. En el examen no se resta por error: elige la más probable. Toca Corregir otra vez para terminar así.`;
+    return;
+  }
+  ls.done = true;
+  let score = 0; const fallos = {};
+  d.preguntas.forEach((q, i) => {
+    const a = ls.answers[i];
+    if(a === q.correcta) score++; else fallos[q.habilidad] = (fallos[q.habilidad] || 0) + 1;
+    document.querySelectorAll(`.ls-opt[data-q="${i}"]`).forEach(b => {
+      b.disabled = true;
+      const o = +b.dataset.o;
+      if(o === q.correcta) b.classList.add('ok'); else if(o === a) b.classList.add('bad');
+    });
+    document.getElementById('lsExp' + i).innerHTML = `<b>${a === q.correcta ? '✓ Correcto.' : (a === undefined ? 'Sin responder.' : '✗ Incorrecto.')}</b> ${escapeHtml(q.explicacion || '')}`;
+  });
+  const total = d.preguntas.length, clb = lsClbFromPct(score / total), meta = homeData.goal || d.meta || 7;
+  document.getElementById('lsCheck').remove(); msg.textContent = '';
+  const chips = Object.entries(fallos).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${escapeHtml(k)}<b>${v}×</b></span>`).join('');
+  const byId = Object.fromEntries(d.hablantes.map(h => [h.id, h.nombre]));
+  document.getElementById('lsResult').innerHTML = `
+    <div class="ex-card"><h3>Tu resultado</h3>
+      <div class="ls-score"><span class="v">${score} / ${total}</span><span style="color:var(--text-2);font-size:15px;">CLB estimado <b style="color:var(--text)">${clb}</b> · meta ${meta}</span></div>
+      <div class="ex-bar"><i style="width:${clb / 12 * 100}%;background:var(--ex-listen)"></i><b style="left:${meta / 12 * 100}%"></b></div>
+      ${chips ? `<p class="ex-note">Dónde fallaste:</p><div class="ls-chips">${chips}</div>` : '<p class="ex-note">¡Todo correcto! 🎉</p>'}
+      <p class="ex-note">Es una estimación con una sola parte; tu nivel en el mapa usa tus últimas 5 prácticas.</p>
+      <div class="ex-actions"><button class="add-btn" id="lsAgain">Otra práctica de esta parte</button><button class="add-btn secondary" id="lsOther">Elegir otra parte</button></div>
+    </div>
+    <div class="ex-card"><details><summary style="cursor:pointer;font-weight:600;">Ver lo que dijeron (toca una línea para oírla)</summary>
+      <div style="margin-top:10px;">${d.lineas.map((l, i) => `<button class="ls-line" data-ls="${i}"><b>${escapeHtml(byId[l.hablante] || '')}:</b> ${escapeHtml(l.texto)}</button>`).join('')}</div>
+    </details></div>`;
+  document.getElementById('lsAgain').onclick = () => lsStart(ls.part);
+  document.getElementById('lsOther').onclick = () => { lsExit(); document.getElementById('panel-listen').scrollIntoView({ behavior:'smooth' }); };
+  document.querySelectorAll('.ls-line').forEach(b => b.onclick = () => {
+    if(!lsAudio) lsAudio = new Audio();
+    lsAudio.onended = null; lsAudio.src = ls.urls[+b.dataset.ls]; lsAudio.play().catch(() => {});
+  });
+  document.getElementById('lsResult').scrollIntoView({ behavior:'smooth', block:'start' });
+  try{
+    const { error } = await supabaseClient.from('listening_attempts').insert({
+      part: ls.part, title: (d.titulo || '').slice(0, 200), score, total, clb_estimate: clb, skills_missed: Object.keys(fallos)
+    });
+    if(error) throw error;
+    loadHomeData();
+  }catch(err){ console.error('No se pudo guardar la práctica de Escuchar', err); }
+}
+
+async function loadLsProgress(){
+  const el = document.getElementById('lsProgress');
+  if(!el) return;
+  try{
+    const { data, error } = await supabaseClient.from('listening_attempts')
+      .select('part, title, score, total, clb_estimate, skills_missed, created_at')
+      .order('created_at', { ascending:false }).limit(30);
+    if(error) throw error;
+    if(!data.length){ el.innerHTML = '<div class="ex-card"><h3>Tu avance</h3><p>Aún no tienes prácticas. Ve a <b>Practica</b> y elige una parte.</p></div>'; return; }
+    const meta = homeData.goal || 7, lvl = lsPooledClb(data.slice(0, 5));
+    const fallos = {};
+    data.forEach(r => (r.skills_missed || []).forEach(k => fallos[k] = (fallos[k] || 0) + 1));
+    const chips = Object.entries(fallos).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<span>${escapeHtml(k)}<b>${v}×</b></span>`).join('');
+    el.innerHTML = `
+      <div class="ex-card"><h3>Tu nivel en Escuchar</h3>
+        <div class="ls-score"><span class="v">CLB ${lvl}</span><span style="color:var(--text-2);font-size:14px;">meta ${meta} · ${data.length === 1 ? 'según tu primera práctica' : `según tus últimas ${Math.min(5, data.length)} prácticas`}</span></div>
+        <div class="ex-bar"><i style="width:${lvl / 12 * 100}%;background:var(--ex-listen)"></i><b style="left:${meta / 12 * 100}%"></b></div>
+        ${chips ? `<p class="ex-note">Lo que más fallas:</p><div class="ls-chips">${chips}</div>` : ''}
+      </div>
+      <div class="ex-card"><h3>Tus prácticas</h3>
+        ${data.slice(0, 10).map(r => `<div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-listen) 18%,transparent);color:var(--ex-listen)">${r.part}</span>
+          <div><div class="t">${escapeHtml(lsPartName(r.part))} · ${r.score}/${r.total}</div><div class="d">${new Date(r.created_at).toLocaleDateString('es', { day:'numeric', month:'short' })} · CLB ${r.clb_estimate ?? '—'}${r.title ? ' · ' + escapeHtml(r.title) : ''}</div></div></div>`).join('')}
+      </div>`;
+  }catch(err){
+    console.error('Escuchar: no se pudo cargar el avance', err);
+    el.innerHTML = '';
+  }
+}
 
 function formatRunTime(iso){
   const d = new Date(iso), hoy = new Date();
@@ -1781,6 +2046,7 @@ const PANEL_PARENT = { review:'base', add:'base', list:'base', phrasal:'base', v
 async function goTo(tab){
   document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab || x.dataset.tab === PANEL_PARENT[tab]));
   if(['listen','read','writing','speaking'].includes(tab)) renderExamSubtitles();
+  if(tab === 'listen'){ renderLsParts(); loadLsProgress(); }
   if(tab === 'base'){
     document.getElementById('baseDue').textContent = dueWords().length ? `${dueWords().length} palabras para hoy` : 'Al día ✓';
     document.getElementById('baseTotal').textContent = `${words.length} palabras`;
@@ -3037,8 +3303,7 @@ function initVoiceSelect(){
   };
 }
 
-async function voiceUrl(text, slow){
-  const voz = currentVoice();
+async function voiceUrl(text, slow, voz = currentVoice()){
   const key = voz + '|' + (slow ? 'L|' : 'N|') + text;
   let url = voiceCache.get(key);
   if(!url){

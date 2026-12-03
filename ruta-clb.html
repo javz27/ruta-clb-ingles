@@ -735,6 +735,24 @@
   .rd-sel.inline{width:auto;max-width:100%;display:inline-block;margin:2px 2px;padding:5px 8px;font-size:15px;}
   .rd-sel.ok{border-color:var(--green);background:rgba(48,209,88,.14);}
   .rd-sel.bad{border-color:var(--red);background:rgba(255,69,58,.12);}
+  /* Examen de prueba */
+  body.mk-on .nav, body.mk-on .dock{display:none !important;}
+  .t-mock{grid-column:span 4;}
+  @media (max-width:900px){ .t-mock{grid-column:span 2;} }
+  .mk-top{position:sticky;top:12px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+  .mk-top .t{font-weight:600;font-size:15px;flex:1;min-width:0;}
+  .mk-top .t small{display:block;font-weight:400;color:var(--text-2);font-size:12px;}
+  .mk-steps{display:flex;gap:4px;margin-top:10px;}
+  .mk-steps i{flex:1;height:4px;border-radius:4px;background:var(--line);}
+  .mk-steps i.done{background:var(--accent);} .mk-steps i.now{background:var(--violet);}
+  .mk-list{margin:10px 0 0;padding-left:20px;color:var(--text-2);line-height:1.6;font-size:15px;}
+  .mk-prep div{display:flex;gap:10px;padding:6px 0;font-size:15px;color:var(--text-2);}
+  .mk-prep .ok{color:var(--green);} .mk-prep .wait{color:var(--caption);} .mk-prep .bad{color:var(--red);}
+  .mk-res{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px;}
+  @media (max-width:560px){ .mk-res{grid-template-columns:1fr 1fr;} }
+  .mk-res .ex-sec{cursor:default;}
+  .mk-delta{font-size:12px;font-weight:600;margin-left:4px;}
+  .mk-delta.up{color:var(--green);} .mk-delta.down{color:var(--red);}
   .rd-gap{font-size:16px;line-height:2.1;color:var(--text);white-space:pre-line;}
   @media (max-width:900px){ .t-exam{grid-column:span 2;} .base-grid{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:560px){ .ex-map{grid-template-columns:1fr 1fr;} .dock .tab{padding:6px 6px;} }
@@ -834,6 +852,12 @@
           <div class="cap">Mapa del examen CELPIP</div>
           <div class="ex-map" id="exMap"></div>
           <div class="ex-note" id="exMapNote">La rayita marca tu meta. El nivel sale de tus últimas prácticas con nota CLB.</div>
+        </div>
+
+        <div class="tile glass t-mock">
+          <div class="cap">Examen de prueba</div>
+          <div id="mkHome" style="margin-top:8px;color:var(--text-2);font-size:15px;line-height:1.5;">Mide tu nivel en las 4 secciones, con reloj y sin ayudas.</div>
+          <div class="ex-actions"><button class="add-btn" data-go="mock">Examen corto · 1 hora <span class="chev">›</span></button></div>
         </div>
 
         <div class="tile glass t-level">
@@ -1202,6 +1226,11 @@
         <div class="ex-card"><h3>Punto de partida</h3><p>Las prácticas de la app te dan un nivel estimado.</p>
           <p class="ex-note">Para saber dónde estás hoy, haz uno de los <a href="https://www.celpip.ca/prepare-for-celpip/free-practice-tests/" target="_blank" rel="noopener">exámenes de práctica gratis de CELPIP</a>.</p></div>
       </div>
+    </div>
+
+    <!-- ===================== Examen de prueba ===================== -->
+    <div id="panel-mock" class="panel" style="display:none;">
+      <div id="mkBox"></div>
     </div>
 
     <!-- ===================== Base ===================== -->
@@ -2188,6 +2217,474 @@ async function loadRdProgress(){
   }
 }
 
+/* ---------- Examen de prueba (versión corta) ---------- */
+// Escuchar 2 partes · Leer 2 partes · Escribir 1 tarea · Hablar 4 tareas. Reloj estricto, sin ayudas,
+// pausa solo entre secciones. Escribir y Hablar se evalúan en segundo plano mientras sigues.
+let mk = null, mkRun = 0, mkClock = null, mkAudio = null;
+const MK_SECTIONS = [['listen','🎧 Escuchar'], ['read','📖 Leer'], ['write','✎ Escribir'], ['speak','🎙 Hablar']];
+const MK_Q_SECONDS = 40;   // tiempo por pregunta de Escuchar, después del audio
+
+function mkBox(){ return document.getElementById('mkBox'); }
+function mkShuffle(a){ return a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]); }
+function mkWait(ms){ return new Promise(ok => setTimeout(ok, ms)); }
+
+async function mkIntro(){
+  const box = mkBox();
+  let ultimo = null;
+  try{
+    const { data } = await supabaseClient.from('mock_exams').select('finished_at, results').order('finished_at', { ascending:false }).limit(1);
+    ultimo = data && data[0];
+  }catch(e){}
+  box.innerHTML = `
+    <h2 class="page-title">Examen de prueba</h2>
+    <p class="page-sub">Versión corta · cerca de 1 hora · las 4 secciones del examen, en su orden.</p>
+    <div class="ex-card"><h3>Qué incluye</h3>
+      <ul class="mk-list">
+        <li><b>Escuchar:</b> 2 partes. Cada audio suena una sola vez.</li>
+        <li><b>Leer:</b> 2 partes, con el tiempo oficial de cada una.</li>
+        <li><b>Escribir:</b> 1 tarea (correo o encuesta), con su tiempo.</li>
+        <li><b>Hablar:</b> 4 tareas, una de ellas con imagen. La grabación empieza sola.</li>
+      </ul>
+    </div>
+    <div class="ex-card"><h3>Reglas, como en el examen real</h3>
+      <ul class="mk-list">
+        <li>Cuando se acaba el tiempo de una parte, pasa sola a la siguiente.</li>
+        <li>No verás correcciones ni explicaciones hasta el final.</li>
+        <li>Solo puedes hacer una pausa entre secciones.</li>
+        <li>Usa audífonos, un lugar tranquilo y papel para notas.</li>
+      </ul>
+    </div>
+    ${ultimo ? `<p class="ex-note">Tu último examen de prueba: ${new Date(ultimo.finished_at).toLocaleDateString('es', { day:'numeric', month:'long' })}.</p>` : ''}
+    <div class="ex-actions"><button class="add-btn" id="mkStart">Empezar · preparar el examen <span class="chev">›</span></button>
+      <button class="add-btn secondary" id="mkBack">Volver</button></div>`;
+  document.getElementById('mkStart').onclick = mkPrepare;
+  document.getElementById('mkBack').onclick = () => goTo('home');
+}
+
+function mkExit(){
+  mkRun++; clearInterval(mkClock);
+  if(mkAudio) mkAudio.pause();
+  if(mk && mk.rec) mkStopRecorder();
+  mk = null; document.body.classList.remove('mk-on');
+  goTo('home');
+}
+
+function mkHeader(titulo, sub){
+  const idx = mk ? MK_SECTIONS.findIndex(s => s[0] === mk.section) : -1;
+  return `<div class="mk-top"><div class="t">${titulo}${sub ? `<small>${sub}</small>` : ''}</div>
+    <span class="rd-timer" id="mkTimer"></span><button class="ls-link" id="mkQuit">Salir</button></div>
+    <div class="mk-steps">${MK_SECTIONS.map((s, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('')}</div>`;
+}
+function mkBindQuit(){
+  const b = document.getElementById('mkQuit'); if(!b) return;
+  b.onclick = () => {
+    if(b.dataset.sure){ mkExit(); return; }
+    b.dataset.sure = '1'; b.textContent = '¿Salir? Se pierde el examen · toca otra vez';
+    setTimeout(() => { if(b.isConnected){ delete b.dataset.sure; b.textContent = 'Salir'; } }, 4000);
+  };
+}
+// Reloj de cuenta regresiva: resuelve cuando llega a 0 o cuando se llama a done()
+function mkCountdown(seconds){
+  clearInterval(mkClock);
+  const run = mkRun, end = Date.now() + seconds * 1000;
+  let done;
+  const p = new Promise(ok => done = ok);
+  const pinta = () => {
+    if(run !== mkRun){ clearInterval(mkClock); return; }
+    const resto = Math.max(0, Math.round((end - Date.now()) / 1000));
+    const t = document.getElementById('mkTimer');
+    if(t){ t.textContent = fmtSec(resto); t.classList.toggle('late', resto <= 30); }
+    if(resto <= 0){ clearInterval(mkClock); done('tiempo'); }
+  };
+  pinta(); mkClock = setInterval(pinta, 500);
+  return { promise: p, done: (v) => { clearInterval(mkClock); done(v || 'listo'); } };
+}
+
+async function mkApi(url, body){
+  const resp = await fetch(url, { method:'POST', headers: await authHeaders(), body: JSON.stringify(body) });
+  const d = await resp.json().catch(() => ({}));
+  if(!resp.ok) throw new Error(d.error || ('Error ' + resp.status));
+  return d;
+}
+
+async function mkPrepare(){
+  const run = ++mkRun;
+  const partsL = mkShuffle([1,2,3,4,5,6]).slice(0, 2).sort();
+  const partsR = mkShuffle([1,2,3,4]).slice(0, 2).sort();
+  const writeTask = Math.random() < 0.5 ? 'task1' : 'task2';
+  const speakTasks = [Math.random() < 0.5 ? 'task1' : 'task2', 'task3', Math.random() < 0.5 ? 'task5' : 'task6', 'task7'];
+  mk = { kind:'corto', started: new Date().toISOString(), section:null, continuous:true,
+         listen:[], read:[], write:null, speak:[], pending:[] };
+  document.body.classList.add('mk-on');
+  const items = [
+    ...partsL.map(n => ['L' + n, `Escuchar · Parte ${n}: ${lsPartName(n)}`]),
+    ...partsR.map(n => ['R' + n, `Leer · Parte ${n}: ${rdPartName(n)}`]),
+    ['W', 'Escribir · consigna'], ['S', 'Hablar · consignas e imagen']
+  ];
+  const estado = Object.fromEntries(items.map(i => [i[0], 'wait']));
+  const pinta = () => {
+    if(run !== mkRun) return;
+    mkBox().innerHTML = mkHeader('Preparando tu examen', 'Unos 1-2 minutos. No cierres la app.') + `
+      <div class="ex-card mk-prep">${items.map(([k, t]) => `<div><span class="${estado[k] === 'ok' ? 'ok' : estado[k] === 'bad' ? 'bad' : 'wait'}">${estado[k] === 'ok' ? '✓' : estado[k] === 'bad' ? '✗' : '…'}</span>${t}</div>`).join('')}</div>`;
+    mkBindQuit();
+  };
+  pinta();
+  const marca = (k, v) => { estado[k] = v; pinta(); };
+  const reintento = async (fn) => { try{ return await fn(); }catch(e){ return await fn(); } };
+  try{
+    const tareas = [
+      ...partsL.map(n => reintento(async () => {
+        const d = await mkApi(LISTEN_API, { parte:n });
+        const usadas = { f:0, m:0 }, voces = {};
+        d.hablantes.forEach(h => { const g = h.genero === 'm' ? 'm' : 'f'; voces[h.id] = LS_VOICES[g][usadas[g]++ % 3]; });
+        const urls = [];
+        for(let i = 0; i < d.lineas.length; i += 4){
+          const lote = d.lineas.slice(i, i + 4);
+          (await Promise.all(lote.map(l => voiceUrl(l.texto, false, voces[l.hablante] || LS_VOICES.f[0])))).forEach((u, j) => urls[i + j] = u);
+        }
+        marca('L' + n, 'ok');
+        return { part:n, data:d, urls };
+      })),
+      ...partsR.map(n => reintento(async () => { const d = await mkApi(READ_API, { parte:n }); marca('R' + n, 'ok'); return { part:n, data:d }; })),
+      (async () => {
+        let consigna;
+        try{ consigna = (await mkApi(CONSIGNA_API, { seccion:'escribir', tarea:writeTask })).consigna; }
+        catch(e){ const l = WRITING_TASKS[writeTask]; consigna = l[Math.floor(Math.random() * l.length)]; }
+        marca('W', 'ok');
+        return { task:writeTask, prompt:consigna };
+      })(),
+      (async () => {
+        await loadSpeakingBank();
+        const escena = pickSpeakingImage('escena', true);
+        const lista = speakTasks.map(t => {
+          if(t === 'task3') return escena ? { task:t, prompt:SPEAKING_TASKS.task3.prompts[0], image:escena } : null;
+          const ps = SPEAKING_TASKS[t].prompts;
+          return { task:t, prompt: ps[Math.floor(Math.random() * ps.length)] };
+        }).filter(Boolean);
+        if(lista.length < 4) lista.splice(1, 0, { task:'task7', prompt: SPEAKING_TASKS.task7.prompts[0] });
+        marca('S', 'ok');
+        return lista;
+      })()
+    ];
+    const r = await Promise.all(tareas);
+    if(run !== mkRun) return;
+    mk.plan = { listen: r.slice(0, 2), read: r.slice(2, 4), write: r[4], speak: r[5] };
+  }catch(err){
+    if(run !== mkRun) return;
+    mkBox().innerHTML = mkHeader('No se pudo preparar el examen') + `<div class="ex-card"><p class="ls-err">${escapeHtml(err.message || 'Error')}</p>
+      <div class="ex-actions"><button class="add-btn" id="mkRetry">Intentar de nuevo</button></div></div>`;
+    mkBindQuit(); document.getElementById('mkRetry').onclick = mkPrepare;
+    return;
+  }
+  mkFlow(run);
+}
+
+// Pantalla entre secciones (la única pausa permitida)
+function mkBreak(titulo, texto, boton){
+  return new Promise(ok => {
+    mkBox().innerHTML = mkHeader(titulo) + `<div class="ex-card"><p>${texto}</p>
+      <div class="ex-actions"><button class="add-btn" id="mkGo">${boton} <span class="chev">›</span></button></div></div>`;
+    mkBindQuit();
+    const t = document.getElementById('mkTimer'); if(t) t.textContent = '';
+    document.getElementById('mkGo').onclick = () => ok();
+  });
+}
+
+async function mkFlow(run){
+  const vivo = () => run === mkRun;
+  mk.section = 'listen';
+  await mkBreak('Sección 1 · Escuchar', 'Vas a escuchar 2 audios. Cada uno suena <b>una sola vez</b>; después tendrás '
+    + MK_Q_SECONDS + ' segundos por pregunta. Ten papel para notas.', 'Empezar Escuchar');
+  for(const [i, p] of mk.plan.listen.entries()){ if(!vivo()) return; await mkListenPart(p, i, run); }
+  if(!vivo()) return;
+  mk.section = 'read';
+  await mkBreak('Sección 2 · Leer', 'Terminaste Escuchar. Puedes descansar un momento.<br>Ahora vienen 2 partes de lectura, cada una con su tiempo oficial.', 'Empezar Leer');
+  for(const [i, p] of mk.plan.read.entries()){ if(!vivo()) return; await mkReadPart(p, i, run); }
+  if(!vivo()) return;
+  mk.section = 'write';
+  await mkBreak('Sección 3 · Escribir', 'Terminaste Leer. Ahora escribirás '
+    + (mk.plan.write.task === 'task1' ? 'un <b>correo</b> (27 minutos)' : 'tu respuesta a una <b>encuesta</b> (26 minutos)') + ', de 150 a 200 palabras.', 'Empezar Escribir');
+  if(!vivo()) return;
+  await mkWrite(run);
+  if(!vivo()) return;
+  mk.section = 'speak';
+  await mkBreak('Sección 4 · Hablar', 'Última sección: 4 tareas. Cada una tiene un tiempo para preparar y otro para hablar; '
+    + '<b>la grabación empieza sola</b>. Al tocar el botón, el navegador te pedirá permiso para el micrófono.', 'Empezar Hablar');
+  if(!vivo()) return;
+  await mkSpeak(run);
+  if(!vivo()) return;
+  await mkFinish(run);
+}
+
+/* --- Escuchar --- */
+async function mkListenPart(p, i, run){
+  const d = p.data, n = d.preguntas.length;
+  const byId = Object.fromEntries(d.hablantes.map(h => [h.id, h.nombre]));
+  if(!mkAudio) mkAudio = new Audio();
+  mkBox().innerHTML = mkHeader(`Escuchar · ${i + 1} de 2`, `Parte ${p.part}: ${lsPartName(p.part)}`) + `
+    <div class="ex-card"><p>${escapeHtml(d.contexto || '')}</p><div id="mkStage" style="margin-top:6px;"></div>
+      <textarea class="ls-notes" placeholder="Tus notas…"></textarea></div><div id="mkQs"></div>`;
+  mkBindQuit();
+  const stage = document.getElementById('mkStage');
+  // El primer audio necesita un toque (iPhone); los siguientes siguen solos
+  if(!mk.audioOk){
+    await new Promise(ok => { stage.innerHTML = '<button class="ls-play" id="mkPlay">▶ Empezar a escuchar</button>'; document.getElementById('mkPlay').onclick = ok; });
+    mk.audioOk = true;
+  }
+  for(let k = 0; k < d.lineas.length; k++){
+    if(run !== mkRun) return;
+    stage.innerHTML = `<div class="ls-wave"><span class="ls-dot"></span><div class="who">${escapeHtml(byId[d.lineas[k].hablante] || '')}<small>Escuchando… ${k + 1} / ${d.lineas.length}</small></div></div>
+      <div class="ex-bar"><i style="width:${(k + 1) / d.lineas.length * 100}%;background:var(--ex-listen)"></i></div>`;
+    try{
+      mkAudio.src = p.urls[k];
+      await new Promise((ok, fail) => { mkAudio.onended = ok; mkAudio.onerror = fail; mkAudio.play().catch(fail); });
+    }catch(e){
+      if(run !== mkRun) return;
+      await new Promise(ok => { stage.innerHTML = '<p class="ls-err">El audio se detuvo.</p><button class="ls-play" id="mkResume">▶ Continuar</button>'; document.getElementById('mkResume').onclick = ok; });
+      k--; continue;
+    }
+    await mkWait(300);
+  }
+  if(run !== mkRun) return;
+  stage.innerHTML = '<p class="ex-note">✓ Terminó el audio. Responde antes de que se acabe el tiempo.</p>';
+  const resp = {};
+  document.getElementById('mkQs').innerHTML = `<div class="ex-card"><h3>Preguntas</h3>${d.preguntas.map((q, a) => `<div class="ls-q"><div class="p">${a + 1}. ${escapeHtml(q.pregunta)}</div>
+      ${q.opciones.map((o, j) => `<button class="ls-opt" data-q="${a}" data-o="${j}"><span class="k">${'ABCD'[j]}</span><span>${escapeHtml(o)}</span></button>`).join('')}</div>`).join('')}
+    <div class="ex-actions"><button class="add-btn" id="mkNext">Siguiente <span class="chev">›</span></button></div></div>`;
+  document.querySelectorAll('#mkQs .ls-opt').forEach(b => b.onclick = () => {
+    resp[b.dataset.q] = +b.dataset.o;
+    document.querySelectorAll(`#mkQs .ls-opt[data-q="${b.dataset.q}"]`).forEach(x => x.classList.toggle('sel', x === b));
+  });
+  document.getElementById('mkQs').scrollIntoView({ behavior:'smooth', block:'start' });
+  const reloj = mkCountdown(n * MK_Q_SECONDS);
+  document.getElementById('mkNext').onclick = () => reloj.done();
+  await reloj.promise;
+  let score = 0; const fallos = [];
+  d.preguntas.forEach((q, a) => { if(resp[a] === q.correcta) score++; else fallos.push(q.habilidad); });
+  mk.listen.push({ part:p.part, title:d.titulo, score, total:n, skills:fallos });
+}
+
+/* --- Leer --- */
+async function mkReadPart(p, i, run){
+  const d = p.data;
+  const parrafos = d.parrafos.map((t, k) => `<p>${d.con_letras ? `<span class="rd-lab">${'ABCD'[k] || ''}</span>` : ''}${escapeHtml(t)}</p>`).join('');
+  const diag = d.diagrama && d.diagrama.columnas ? `<div class="ex-card"><h3>${escapeHtml(d.diagrama.titulo || '')}</h3><div class="rd-table-wrap"><table class="rd-table">
+      <tr>${d.diagrama.columnas.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>
+      ${(d.diagrama.filas || []).map(f => `<tr>${f.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>` : '';
+  let gap = '';
+  if(d.huecos.length){
+    gap = `<div class="ex-card"><h3>${escapeHtml(d.texto_huecos_encabezado || 'Completa el texto')}</h3><div class="rd-gap">${d.texto_huecos.split(/\[(\d)\]/).map((t, k) => {
+      if(k % 2 === 0) return escapeHtml(t);
+      const g = +t - 1; return d.huecos[g] ? `<b style="color:var(--caption);font-size:13px;">${g + 1}</b>${rdSelect(d.huecos[g].opciones, `data-g="${g}"`, true)}` : '_____';
+    }).join('')}</div></div>`;
+  }
+  const qs = `<div class="ex-card"><h3>${d.con_letras ? '¿En qué párrafo está esta información? (E = en ninguno)' : 'Preguntas'}</h3>${d.preguntas.map((q, a) => `<div class="ls-q"><div class="p">${a + 1}. ${escapeHtml(q.pregunta)}</div>${rdSelect(q.opciones, `data-q="${a}"`, false)}</div>`).join('')}</div>`;
+  mkBox().innerHTML = mkHeader(`Leer · ${i + 1} de 2`, `Parte ${p.part}: ${rdPartName(p.part)}`) + `
+    <div class="rd-grid"><div class="rd-left"><div class="ex-card rd-text"><div class="rd-head">${escapeHtml(d.encabezado || d.titulo || '')}</div>${parrafos}</div>${diag}</div>
+      <div class="rd-right">${d.parte === 2 ? gap + qs : qs + gap}
+        <div class="ex-card"><div class="ex-actions" style="margin-top:0;"><button class="add-btn" id="mkNext">Terminar esta parte <span class="chev">›</span></button></div></div></div></div>`;
+  mkBindQuit(); window.scrollTo({ top:0 });
+  const inicio = Date.now(), reloj = mkCountdown((d.minutos || 10) * 60);
+  document.getElementById('mkNext').onclick = () => reloj.done();
+  await reloj.promise;
+  if(run !== mkRun) return;
+  const val = el => el && el.value !== '' ? +el.value : undefined;
+  let score = 0; const fallos = [];
+  d.preguntas.forEach((q, a) => { if(val(document.querySelector(`#mkBox select[data-q="${a}"]`)) === q.correcta) score++; else fallos.push(q.habilidad); });
+  d.huecos.forEach((h, g) => { if(val(document.querySelector(`#mkBox select[data-g="${g}"]`)) === h.correcta) score++; else fallos.push(h.habilidad); });
+  mk.read.push({ part:p.part, title:d.titulo, score, total:d.preguntas.length + d.huecos.length, skills:fallos, seconds: Math.round((Date.now() - inicio) / 1000) });
+}
+
+/* --- Escribir --- */
+async function mkWrite(run){
+  const w = mk.plan.write, minutos = w.task === 'task1' ? 27 : 26;
+  mkBox().innerHTML = mkHeader('Escribir', w.task === 'task1' ? 'Tarea 1 · Correo · 150-200 palabras' : 'Tarea 2 · Encuesta · 150-200 palabras') + `
+    <div class="ex-card"><div class="wa-task" style="margin:0;"><div class="txt">${escapeHtml(w.prompt)}</div></div>
+      <textarea class="ls-notes" id="mkText" style="min-height:280px;" maxlength="1500" placeholder="Escribe aquí en inglés…"></textarea>
+      <div class="ex-note" id="mkWords">0 palabras</div>
+      <div class="ex-actions"><button class="add-btn" id="mkNext">Entregar <span class="chev">›</span></button></div></div>`;
+  mkBindQuit(); window.scrollTo({ top:0 });
+  const ta = document.getElementById('mkText');
+  ta.oninput = () => { const n = ta.value.trim().split(/\s+/).filter(Boolean).length; document.getElementById('mkWords').textContent = `${n} palabras${n > 0 && (n < 150 || n > 200) ? ' · el examen pide 150-200' : ''}`; };
+  const reloj = mkCountdown(minutos * 60);
+  document.getElementById('mkNext').onclick = () => reloj.done();
+  await reloj.promise;
+  if(run !== mkRun) return;
+  const texto = ta.value.trim();
+  mk.write = { task:w.task, words: texto.split(/\s+/).filter(Boolean).length, result:null };
+  if(texto.length >= 20){
+    // Se corrige en segundo plano; el resultado se usa en el informe final
+    mk.pending.push(mkApi(WRITING_API, { texto, modo:w.task, consigna:w.prompt })
+      .then(r => { mk && (mk.write.result = r); }).catch(e => { mk && (mk.write.error = e.message); }));
+  }
+}
+
+/* --- Hablar --- */
+async function mkStartRecorder(){
+  const stream = await getMicStream();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  const source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+  mk.rec = { ctx, stream, source, node, chunks:[], rate:ctx.sampleRate, recording:false, level:0 };
+  node.onaudioprocess = e => {
+    if(!mk || !mk.rec) return;
+    const d = e.inputBuffer.getChannelData(0);
+    let peak = 0; for(let i = 0; i < d.length; i += 64) peak = Math.max(peak, Math.abs(d[i]));
+    mk.rec.level = peak;
+    if(mk.rec.recording) mk.rec.chunks.push(new Float32Array(d));
+  };
+  source.connect(node); node.connect(ctx.destination);
+}
+function mkStopRecorder(){
+  const r = mk && mk.rec; if(!r) return;
+  try{ r.source.disconnect(); r.node.disconnect(); }catch(e){}
+  r.stream.getTracks().forEach(t => t.stop()); r.ctx.close().catch(() => {});
+  mk.rec = null;
+}
+
+async function mkSpeak(run){
+  try{ await mkStartRecorder(); }
+  catch(err){
+    await mkBreak('Hablar', '<span style="color:var(--red)">No se pudo usar el micrófono.</span> Revisa el permiso del navegador. Esta sección quedará sin nota.', 'Ver mis resultados');
+    return;
+  }
+  const lista = mk.plan.speak;
+  for(const [i, t] of lista.entries()){
+    if(run !== mkRun) return;
+    const def = SPEAKING_TASKS[t.task];
+    const pinta = (fase) => {
+      mkBox().innerHTML = mkHeader(`Hablar · ${i + 1} de ${lista.length}`, def.name) + `
+        <div class="ex-card"><div class="wa-task" style="margin:0;"><div class="txt">${escapeHtml(t.prompt)}</div>
+          ${t.image ? `<img class="sp-img" src="${escapeHtml(t.image.archivo)}" alt="Imagen de la tarea">` : ''}</div>
+          <div class="sp-stage" style="margin-top:14px;">
+            <div class="sp-phase">${fase === 'prep' ? 'Tiempo de preparación' : '<span class="sp-dot"></span>Grabando'}</div>
+            ${fase === 'talk' ? '<div class="sp-meter"><i id="mkLevel"></i></div>' : ''}
+            <div class="sp-msg">${fase === 'prep' ? 'Piensa tus ideas. La grabación empieza sola.' : 'Habla en inglés hasta que termine el tiempo.'}</div>
+            <div class="sp-actions"><button class="add-btn" id="mkNext">${fase === 'prep' ? 'Empezar a hablar ya' : '■ Terminar'}</button></div>
+          </div></div>`;
+      mkBindQuit();
+      const img = mkBox().querySelector('.sp-img'); if(img) img.onclick = e => e.currentTarget.classList.toggle('zoom');
+    };
+    pinta('prep');
+    let reloj = mkCountdown(def.prep);
+    document.getElementById('mkNext').onclick = () => reloj.done();
+    await reloj.promise;
+    if(run !== mkRun) return;
+    pinta('talk');
+    mk.rec.chunks = []; mk.rec.recording = true;
+    const nivel = () => { if(!mk || !mk.rec || !mk.rec.recording) return; const l = document.getElementById('mkLevel'); if(l) l.style.width = Math.min(100, Math.round(mk.rec.level * 160)) + '%'; requestAnimationFrame(nivel); };
+    nivel();
+    reloj = mkCountdown(def.talk);
+    document.getElementById('mkNext').onclick = () => reloj.done();
+    await reloj.promise;
+    if(run !== mkRun) return;
+    mk.rec.recording = false;
+    const chunks = mk.rec.chunks, rate = mk.rec.rate;
+    const item = { task:t.task, result:null, silent:false };
+    mk.speak.push(item);
+    if(micPeak(chunks) < 0.003){ item.silent = true; continue; }
+    const wav = spEncodeWav(chunks, rate);
+    if(wav.seconds < 5){ item.silent = true; continue; }
+    mk.pending.push((async () => {
+      const r = await mkApi(SPEAKING_API, { audio: await spBlobToBase64(wav.blob), tarea:t.task, consigna:t.prompt,
+        imagen: t.image ? t.image.descripcion : undefined, imagen_id: t.image ? t.image.id : undefined });
+      item.result = r;
+    })().catch(e => { item.error = e.message; }));
+  }
+  mkStopRecorder();
+}
+
+/* --- Informe --- */
+async function mkFinish(run){
+  mk.section = 'done';
+  mkBox().innerHTML = mkHeader('¡Terminaste!', 'Calculando tus resultados…') + '<div class="ex-card"><p>Estamos esperando las evaluaciones de Escribir y Hablar. Tarda menos de un minuto.</p></div>';
+  mkBindQuit();
+  await Promise.allSettled(mk.pending);
+  if(run !== mkRun) return;
+  const sum = (arr, k) => arr.reduce((a, x) => a + x[k], 0);
+  const L = mk.listen.length ? { score: sum(mk.listen, 'score'), total: sum(mk.listen, 'total') } : null;
+  const R = mk.read.length ? { score: sum(mk.read, 'score'), total: sum(mk.read, 'total') } : null;
+  if(L) L.clb = lsClbFromPct(L.score / L.total);
+  if(R) R.clb = lsClbFromPct(R.score / R.total);
+  const wr = mk.write && mk.write.result;
+  const W = { clb: wr && wr.clb_estimado || null, criterios: wr && wr.criterios || null, task: mk.write && mk.write.task, words: mk.write && mk.write.words };
+  const orales = mk.speak.filter(x => x.result && x.result.clb_estimado);
+  const S = { clb: orales.length ? Math.round(orales.reduce((a, x) => a + x.result.clb_estimado, 0) / orales.length) : null,
+              tasks: mk.speak.map(x => ({ task:x.task, clb: x.result && x.result.clb_estimado || null, silent:x.silent })),
+              criterios: averageCriteria(orales.map(x => ({ criterios: x.result.criterios })), 4) };
+  const meta = homeData.goal || 7;
+  const results = { meta, listen:L && { ...L, parts: mk.listen.map(x => ({ part:x.part, score:x.score, total:x.total })) },
+    read:R && { ...R, parts: mk.read.map(x => ({ part:x.part, score:x.score, total:x.total, seconds:x.seconds })) },
+    write:W, speak:{ clb:S.clb, tasks:S.tasks } };
+
+  // Examen anterior, para comparar
+  let previo = null;
+  try{ const { data } = await supabaseClient.from('mock_exams').select('results, finished_at').order('finished_at', { ascending:false }).limit(1); previo = data && data[0]; }catch(e){}
+
+  // Guardar: el examen y las partes de Escuchar y Leer (para el mapa y Mi avance)
+  try{
+    await supabaseClient.from('mock_exams').insert({ kind: mk.kind, started_at: mk.started, results, continuous: mk.continuous });
+    for(const x of mk.listen) await supabaseClient.from('listening_attempts').insert({ part:x.part, title:(x.title || '').slice(0, 200), score:x.score, total:x.total, clb_estimate: lsClbFromPct(x.score / x.total), skills_missed:[...new Set(x.skills)] });
+    for(const x of mk.read) await supabaseClient.from('reading_exam_attempts').insert({ part:x.part, title:(x.title || '').slice(0, 200), score:x.score, total:x.total, clb_estimate: lsClbFromPct(x.score / x.total), seconds_used:x.seconds, skills_missed:[...new Set(x.skills)] });
+  }catch(e){ console.error('No se pudo guardar el examen de prueba', e); }
+  loadHomeData();
+
+  // 3 cosas para trabajar: las secciones más bajas frente a la meta, con su punto concreto
+  const cuenta = arr => { const c = {}; arr.forEach(k => c[k] = (c[k] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+  const critDebil = c => { if(!c) return null; const e = Object.entries(c.datos || c).filter(([, v]) => v && v.nivel).sort((a, b) => a[1].nivel - b[1].nivel)[0]; return e ? CRIT_NAMES[e[0]] : null; };
+  const secciones = [
+    ['listen', 'Escuchar', L && L.clb, () => { const f = cuenta(mk.listen.flatMap(x => x.skills)); return f ? `fallaste más en preguntas de <b>${escapeHtml(f[0])}</b>.` : 'repasa las partes con más preguntas.'; }],
+    ['read', 'Leer', R && R.clb, () => { const tarde = mk.read.find(x => x.seconds >= (x.part === 4 ? 13 : x.part === 2 ? 9 : x.part === 3 ? 10 : 11) * 60 - 5); const f = cuenta(mk.read.flatMap(x => x.skills));
+       return tarde ? `se te acabó el tiempo en la Parte ${tarde.part}; practica leer primero las preguntas.` : f ? `fallaste más en <b>${escapeHtml(f[0])}</b>.` : 'sigue practicando las 4 partes.'; }],
+    ['write', 'Escribir', W.clb, () => { const c = critDebil(W.criterios ? { datos: W.criterios } : null); const sin = (wr && wr.estructura || []).filter(x => !x.ok).map(x => x.parte)[0];
+       return c ? `tu punto más débil fue <b>${c}</b>${sin ? `; además faltó: ${escapeHtml(sin)}` : ''}.` : (mk.write && mk.write.words < 20 ? 'no alcanzaste a escribir; practica administrar los 27 minutos.' : 'revisa la corrección en Escribir.'); }],
+    ['speak', 'Hablar', S.clb, () => { const c = critDebil(S.criterios); const mudas = S.tasks.filter(x => x.silent).length;
+       return mudas ? `${mudas} tarea${mudas > 1 ? 's quedaron' : ' quedó'} sin audio; revisa el micrófono y usa todo el tiempo.` : c ? `tu punto más débil fue <b>${c}</b>.` : 'practica las tareas con imagen.'; }]
+  ];
+  const plan = secciones.filter(x => x[2] !== null && x[2] !== undefined).sort((a, b) => a[2] - b[2]).slice(0, 3)
+    .map(x => `<li><b>${x[1]}</b> (CLB ${x[2]}${x[2] < meta ? `, ${meta - x[2]} por debajo de tu meta` : ', en tu meta'}): ${x[4] ? x[4]() : x[3]()}</li>`);
+  const prev = previo && previo.results || {};
+  const delta = (k, v) => { const a = prev[k] && prev[k].clb; if(!a || !v) return ''; const d = v - a; return d ? `<span class="mk-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : '<span class="mk-delta">=</span>'; };
+  const tarjeta = (k, n, ic, color, v, extra) => `<div class="ex-sec"><div class="ic">${ic}</div><div class="n">${n}</div>
+    <div class="lv">${v ? `CLB ${v}` : 'Sin nota'}${delta(k, v)} · meta ${meta}</div>
+    <div class="ex-bar"><i style="width:${v ? v / 12 * 100 : 0}%;background:${color}"></i><b style="left:${meta / 12 * 100}%"></b></div>
+    <div class="ex-note" style="margin-top:8px;">${extra}</div></div>`;
+  const notas = [L && L.clb, R && R.clb, W.clb, S.clb].filter(Boolean);
+  const minima = notas.length === 4 ? Math.min(...notas) : null;
+  document.body.classList.remove('mk-on');
+  mkBox().innerHTML = `
+    <h2 class="page-title">Tu examen de prueba</h2>
+    <p class="page-sub">Versión corta · ${new Date().toLocaleDateString('es', { day:'numeric', month:'long' })}${previo ? ` · comparado con el del ${new Date(previo.finished_at).toLocaleDateString('es', { day:'numeric', month:'short' })}` : ''}</p>
+    <div class="mk-res">
+      ${tarjeta('listen', 'Escuchar', '🎧', 'var(--ex-listen)', L && L.clb, L ? `${L.score}/${L.total} correctas` : '')}
+      ${tarjeta('read', 'Leer', '📖', 'var(--ex-read)', R && R.clb, R ? `${R.score}/${R.total} correctas` : '')}
+      ${tarjeta('write', 'Escribir', '✎', 'var(--ex-write)', W.clb, mk.write ? `${mk.write.words} palabras${mk.write.error ? ' · no se pudo corregir' : ''}` : '')}
+      ${tarjeta('speak', 'Hablar', '🎙', 'var(--ex-speak)', S.clb, `${orales.length} de ${mk.speak.length} tareas evaluadas`)}
+    </div>
+    ${minima ? `<p class="ex-note">Para la residencia cada sección cuenta por separado. Tu sección más baja hoy es <b>CLB ${minima}</b>${minima >= meta ? ': ¡todas en tu meta! 🎉' : `; súbela hasta CLB ${meta}.`}</p>` : ''}
+    ${plan.length ? `<div class="ex-card"><h3>Lo más importante para trabajar</h3><ol class="mk-list">${plan.join('')}</ol></div>` : ''}
+    <div class="ex-card"><h3>Ver el detalle</h3>
+      <p>Las correcciones completas de Escribir y Hablar quedaron guardadas en <b>Mi avance</b> de cada sección.</p>
+      <p class="ex-note">Es una estimación hecha con la app. Para una referencia oficial, usa los exámenes de práctica gratis de CELPIP.</p>
+      <div class="ex-actions"><button class="add-btn" id="mkHome">Volver al inicio</button></div></div>`;
+  document.getElementById('mkHome').onclick = () => { mk = null; goTo('home'); };
+  mk.done = true;
+}
+
+async function renderMockHome(){
+  const el = document.getElementById('mkHome'); if(!el) return;
+  try{
+    const { data } = await supabaseClient.from('mock_exams').select('finished_at, results').order('finished_at', { ascending:false }).limit(1);
+    const u = data && data[0];
+    if(!u){ el.innerHTML = 'Mide tu nivel en las 4 secciones, con reloj y sin ayudas. Te recomendamos uno cada 2 semanas.'; return; }
+    const dias = Math.floor((Date.now() - new Date(u.finished_at)) / 86400000), r = u.results || {};
+    const v = k => r[k] && r[k].clb ? r[k].clb : '—';
+    el.innerHTML = `Último: ${dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`} · Escuchar ${v('listen')} · Leer ${v('read')} · Escribir ${v('write')} · Hablar ${v('speak')}`
+      + (dias >= 14 ? '<br><b style="color:var(--orange, var(--accent))">Ya te toca otro examen de prueba.</b>' : '');
+  }catch(e){}
+}
+
+
 async function loadLsProgress(){
   const el = document.getElementById('lsProgress');
   if(!el) return;
@@ -2232,6 +2729,7 @@ function renderHome(){
   const nombre = homeData.name || (currentUser && currentUser.user_metadata && (currentUser.user_metadata.first_name || currentUser.user_metadata.full_name));
   document.getElementById('routeGoal').textContent = 'Meta CLB ' + (homeData.goal || 7);
   renderExamMap();
+  renderMockHome();
   document.getElementById('homeGreeting').innerHTML = nombre
     ? `${saludo}, <span class="grad">${escapeHtml(String(nombre).split(' ')[0])}.</span>`
     : `<span class="grad">${saludo}.</span>`;
@@ -2300,9 +2798,9 @@ function renderHome(){
 }
 
 /* ---------- Navegación ---------- */
-const PANELS = ['home','listen','read','base','review','add','list','phrasal','videoclass','lecturas','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
+const PANELS = ['home','listen','read','base','mock','review','add','list','phrasal','videoclass','lecturas','grammar','reglas','irregulars','dictation','writing','speaking','revisar'];
 // Pestañas de Base: al abrirlas, se ilumina "Base" en la barra
-const PANEL_PARENT = { review:'base', add:'base', list:'base', phrasal:'base', videoclass:'base', lecturas:'base',
+const PANEL_PARENT = { mock:'home', review:'base', add:'base', list:'base', phrasal:'base', videoclass:'base', lecturas:'base',
   grammar:'base', reglas:'base', irregulars:'base', dictation:'base', revisar:'base' };
 
 async function goTo(tab){
@@ -2310,6 +2808,7 @@ async function goTo(tab){
   if(['listen','read','writing','speaking'].includes(tab)) renderExamSubtitles();
   if(tab === 'listen'){ renderLsParts(); loadLsProgress(); }
   if(tab === 'read'){ renderRdParts(); loadRdProgress(); }
+  if(tab === 'mock' && (!mk || mk.done)){ mk = null; mkIntro(); }
   if(tab === 'base'){
     document.getElementById('baseDue').textContent = dueWords().length ? `${dueWords().length} palabras para hoy` : 'Al día ✓';
     document.getElementById('baseTotal').textContent = `${words.length} palabras`;

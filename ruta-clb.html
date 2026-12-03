@@ -345,6 +345,10 @@
   .wa-clean{color:var(--green);font-weight:600;padding:12px 0;}
   .wa-task{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:16px;padding:14px 18px;margin-bottom:14px;font-size:16px;line-height:1.5;}
   .wa-task .txt{white-space:pre-line;}
+  .sp-img{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:14px;margin-top:12px;background:var(--card-2);}
+  .sp-img{cursor:zoom-in;}
+  .sp-img.zoom{position:fixed;inset:0;width:100vw;height:100vh;max-height:none;margin:0;border-radius:0;object-fit:contain;background:#000;z-index:1000;cursor:zoom-out;}
+  .sp-credit{font-size:12px;color:var(--caption);margin-top:6px;}
   .wa-task .hint .btns{display:flex;gap:12px;flex:none;}
   .crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
   .crit-item{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:12px;}
@@ -1345,12 +1349,12 @@
         <div class="ex-card"><h3>Las 8 tareas</h3>
           <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">1</span><div><div class="t">Dar un consejo<span class="ex-here">YA EXISTE</span></div><div class="d">Prepara 30 s · habla 90 s</div></div></div>
           <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">2</span><div><div class="t">Contar una experiencia<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 60 s</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">3</span><div><div class="t">Describir una imagen<span class="ex-soon">PRONTO</span></div><div class="d">30 s · 60 s</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">4</span><div><div class="t">Predecir qué pasará<span class="ex-soon">PRONTO</span></div><div class="d">30 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">3</span><div><div class="t">Describir una imagen<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">4</span><div><div class="t">Predecir qué pasará<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 60 s</div></div></div>
           <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">5</span><div><div class="t">Comparar y convencer<span class="ex-here">YA EXISTE</span></div><div class="d">60 s · 60 s</div></div></div>
           <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">6</span><div><div class="t">Situación difícil<span class="ex-here">YA EXISTE</span></div><div class="d">60 s · 60 s</div></div></div>
           <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">7</span><div><div class="t">Dar tu opinión<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 90 s</div></div></div>
-          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">8</span><div><div class="t">Describir una situación rara<span class="ex-soon">PRONTO</span></div><div class="d">30 s · 60 s</div></div></div>
+          <div class="ex-part"><span class="num" style="background:color-mix(in srgb,var(--ex-speak) 18%,transparent);color:var(--ex-speak)">8</span><div><div class="t">Describir una situación rara<span class="ex-here">YA EXISTE</span></div><div class="d">30 s · 60 s</div></div></div>
         </div>
       </div>
       <div class="ex-pane" data-pane="learn">
@@ -1369,9 +1373,12 @@
       <div class="wa-modes" id="spModes">
         <button class="ref-filter-btn active" data-task="task1">1 · Dar un consejo</button>
         <button class="ref-filter-btn" data-task="task2">2 · Experiencia personal</button>
+        <button class="ref-filter-btn" data-task="task3">3 · Describir una imagen</button>
+        <button class="ref-filter-btn" data-task="task4">4 · Predecir</button>
         <button class="ref-filter-btn" data-task="task5">5 · Comparar y convencer</button>
         <button class="ref-filter-btn" data-task="task6">6 · Situación difícil</button>
         <button class="ref-filter-btn" data-task="task7">7 · Tu opinión</button>
+        <button class="ref-filter-btn" data-task="task8">8 · Situación rara</button>
       </div>
       <div id="spTask"></div>
       <div class="sp-stage" id="spStage"></div>
@@ -3266,9 +3273,34 @@ const SPEAKING_TASKS = {
     "Some people think children should start learning a second language in elementary school. Do you agree or disagree? Explain why.",
     "Is it better to work from home or in an office? Give your opinion and explain your reasons.",
     "Should cities ban cars from their downtown areas? Give your opinion and explain your reasons."
-  ]}
+  ]},
+  task3: { name:'Tarea 3 · Describir una imagen', prep:30, talk:60, image:'escena', prompts:[
+    "Describe some things that are happening in the picture as well as you can. The person you are speaking to cannot see the picture."
+  ]},
+  task4: { name:'Tarea 4 · Predecir qué pasará', prep:30, talk:60, image:'escena', prompts:[
+    "In this picture, what do you think will most probably happen next? Explain why."
+  ]},
+  task8: { name:'Tarea 8 · Situación rara', prep:30, talk:60, image:'rara', prompts:[] }
 };
 let spTask = 'task1', spPrompt = null;
+let spBank = null, spImage = null;   // banco de imágenes (speaking-img/banco.json) e imagen actual
+
+async function loadSpeakingBank(){
+  if(spBank) return spBank;
+  try{
+    const r = await fetch('speaking-img/banco.json?v=' + Math.floor(Date.now() / 3600000), { cache:'no-cache' });
+    spBank = (await r.json()).imagenes || [];
+  }catch(e){ console.error('No se pudo cargar el banco de imágenes', e); spBank = []; }
+  return spBank;
+}
+// Elige una imagen del tipo pedido, distinta de la actual si hay más de una
+function pickSpeakingImage(tipo, cambiar){
+  const lista = (spBank || []).filter(i => i.tipo === tipo);
+  if(!lista.length) return null;
+  if(!cambiar && spImage && spImage.tipo === tipo) return spImage;
+  const otras = lista.length > 1 && spImage ? lista.filter(i => i.id !== spImage.id) : lista;
+  return otras[Math.floor(Math.random() * otras.length)];
+}
 let spRec = null;          // { ctx, stream, node, chunks, rate, recording }
 let spTimer = null, spWav = null, spAudioUrl = null;
 
@@ -3279,8 +3311,16 @@ function setSpeakingTask(task){
   newSpeakingPrompt();
 }
 
-function newSpeakingPrompt(){
-  const list = SPEAKING_TASKS[spTask].prompts;
+async function newSpeakingPrompt(cambiarImagen){
+  const t = SPEAKING_TASKS[spTask];
+  if(t.image){
+    await loadSpeakingBank();
+    spImage = pickSpeakingImage(t.image, cambiarImagen === true);
+    spPrompt = spImage ? (t.image === 'rara' ? spImage.situacion : t.prompts[0]) : null;
+    renderSpeakingTask();
+    return;
+  }
+  const list = t.prompts;
   let next = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(next === spPrompt) next = list[Math.floor(Math.random()*list.length)];
   spPrompt = next;
@@ -3290,8 +3330,27 @@ function newSpeakingPrompt(){
 function renderSpeakingTask(){
   spStop(true);
   const t = SPEAKING_TASKS[spTask];
+  if(t.image){
+    const box = document.getElementById('spTask');
+    if(!spImage){
+      box.innerHTML = `<div class="wa-task"><div class="hint"><span>${t.name}</span></div><div class="txt">Aún no hay imágenes para esta tarea. Pronto agregaremos más al banco.</div></div>`;
+      document.getElementById('spStage').innerHTML = ''; document.getElementById('spResults').innerHTML = '';
+      return;
+    }
+    const varias = spBank.filter(i => i.tipo === t.image).length > 1;
+    box.innerHTML = `<div class="wa-task"><div class="hint"><span>${t.name} · prepárate ${t.prep} s · habla ${t.talk} s</span><span class="btns">${varias ? '<button id="spNewTask">Otra imagen ↻</button>' : ''}</span></div>
+      <div class="txt">${escapeHtml(spPrompt)}</div>
+      <img class="sp-img" src="${escapeHtml(spImage.archivo)}" alt="Imagen de la tarea">
+      <div class="sp-credit">Toca la imagen para verla grande.${spImage.credito ? ' ' + escapeHtml(spImage.credito) : ''}</div>
+      ${spTask === 'task4' ? '<div class="sp-credit">Es la misma imagen de la Tarea 3, como en el examen.</div>' : ''}</div>`;
+    if(varias) document.getElementById('spNewTask').onclick = () => newSpeakingPrompt(true);
+    box.querySelector('.sp-img').onclick = e => e.currentTarget.classList.toggle('zoom');
+    document.getElementById('spResults').innerHTML = '';
+    renderSpeakingIdle();
+    return;
+  }
   document.getElementById('spTask').innerHTML = `<div class="wa-task"><div class="hint"><span>${t.name} · prepárate ${t.prep} s · habla ${t.talk} s</span><span class="btns"><button id="spAiTask">✨ Nueva con IA</button><button id="spNewTask">Otra ↻</button></span></div><div class="txt">${escapeHtml(spPrompt)}</div></div>`;
-  document.getElementById('spNewTask').onclick = newSpeakingPrompt;
+  document.getElementById('spNewTask').onclick = () => newSpeakingPrompt();
   document.getElementById('spAiTask').onclick = async e => {
     const tarea = spTask, nueva = await aiPrompt('hablar', tarea, spPrompt, e.currentTarget);
     if(nueva && spTask === tarea){ spPrompt = nueva; renderSpeakingTask(); }
@@ -3454,7 +3513,9 @@ async function spEvaluate(){
     const resp = await fetch(SPEAKING_API, {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token },
-      body: JSON.stringify({ audio: await spBlobToBase64(spWav.blob), tarea: spTask, consigna: spPrompt })
+      body: JSON.stringify({ audio: await spBlobToBase64(spWav.blob), tarea: spTask, consigna: spPrompt,
+        imagen: spImage && SPEAKING_TASKS[spTask].image ? [spImage.descripcion, spTask === 'task4' ? spImage.predicciones : ''].filter(Boolean).join(' ') : undefined,
+        imagen_id: spImage && SPEAKING_TASKS[spTask].image ? spImage.id : undefined })
     });
     const data = await resp.json().catch(() => ({ error:'Respuesta no válida del evaluador.' }));
     if(!resp.ok){
@@ -3514,6 +3575,12 @@ function renderSpeakingFeedback(d){
       <ul class="wa-tips">${d.consejos.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
   `;
   document.getElementById('spListenBtn').onclick = e => playVoiceLong(d.version_mejorada || '', e.currentTarget);
+  // Como en el examen: después de describir la imagen, se predice con la misma imagen
+  if(spTask === 'task3' && spImage){
+    document.getElementById('spResults').insertAdjacentHTML('beforeend',
+      '<div class="ex-actions"><button class="add-btn" id="spToTask4">Seguir con la Tarea 4 (misma imagen) <span class="chev">›</span></button></div>');
+    document.getElementById('spToTask4').onclick = () => { setSpeakingTask('task4'); document.getElementById('spTask').scrollIntoView({ behavior:'smooth', block:'start' }); };
+  }
 }
 
 async function loadSpeakingHistory(){

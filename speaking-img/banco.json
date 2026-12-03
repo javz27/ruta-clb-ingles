@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "imagenes": [
+  {
+   "id": "prueba-escena",
+   "tipo": "escena",
+   "archivo": "speaking-img/prueba-escena.jpg",
+   "origen": "IA",
+   "descripcion": "A busy city park on a sunny summer afternoon, with tall apartment buildings in the background and a big cloudy sky. In the front left, a family (mother, father, a baby and a small boy) is having a picnic on a plaid blanket with food, drinks and a cooler bag. A woman in running clothes is jogging and holding a golden retriever on a leash; the dog is pulling toward the picnic food. In the middle, an elderly couple is sitting on a park bench feeding pigeons on the ground. Two boys are flying a colourful kite next to a tall tree. On the right, there is an ice cream cart with a striped umbrella and a few people waiting in line, and a young woman is sitting on the grass reading a book. Other people are walking on the paths and there are many trees.",
+   "predicciones": "Likely things that will happen next: the kite will get stuck in the tall tree; the dog will reach the picnic and eat or knock over the food, or the family will stop it; the dark clouds on the left suggest it is going to rain soon and people will leave or look for shelter; the children may go to the ice cream cart; the pigeons may fly away when the dog or the boys come near."
+  },
+  {
+   "id": "prueba-rara",
+   "tipo": "rara",
+   "archivo": "speaking-img/prueba-rara.jpg",
+   "origen": "IA",
+   "descripcion": "An unusual small wooden chair (light brown oak) with a straight back made of two horizontal slats. An open umbrella with yellow and white stripes is attached to the back of the chair with two metal clamps, so it covers the seat like a sun shade. The chair has two small black metal wheels on the back legs, so it can be tilted and rolled like a cart. Under the seat there is a small drawer with a round brass knob. It is about the size of a child's or small dining chair.",
+   "situacion": "Your friend is looking for a chair for their small balcony. In a store you see this unusual chair. Call your friend, describe the chair in detail, and say whether you think they should buy it."
+  }
+ ]
+}

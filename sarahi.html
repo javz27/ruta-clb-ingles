@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pets span{font-weight:700;color:var(--ink2);font-size:15px;margin-right:4px}
 .pets button[data-pet]{width:96px;padding:6px 4px 8px;border-radius:22px;background:var(--glass2);display:flex;flex-direction:column;align-items:center;gap:2px;border:2.5px solid transparent;font-weight:800;font-size:14px}
 .pets button[data-pet] .mini-kit{width:62px;height:62px}
-#pawToggle{width:52px;height:52px;border-radius:18px;background:var(--glass2);display:grid;place-items:center}
+.tgl{width:52px;height:52px;border-radius:18px;background:var(--glass2);display:grid;place-items:center}
 .pets button.on{border-color:var(--ink);background:var(--glass)}
 .pets button svg{width:38px;height:38px}
 /* Tarjetas */
@@ -274,7 +274,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         <button data-pet="cat" title="Kitty"><span class="av"></span><span class="nm"></span></button>
         <button data-pet="moose" title="Moose"><span class="av"></span><span class="nm"></span></button>
         <button data-pet="axo" title="Axolotl"><span class="av"></span><span class="nm"></span></button>
-        <span style="margin-left:auto">🐾 Paws</span><button id="pawToggle" style="font-size:22px">✅</button>
+        <span style="margin-left:auto">🔔 Sounds</span><button id="soundToggle" class="tgl" style="font-size:22px">✅</button>
+        <span>🐾 Paws</span><button id="pawToggle" class="tgl" style="font-size:22px">✅</button>
       </div>
         <div class="kname">🏷️ <span id="kNameLbl">My kitty's name:</span> <input id="kName" maxlength="14"></div>
         <div class="palette" id="palette"></div>
@@ -563,7 +564,7 @@ async function flushSave(){
   const fila = {
     buddy: Buddy.cur, names: NAMES, colors: COLORS, owned_items: [...owned], worn,
     food: Math.round(needs.food), joy: Math.round(needs.joy), needs_updated_at: new Date().toISOString(),
-    stars, stars_earned_total: starsEarned, bonus_date: bonusDate, paws
+    stars, stars_earned_total: starsEarned, bonus_date: bonusDate, paws, sounds
   };
   const { error } = await sb.from('buddy_state').update(fila).eq('user_id', USER_ID);
   saving = false;
@@ -584,12 +585,61 @@ function applyRow(row){
     if(w) for(const slot of ['head','face','neck','body']) if(SHOP.some(x => x.id === w[slot] && x.slot === slot)) worn[k][slot] = w[slot];
   }
   owned = new Set((row.owned_items || []).filter(id => SHOP.some(x => x.id === id)));
-  stars = row.stars || 0; starsEarned = row.stars_earned_total || 0; paws = row.paws !== false; bonusDate = row.bonus_date || null;
+  stars = row.stars || 0; starsEarned = row.stars_earned_total || 0; paws = row.paws !== false; sounds = row.sounds !== false; bonusDate = row.bonus_date || null;
   // El tiempo que pasó desde la última vez: le da un poco de hambre
   const horas = Math.max(0, (Date.now() - new Date(row.needs_updated_at || Date.now()).getTime()) / 3600000);
   needs.food = Math.max(NEEDS_FLOOR, (row.food ?? 60) - FOOD_PER_HOUR * horas);
   needs.joy = Math.max(NEEDS_FLOOR, (row.joy ?? 60) - JOY_PER_HOUR * horas);
 }
+
+/* ====== Sonidos suaves tipo campanita (Web Audio, sin archivos) ======
+   Escala pentatónica de Do: cualquier combinación suena bien. Volumen bajo. */
+let sounds = true;
+const SFX = (() => {
+  let ctx = null, master = null;
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];   // Do5 … La6
+  function get(){
+    if(!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = .55;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;   // quita lo chillón
+      master.connect(lp); lp.connect(ctx.destination);
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // Una campanita: fundamental + armónicos suaves, ataque rápido y caída larga
+  function bell(freq, when = 0, dur = 1.2, vol = .09){
+    if(!sounds) return;
+    try{
+      const c = get(), t = c.currentTime + when;
+      [[1, 1], [2.01, .32], [3.0, .12], [4.17, .05]].forEach(([mult, amp], i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mult;
+        const d = dur / (1 + i * .8);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * amp, t + .006);
+        g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .05);
+      });
+    }catch(e){}
+  }
+  const seq = (idx, gap, dur, vol) => idx.forEach((n, i) => bell(NOTES[n], i * gap, dur, vol));
+  return {
+    ctx(){ return get(); },
+    tap(){ bell(NOTES[5 + Math.floor(Math.random() * 3)], 0, .7, .06); },          // toque normal
+    open(){ seq([4, 7], .09, 1, .07); },                                             // se abre la ventanita
+    close(){ seq([7, 4], .08, .8, .05); },                                           // se cierra
+    coin(){ seq([5, 9], .07, .9, .07); },                                            // gastar estrellas
+    buy(){ seq([2, 4, 5, 7, 9], .07, 1.1, .07); },                                   // compra nueva
+    wear(){ seq([4, 6, 8], .09, 1.2, .07); },                                        // se pone algo
+    off(){ seq([6, 3], .1, .8, .05); },                                              // se lo quita
+    outfit(){ seq([0, 2, 4, 5, 7, 9, 7, 9], .085, 1.4, .065); },                     // 3+ prendas: ¡fiesta!
+    oops(){ seq([3, 1], .14, .9, .06); },                                            // no alcanzan las estrellas
+    note(i){ bell(NOTES[i % NOTES.length], 0, 1, .07); },                            // colores = xilófono
+    sparkle(){ seq([7, 8, 9], .06, .9, .05); },                                      // chiste, sorpresa
+    soon(){ seq([5, 7, 5], .11, .9, .06); }
+  };
+})();
 
 /* ====== Voz de Azure (inglés y francés de Canadá) ====== */
 const voiceCache = new Map();
@@ -636,9 +686,9 @@ const Buddy = (() => {
   }
   function mood(cls, ms){ el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
   function sound(kind){
+    if(!sounds) return;
     try{
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if(audio.state === 'suspended') audio.resume();
+      audio = SFX.ctx();
       const t = audio.currentTime;
       const tone = (type, f0, f1, start, dur, vol) => {
         const o = audio.createOscillator(), g = audio.createGain();
@@ -783,17 +833,18 @@ const Buddy = (() => {
     wear(it, on){
       const w = worn[cur] || {}, n = Object.values(w).filter(Boolean).length;
       const french = ['beret','stripes','foulard'].filter(id => Object.values(w).includes(id)).length;
-      mood(n >= 3 ? 'dance' : 'jump', n >= 3 ? 2200 : 700); fx(['✨', it.e || '👗', '💖'], n >= 3 ? 8 : 5); if(on) sound();
+      mood(n >= 3 ? 'dance' : 'jump', n >= 3 ? 2200 : 700); fx(['✨', it.e || '👗', '💖'], n >= 3 ? 8 : 5);
+      setTimeout(() => on ? (n >= 3 ? SFX.outfit() : SFX.wear()) : SFX.off(), 250);
       if(!on) talk('Okay, taking it off!', '');
       else if(french >= 2) talk('Ooh la la! Très chic ! 🥖', 'Je suis à la mode française 🇫🇷');
       else if(n >= 3) talk('Look at my outfit!! 🤩', 'I feel like a superstar ✨');
       else talk(`I love my ${it.n.replace(/ 🇫🇷/, '').toLowerCase()}! ${it.e}`, 'Do I look cute? 😊');
     },
-    undressed(){ mood('wiggle', 600); talk('Ahh, so comfy! 😌', 'Ready for a new look?'); },
+    undressed(){ SFX.off(); mood('wiggle', 600); talk('Ahh, so comfy! 😌', 'Ready for a new look?'); },
     recolor(){ mood('wiggle', 600); fx(['🎨','✨'], 4); talk(['Ooh, I look so pretty! 🎨', 'I love these colours! 🌈', 'Wow, new look! ✨'][Math.floor(Math.random() * 3)], ''); },
-    poor(cost){ el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900);
+    poor(cost){ SFX.oops(); el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900);
       talk(`You need ${cost - stars} more ⭐`, PRACTICE_READY ? 'Do an activity to earn stars! ✍️' : 'Activities to earn stars are coming soon! 🛠️'); },
-    soon(lang){ wake(); resetIdle(); mood('jump', 700); fx(['🛠️','✨'], 4);
+    soon(lang){ SFX.soon(); wake(); resetIdle(); mood('jump', 700); fx(['🛠️','✨'], 4);
       lang === 'fr' ? talk('Bientôt ! 🛠️', 'Papa le prépare pour toi 💗') : talk('Coming very soon! 🛠️', 'Papá is building it for you 💗'); },
     mini(k){ k = k || cur; const sfx = Math.random().toString(36).slice(2, 8); const g = id => `${id}-m${sfx}`;
       return `<span class="mini-kit">${dress(BUDDIES[k].svg(g, COLORS[k]), k, g)}</span>`; }
@@ -825,13 +876,17 @@ function renderPalette(){
   box.innerHTML = `<div class="pal-tabs">${parts.map(p => `<button class="${p === palPart ? 'on' : ''}" data-part="${p}">${p === 'fur' ? (k === 'axo' ? '🩷 Skin' : '🧶 Fur') : p === 'mark' ? (k === 'axo' ? '🌸 Gills & spots' : k === 'moose' ? '🟤 Hooves & spots' : '🐾 Stripes') : '👀 Eyes'}</button>`).join('')}</div>
     <div class="swatches">${PALETTE[k][palPart].map(c => `<button class="sw${COLORS[k][palPart] === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
   box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { palPart = b.dataset.part; renderPalette(); });
-  box.querySelectorAll('.sw').forEach(b => b.onclick = () => { COLORS[k][palPart] = b.dataset.c; saveState(); Buddy.redraw(); refreshChooser(); renderPalette(); Buddy.recolor(palPart); });
+  box.querySelectorAll('.sw').forEach((b, i) => b.onclick = () => { SFX.note(i + 2); COLORS[k][palPart] = b.dataset.c; saveState(); Buddy.redraw(); refreshChooser(); renderPalette(); Buddy.recolor(palPart); });
 }
 
 // 🐾 Huellitas donde toca (el alce deja pezuñas y el ajolote burbujas)
 const PAW = c => `<svg class="paw" viewBox="0 0 64 64"><g fill="${c}"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="14" cy="27" rx="6" ry="8"/><ellipse cx="25" cy="16" rx="6" ry="8"/><ellipse cx="39" cy="16" rx="6" ry="8"/><ellipse cx="50" cy="27" rx="6" ry="8"/></g></svg>`;
 const HOOF = c => `<svg class="paw" viewBox="0 0 64 64"><g fill="${c}"><path d="M30 12 C18 14 14 34 18 48 C21 56 30 54 30 46 Z"/><path d="M34 12 C46 14 50 34 46 48 C43 56 34 54 34 46 Z"/></g></svg>`;
 const BUBBLE = `<svg class="paw" viewBox="0 0 64 64"><g fill="none" stroke="#8fc8ff" stroke-width="3"><circle cx="30" cy="36" r="16" fill="rgba(170,215,255,.35)"/><circle cx="50" cy="16" r="8" fill="rgba(170,215,255,.35)"/><circle cx="14" cy="14" r="5" fill="rgba(170,215,255,.35)"/></g><path d="M22 28 q4 -6 10 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest('button');
+  if(USER_ID && btn && !btn.matches('.item, .sw, [data-pet], .tgl, #sheetClose, #feedBtn, #shopBtn, .joke, [data-open]')) SFX.tap();
+});
 document.addEventListener('pointerdown', e => {
   if(!paws || !USER_ID || e.target.closest('textarea,input')) return;
   const k = Buddy.cur, c = COLORS[k];
@@ -876,7 +931,7 @@ function renderJokes(){
   [['joke', JOKES_EN], ['blague', JOKES_FR]].forEach(([id, list]) => {
     const j = document.getElementById(id), [q, a] = list[day % list.length];
     j.querySelector('.q').textContent = q; j.querySelector('.ans').textContent = a;
-    j.onclick = () => { const open = j.classList.toggle('open'); if(open) say(q + ' … ' + a, j.dataset.lang); };
+    j.onclick = () => { const open = j.classList.toggle('open'); if(open){ SFX.sparkle(); setTimeout(() => say(q + ' … ' + a, j.dataset.lang), 350); } else SFX.tap(); };
   });
 }
 
@@ -899,14 +954,14 @@ function renderShop(){
   document.querySelectorAll('#foodGrid .item').forEach(b => b.onclick = () => {
     const f = FOOD.find(x => x.id === b.dataset.food);
     if(stars < f.cost){ closeSheet(); Buddy.poor(f.cost); return; }
-    stars -= f.cost; renderShop(); closeSheet(); Buddy.feed(f, b); saveState();
+    SFX.coin(); stars -= f.cost; renderShop(); closeSheet(); Buddy.feed(f, b); saveState();
   });
 }
 function useItem(it){
   const w = worn[Buddy.cur] = worn[Buddy.cur] || {};
   if(!owned.has(it.id)){
     if(stars < it.cost){ closeSheet(); Buddy.poor(it.cost); return; }
-    stars -= it.cost; owned.add(it.id);
+    stars -= it.cost; owned.add(it.id); SFX.buy();
   }
   const on = w[it.slot] !== it.id;
   w[it.slot] = on ? it.id : null;
@@ -915,7 +970,7 @@ function useItem(it){
 }
 const sheet = document.getElementById('sheet'), sheetBg = document.getElementById('sheetBg');
 function openSheet(kind){
-  setCustom(false);
+  setCustom(false); SFX.open();
   sheet.className = 'sheet glass on ' + kind; sheetBg.classList.add('on');
   document.getElementById('sheetTitle').textContent = kind === 'food' ? `🍽️ Feed ${Buddy.name(Buddy.cur)}` : `🎁 Rewards for ${Buddy.name(Buddy.cur)}`;
   document.getElementById('sheetSub').textContent = kind === 'food' ? `You have ⭐ ${stars} · 💖 = favourite food` : `You have ⭐ ${stars} · buy once · mix one from each row`;
@@ -946,6 +1001,7 @@ async function boot(){
   document.getElementById('hello').textContent = `Hi ${KID_NAME}! 👋`;
   if(streakDays > 0){ const s = document.getElementById('streakChip'); s.style.display = ''; s.textContent = `🔥 ${streakDays} days`; }
   document.getElementById('pawToggle').textContent = paws ? '✅' : '⬜';
+  document.getElementById('soundToggle').textContent = sounds ? '✅' : '⬜';
   document.getElementById('house').innerHTML = HOUSE;
   document.getElementById('loading').style.display = 'none';
   show('home');
@@ -955,12 +1011,13 @@ async function boot(){
     b.onclick = () => { Buddy.choose(b.dataset.pet); refreshChooser(); renderShop(); renderPalette(); };
   });
   document.getElementById('pawToggle').onclick = e => { paws = !paws; e.currentTarget.textContent = paws ? '✅' : '⬜'; saveState(); };
+  document.getElementById('soundToggle').onclick = e => { sounds = !sounds; e.currentTarget.textContent = sounds ? '✅' : '⬜'; if(sounds) SFX.wear(); saveState(); };
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => Buddy.soon(b.dataset.open.slice(1)));
   document.getElementById('parentsBtn').onclick = () => show('parents');
-  document.getElementById('feedBtn').onclick = () => openSheet('food');
+  document.getElementById('feedBtn').onclick = () => openSheet('food');  // suena al abrir
   document.getElementById('shopBtn').onclick = () => openSheet('shop');
-  document.getElementById('sheetClose').onclick = closeSheet;
-  sheetBg.onclick = closeSheet;
+  document.getElementById('sheetClose').onclick = () => { SFX.close(); closeSheet(); };
+  sheetBg.onclick = () => { SFX.close(); closeSheet(); };
   customBtn.onclick = () => setCustom(!customBox.classList.contains('open'));
   document.getElementById('customDone').onclick = () => { setCustom(false); document.getElementById('kit').click(); };
   document.getElementById('logoutBtn').onclick = async () => { await flushSave(); await sb.auth.signOut(); location.replace('ruta-clb.html'); };

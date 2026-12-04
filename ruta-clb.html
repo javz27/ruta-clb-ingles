@@ -5437,6 +5437,9 @@ document.getElementById('addBtn').onclick = async ()=>{
 };
 
 async function startApp(){
+  // Modo niño (Sarahi): tiene su propia pantalla con su compañero
+  const { data: modo } = await supabaseClient.from('learner_profile').select('mode').maybeSingle();
+  if(modo && modo.mode === 'nino'){ location.replace('sarahi.html'); return; }
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appContent').style.display = 'block';
   await loadData();

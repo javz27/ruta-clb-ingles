@@ -151,6 +151,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .item.wear{border-color:var(--ok);background:rgba(34,176,125,.12)}
 .item.treat .c{color:#e08a00}
 .item.fav{border-color:#ffb24d}
+.shop-grid .grp{grid-column:1/-1;font-weight:900;font-size:15px;color:var(--ink2);margin-top:6px}
+.shop-grid .grp:empty{margin:0}
+.item .e svg{display:block}
 /* Casita, necesidades, paleta y comida */
 .stage{position:relative}
 .house{position:absolute;right:26px;bottom:6px;width:150px;height:150px;cursor:pointer;z-index:1}
@@ -378,7 +381,7 @@ function catSVG(g, c){ return `<svg viewBox="0 0 220 230" aria-hidden="true"><de
   <g class="k-body"><path d="M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z" fill="url(#${g('fur')})"/>
     <path d="M86 200 C84 164 96 148 110 148 C124 148 136 164 134 200 Z" fill="url(#${g('cream')})"/>
     <path d="M66 160 q8 4 10 14 M154 160 q-8 4 -10 14" stroke="${c.mark}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
-    <ellipse cx="90" cy="204" rx="17" ry="11" fill="url(#${g('cream')})"/><ellipse cx="130" cy="204" rx="17" ry="11" fill="url(#${g('cream')})"/>
+    <!--BODYACC--><ellipse cx="90" cy="204" rx="17" ry="11" fill="url(#${g('cream')})"/><ellipse cx="130" cy="204" rx="17" ry="11" fill="url(#${g('cream')})"/>
     <path d="M84 209 v-5 M90 210 v-6 M96 209 v-5 M124 209 v-5 M130 210 v-6 M136 209 v-5" stroke="#e3c6a6" stroke-width="2" stroke-linecap="round"/></g>
   <g class="k-head">
     <g class="k-earL"><path d="M50 80 C44 36 56 22 64 24 C74 28 92 46 98 58 Z" fill="url(#${g('fur')})"/><path d="M60 72 C58 46 62 36 66 37 C72 40 84 52 88 60 Z" fill="url(#${g('earin')})"/></g>
@@ -406,7 +409,7 @@ function mooseSVG(g, c){
   <g class="k-tail"><ellipse cx="156" cy="176" rx="9" ry="12" fill="url(#${g('fur')})"/></g>
   <g class="k-body"><path d="M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z" fill="url(#${g('fur')})"/>
     <path d="M86 200 C84 166 96 150 110 150 C124 150 136 166 134 200 Z" fill="url(#${g('muz')})" opacity=".9"/>
-    <ellipse cx="90" cy="205" rx="16" ry="10" fill="${c.mark}"/><ellipse cx="130" cy="205" rx="16" ry="10" fill="${c.mark}"/>
+    <!--BODYACC--><ellipse cx="90" cy="205" rx="16" ry="10" fill="${c.mark}"/><ellipse cx="130" cy="205" rx="16" ry="10" fill="${c.mark}"/>
     <path d="M90 197 v14 M130 197 v14" stroke="${mix(c.mark, '#000', .3)}" stroke-width="2"/></g>
   <g class="k-head">
     <g fill="url(#${g('ant')})" stroke="#d6b27a" stroke-width="1.5" stroke-linejoin="round">${antler}<g transform="translate(220 0) scale(-1 1)">${antler}</g></g>
@@ -434,7 +437,7 @@ function axoSVG(g, c){
     <path d="M150 178 C176 176 198 166 204 152" stroke="${mix(c.mark, '#ffffff', .5)}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></g>
   <g class="k-body"><path d="M60 200 C54 152 76 132 110 132 C144 132 166 152 160 200 Z" fill="url(#${g('skin')})"/>
     <path d="M86 200 C84 166 96 152 110 152 C124 152 136 166 134 200 Z" fill="url(#${g('belly')})"/>
-    <path d="M78 196 c-10 4 -12 12 -4 12 h18 c4 -6 -2 -12 -14 -12z M142 196 c10 4 12 12 4 12 h-18 c-4 -6 2 -12 14 -12z" fill="url(#${g('skin')})"/>
+    <!--BODYACC--><path d="M78 196 c-10 4 -12 12 -4 12 h18 c4 -6 -2 -12 -14 -12z M142 196 c10 4 12 12 4 12 h-18 c-4 -6 2 -12 14 -12z" fill="url(#${g('skin')})"/>
     <circle cx="76" cy="166" r="3" fill="${spot}" opacity=".7"/><circle cx="146" cy="160" r="2.5" fill="${spot}" opacity=".7"/><circle cx="140" cy="178" r="2" fill="${spot}" opacity=".7"/></g>
   <g class="k-head">
     <g class="k-earL" fill="url(#${g('gill')})">${fronds}</g>
@@ -464,16 +467,38 @@ const HOUSE = `<svg viewBox="0 0 140 140" aria-hidden="true">
   <path d="M70 36 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1 z" fill="#ffe08a"/></svg>`;
 
 /* Recompensas: accesorios y comida */
+/* Formas propias (SVG) para la ropa que no tiene emoji */
+const BERET = `<ellipse cx="0" cy="0" rx="34" ry="12" fill="#262a6b"/><ellipse cx="-3" cy="-5" rx="29" ry="11" fill="#3a3f96"/><ellipse cx="-10" cy="-9" rx="10" ry="3.5" fill="#5a60c0" opacity=".7"/><rect x="-2.5" y="-21" width="5" height="9" rx="2.5" fill="#262a6b"/>`;
+const BOWTIE = `<path d="M-20 -11 Q-14 -1 -20 11 L-3 3 L-3 -3 Z M20 -11 Q14 -1 20 11 L3 3 L3 -3 Z" fill="#e63946"/><path d="M-16 -6 L-8 -2 M16 -6 L8 -2" stroke="#ff8a95" stroke-width="2" stroke-linecap="round"/><rect x="-5" y="-6" width="10" height="12" rx="4" fill="#b5172a"/>`;
+const FOULARD = `<path d="M-30 -6 Q0 6 30 -6 L6 22 Q0 27 -6 22 Z" fill="#e63946"/><g fill="#fff" opacity=".85"><circle cx="-14" cy="0" r="2.4"/><circle cx="0" cy="5" r="2.4"/><circle cx="14" cy="0" r="2.4"/><circle cx="-5" cy="13" r="2.2"/><circle cx="5" cy="13" r="2.2"/></g>`;
+const SHIRT = (inner, cid) => `<g clip-path="url(#${cid})">${inner}</g>`;
 const SHOP = [
   { id:'bow',    e:'🎀', n:'Bow',        cost:5,  slot:'head' },
   { id:'flower', e:'🌸', n:'Flower',     cost:6,  slot:'head' },
+  { id:'beret',  e:'', n:'Beret 🇫🇷',     cost:8,  slot:'head', ic:`<svg viewBox="-40 -30 80 50" width="40" height="34">${BERET}</svg>`,
+    draw:(x, y, s) => `<g transform="translate(${x + 4} ${y + 2}) rotate(-14) scale(${s / 40})">${BERET}</g>` },
   { id:'party',  e:'🥳', n:'Party hat',  cost:9,  slot:'head', glyph:'🎉' },
   { id:'tophat', e:'🎩', n:'Top hat',    cost:12, slot:'head' },
   { id:'crown',  e:'👑', n:'Crown',      cost:20, slot:'head' },
+  { id:'glasses',e:'👓', n:'Glasses',    cost:6,  slot:'face' },
   { id:'shades', e:'🕶️', n:'Sunglasses', cost:10, slot:'face' },
+  { id:'bowtie', e:'', n:'Bow tie',       cost:6,  slot:'neck', ic:`<svg viewBox="-24 -14 48 28" width="40" height="30">${BOWTIE}</svg>`,
+    draw:(x, y, s) => `<g transform="translate(${x} ${y - 8}) scale(${s / 40})">${BOWTIE}</g>` },
+  { id:'foulard',e:'', n:'Foulard 🇫🇷',   cost:7,  slot:'neck', ic:`<svg viewBox="-32 -10 64 40" width="40" height="30">${FOULARD}</svg>`,
+    draw:(x, y, s) => `<g transform="translate(${x} ${y - 12}) scale(${s / 40})">${FOULARD}</g>` },
   { id:'scarf',  e:'🧣', n:'Scarf',      cost:8,  slot:'neck' },
-  { id:'bell',   e:'🔔', n:'Bell',       cost:7,  slot:'neck' }
+  { id:'bell',   e:'🔔', n:'Bell',       cost:7,  slot:'neck' },
+  { id:'stripes',e:'', n:'Marinière 🇫🇷', cost:10, slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L32 19 L30 17 V36 H10 V17 L8 19 L2 14 Z" fill="#fbfbff" stroke="#262a6b" stroke-width="1.5"/><g fill="#262a6b"><rect x="10" y="14" width="20" height="2.6"/><rect x="10" y="20" width="20" height="2.6"/><rect x="10" y="26" width="20" height="2.6"/><rect x="10" y="32" width="20" height="2.6"/></g></svg>`,
+    draw:cid => SHIRT(`<rect x="40" y="128" width="140" height="65" fill="#fbfbff"/><g fill="#262a6b">${[146,155,164,173,182].map(y => `<rect x="40" y="${y}" width="140" height="4.5"/>`).join('')}</g>`, cid) },
+  { id:'sweater',e:'', n:'Sweater',      cost:9,  slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L32 19 L30 17 V36 H10 V17 L8 19 L2 14 Z" fill="#ff9ec7"/><path d="M20 28 l-5 -5 a3 3 0 0 1 5 -3.5 a3 3 0 0 1 5 3.5 z" fill="#fff"/></svg>`,
+    draw:cid => SHIRT(`<rect x="40" y="128" width="140" height="65" fill="#ff9ec7"/><rect x="40" y="186" width="140" height="7" fill="#f27bb0"/><path d="M110 182 l-10 -10 a6 6 0 0 1 10 -7 a6 6 0 0 1 10 7 z" fill="#fff"/>`, cid) },
+  { id:'raincoat',e:'', n:'Raincoat',    cost:9,  slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L32 19 L30 17 V36 H10 V17 L8 19 L2 14 Z" fill="#ffd23f"/><path d="M20 8 V36" stroke="#e0a800" stroke-width="1.6"/><circle cx="23" cy="16" r="1.6" fill="#e0a800"/><circle cx="23" cy="24" r="1.6" fill="#e0a800"/></svg>`,
+    draw:cid => SHIRT(`<rect x="40" y="128" width="140" height="65" fill="#ffd23f"/><path d="M110 140 V193" stroke="#e0a800" stroke-width="3"/><g fill="#e0a800"><circle cx="117" cy="162" r="3"/><circle cx="117" cy="178" r="3"/></g><path d="M74 176 h16 M130 176 h16" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/>`, cid) },
+  { id:'tutu',   e:'', n:'Tutu',         cost:8,  slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M6 16 Q20 10 34 16 L38 30 L32 26 L27 32 L20 27 L13 32 L8 26 L2 30 Z" fill="#ffb3d9"/><path d="M8 15 Q20 9 32 15" stroke="#ff7fbf" stroke-width="3" fill="none"/></svg>`,
+    draw:() => `<path d="M56 178 Q110 166 164 178 L174 196 L160 189 L150 198 L138 190 L124 199 L110 191 L96 199 L82 190 L70 198 L60 189 L46 196 Z" fill="#ffc6e3" opacity=".95"/><path d="M60 180 Q110 170 160 180 L166 192 L152 186 L138 194 L124 186 L110 195 L96 186 L82 194 L68 186 L54 192 Z" fill="#ffa3d1"/><path d="M58 178 Q110 167 162 178" stroke="#ff7fbf" stroke-width="5" fill="none" stroke-linecap="round"/>` }
 ];
+const SLOTS = [['head','🎩 Head'], ['face','👓 Face'], ['neck','🎀 Neck'], ['body','👕 Clothes']];
+const BODY_PATH = { cat:'M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z', moose:'M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z', axo:'M60 200 C54 152 76 132 110 132 C144 132 166 152 160 200 Z' };
 const FOOD = [
   { id:'fish',  e:'🐟', n:'Fish',       cost:2, fav:'cat' },
   { id:'apple', e:'🍎', n:'Apple',      cost:2, fav:'moose' },
@@ -498,10 +523,20 @@ const DEFAULT_NAMES = { cat:'Canela', moose:'Pino', axo:'Burbuja' };
 let NAMES = { ...DEFAULT_NAMES };
 let startBuddy = 'cat';
 
+function bodySVG(kind, g){
+  const it = SHOP.find(x => x.slot === 'body' && x.id === (worn[kind] || {}).body); if(!it) return '';
+  const cid = g('cloth');
+  return `<defs><clipPath id="${cid}"><path d="${BODY_PATH[kind]}"/></clipPath></defs>${it.draw(cid)}`;
+}
+// Viste el dibujo: ropa del cuerpo (antes de las patitas) y accesorios en la cabeza
+function dress(svg, kind, g){
+  return svg.replace('<!--BODYACC-->', bodySVG(kind, g)).replace(/<\/g>\s*<\/svg>$/, `<g class="k-acc">${accessoriesSVG(kind)}</g></g></svg>`);
+}
 function accessoriesSVG(kind){
   return Object.entries(worn[kind] || {}).filter(([, id]) => id).map(([slot, id]) => {
     const it = SHOP.find(x => x.id === id); if(!it || !ANCHOR[kind][slot]) return '';
     const [x, y, size] = ANCHOR[kind][slot];
+    if(it.draw) return it.draw(x, y, size);
     return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${it.glyph || it.e}</text>`;
   }).join('');
 }
@@ -546,7 +581,7 @@ function applyRow(row){
     if(n) NAMES[k] = n;
     for(const p of ['fur','mark','eye']){ const v = row.colors && row.colors[k] && row.colors[k][p]; if(isHex(v)) COLORS[k][p] = v.toLowerCase(); }
     const w = row.worn && row.worn[k]; worn[k] = {};
-    if(w) for(const slot of ['head','face','neck']) if(SHOP.some(x => x.id === w[slot] && x.slot === slot)) worn[k][slot] = w[slot];
+    if(w) for(const slot of ['head','face','neck','body']) if(SHOP.some(x => x.id === w[slot] && x.slot === slot)) worn[k][slot] = w[slot];
   }
   owned = new Set((row.owned_items || []).filter(id => SHOP.some(x => x.id === id)));
   stars = row.stars || 0; starsEarned = row.stars_earned_total || 0; paws = row.paws !== false; bonusDate = row.bonus_date || null;
@@ -675,8 +710,8 @@ const Buddy = (() => {
   }
   function draw(){
     el.querySelectorAll('svg').forEach(s => s.remove());
-    el.insertAdjacentHTML('afterbegin', B().svg(id => `${id}-hero-${cur}`, COLORS[cur]));
-    el.querySelector('.k-head').insertAdjacentHTML('beforeend', `<g class="k-acc">${accessoriesSVG(cur)}</g>`);
+    const g = id => `${id}-hero-${cur}`;
+    el.insertAdjacentHTML('afterbegin', dress(B().svg(g, COLORS[cur]), cur, g));
     el.dataset.kind = cur;
     document.getElementById('kName').value = name();
     document.getElementById('kNameLbl').textContent = `My ${B().kind}'s name:`;
@@ -745,14 +780,23 @@ const Buddy = (() => {
         }, 900);
       }, 850);
     },
-    wear(it, on){ mood('jump', 700); fx(['✨', it.e], 5); talk(on ? `I love my ${it.n.toLowerCase()}! ${it.e}` : 'Okay, taking it off!', on ? 'Do I look cute? 😊' : ''); },
+    wear(it, on){
+      const w = worn[cur] || {}, n = Object.values(w).filter(Boolean).length;
+      const french = ['beret','stripes','foulard'].filter(id => Object.values(w).includes(id)).length;
+      mood(n >= 3 ? 'dance' : 'jump', n >= 3 ? 2200 : 700); fx(['✨', it.e || '👗', '💖'], n >= 3 ? 8 : 5); if(on) sound();
+      if(!on) talk('Okay, taking it off!', '');
+      else if(french >= 2) talk('Ooh la la! Très chic ! 🥖', 'Je suis à la mode française 🇫🇷');
+      else if(n >= 3) talk('Look at my outfit!! 🤩', 'I feel like a superstar ✨');
+      else talk(`I love my ${it.n.replace(/ 🇫🇷/, '').toLowerCase()}! ${it.e}`, 'Do I look cute? 😊');
+    },
+    undressed(){ mood('wiggle', 600); talk('Ahh, so comfy! 😌', 'Ready for a new look?'); },
     recolor(){ mood('wiggle', 600); fx(['🎨','✨'], 4); talk(['Ooh, I look so pretty! 🎨', 'I love these colours! 🌈', 'Wow, new look! ✨'][Math.floor(Math.random() * 3)], ''); },
     poor(cost){ el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900);
       talk(`You need ${cost - stars} more ⭐`, PRACTICE_READY ? 'Do an activity to earn stars! ✍️' : 'Activities to earn stars are coming soon! 🛠️'); },
     soon(lang){ wake(); resetIdle(); mood('jump', 700); fx(['🛠️','✨'], 4);
       lang === 'fr' ? talk('Bientôt ! 🛠️', 'Papa le prépare pour toi 💗') : talk('Coming very soon! 🛠️', 'Papá is building it for you 💗'); },
-    mini(k){ k = k || cur; const sfx = Math.random().toString(36).slice(2, 8); const svg = BUDDIES[k].svg(id => `${id}-m${sfx}`, COLORS[k]);
-      return `<span class="mini-kit">${svg.replace(/<\/g>\s*<\/svg>$/, `<g>${accessoriesSVG(k)}</g></g></svg>`)}</span>`; }
+    mini(k){ k = k || cur; const sfx = Math.random().toString(36).slice(2, 8); const g = id => `${id}-m${sfx}`;
+      return `<span class="mini-kit">${dress(BUDDIES[k].svg(g, COLORS[k]), k, g)}</span>`; }
   };
 })();
 
@@ -840,12 +884,17 @@ function renderJokes(){
 function renderShop(){
   document.getElementById('starChip').textContent = '⭐ ' + stars;
   const w = worn[Buddy.cur] || {};
-  document.getElementById('shopGrid').innerHTML = SHOP.map(it => {
-    const has = owned.has(it.id), on = it.slot && w[it.slot] === it.id;
+  const itemBtn = it => {
+    const has = owned.has(it.id), on = w[it.slot] === it.id;
     const label = on ? 'Wearing ✓' : has ? 'Put on' : `${it.cost}⭐`;
-    return `<button class="item${has ? ' own' : ''}${on ? ' wear' : ''}" data-item="${it.id}"><span class="e">${it.e}</span>${it.n}<span class="c">${label}</span></button>`;
-  }).join('');
-  document.querySelectorAll('#shopGrid .item').forEach(b => b.onclick = () => useItem(SHOP.find(x => x.id === b.dataset.item)));
+    return `<button class="item${has ? ' own' : ''}${on ? ' wear' : ''}" data-item="${it.id}"><span class="e">${it.ic || it.e}</span>${it.n}<span class="c">${label}</span></button>`;
+  };
+  const anyOn = Object.values(w).some(Boolean);
+  document.getElementById('shopGrid').innerHTML = SLOTS.map(([slot, label]) => `<div class="grp">${label}</div>` + SHOP.filter(it => it.slot === slot).map(itemBtn).join('')).join('')
+    + (anyOn ? `<div class="grp"></div><button class="item" id="undressAll"><span class="e">🧺</span>Take off all<span class="c">free</span></button>` : '');
+  document.querySelectorAll('#shopGrid [data-item]').forEach(b => b.onclick = () => useItem(SHOP.find(x => x.id === b.dataset.item)));
+  const undress = document.getElementById('undressAll');
+  if(undress) undress.onclick = () => { worn[Buddy.cur] = {}; saveState(); Buddy.redraw(); refreshChooser(); renderShop(); closeSheet(); Buddy.undressed(); };
   document.getElementById('foodGrid').innerHTML = FOOD.map(f => `<button class="item treat${f.fav === Buddy.cur ? ' fav' : ''}" data-food="${f.id}"><span class="e">${f.e}</span>${f.n}<span class="c">${f.fav === Buddy.cur ? '💖 ' : ''}${f.cost}⭐</span></button>`).join('');
   document.querySelectorAll('#foodGrid .item').forEach(b => b.onclick = () => {
     const f = FOOD.find(x => x.id === b.dataset.food);
@@ -869,7 +918,7 @@ function openSheet(kind){
   setCustom(false);
   sheet.className = 'sheet glass on ' + kind; sheetBg.classList.add('on');
   document.getElementById('sheetTitle').textContent = kind === 'food' ? `🍽️ Feed ${Buddy.name(Buddy.cur)}` : `🎁 Rewards for ${Buddy.name(Buddy.cur)}`;
-  document.getElementById('sheetSub').textContent = kind === 'food' ? `You have ⭐ ${stars} · 💖 = favourite food` : `You have ⭐ ${stars} · buy once, wear any time`;
+  document.getElementById('sheetSub').textContent = kind === 'food' ? `You have ⭐ ${stars} · 💖 = favourite food` : `You have ⭐ ${stars} · buy once · mix one from each row`;
 }
 function closeSheet(){ sheet.classList.remove('on'); sheetBg.classList.remove('on'); }
 const customBox = document.getElementById('custom'), customBtn = document.getElementById('customBtn');

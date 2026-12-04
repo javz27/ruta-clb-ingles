@@ -226,8 +226,52 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .parent .go{font-family:"Nunito",system-ui,sans-serif;font-size:17px;padding:12px}
 .save-err{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:100;padding:8px 16px;border-radius:999px;background:var(--glass2);border:1.5px solid var(--line);font-weight:800;font-size:14px;color:var(--bad);display:none}
 .save-err.on{display:block}
+/* ===== Escribir y Hablar ===== */
+.box h2{font-size:26px;font-weight:900;line-height:1.1}
+.prompt{font-size:20px;font-weight:700;line-height:1.4;margin-top:10px}
+.help{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.help button{padding:6px 14px;border-radius:999px;background:var(--glass2);font-weight:700;font-size:16px;border:1.5px solid var(--line)}
+textarea{width:100%;min-height:200px;margin-top:14px;padding:16px;border-radius:22px;border:2px solid var(--line);background:var(--glass2);color:var(--ink);font:inherit;font-size:19px;line-height:1.55;resize:vertical}
+textarea:focus{outline:none;border-color:var(--lilac)}
+.count{font-size:14px;color:var(--ink2);font-weight:700;margin-top:6px}
+.go:disabled{opacity:.6}
+.rec{display:grid;place-items:center;margin:20px auto 6px;width:150px;height:150px;border-radius:50%;font-size:60px;color:#fff;background:linear-gradient(135deg,#ff8fb1,#a98bff);box-shadow:0 14px 30px rgba(255,143,177,.45)}
+.rec.live{animation:recpulse 1s ease-in-out infinite}
+@keyframes recpulse{50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(255,143,177,.18)}}
+.timer{text-align:center;font-size:40px;font-weight:900}
+.hint{text-align:center;color:var(--ink2);font-weight:700}
+.bars{display:flex;gap:5px;justify-content:center;height:44px;align-items:center;margin-top:8px}
+.bars i{width:8px;border-radius:6px;background:var(--lilac);height:10px;transition:height .08s}
+.result{margin-top:14px;padding:22px}
+.bigstars{font-size:56px;text-align:center;letter-spacing:6px;line-height:1.1}
+.bigstars span{display:inline-block;animation:starpop .5s cubic-bezier(.2,1.6,.4,1) backwards}
+.bigstars span:nth-child(2){animation-delay:.15s}.bigstars span:nth-child(3){animation-delay:.3s}
+@keyframes starpop{from{transform:scale(0) rotate(-90deg)}}
+.say{display:flex;gap:12px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:22px;background:var(--glass2)}
+.say .p{font-size:34px;flex:none}
+.say p{font-weight:700;font-size:17px;line-height:1.35}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.badge{padding:14px 8px;border-radius:22px;background:var(--glass2);text-align:center}
+.badge .e{font-size:30px}
+.badge .n{font-weight:800;font-size:15px;margin-top:2px}
+.badge .s{font-size:17px;margin-top:4px;letter-spacing:1px}
+h3.sec{font-size:19px;font-weight:900;margin:20px 0 8px}
+.err{padding:14px 16px;border-radius:20px;background:var(--glass2);margin-top:8px;line-height:1.45}
+.err .fix{font-size:19px;font-weight:800}
+.err .fix s{color:var(--bad);text-decoration-thickness:3px}
+.err .fix ins{color:var(--ok);text-decoration:none}
+.err p{color:var(--ink2);font-weight:600;font-size:16px;margin-top:2px}
+.better{padding:16px;border-radius:20px;background:var(--glass2);font-size:18px;line-height:1.55;font-weight:600}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.word{padding:8px 14px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:17px}
+.word small{font-weight:700;color:var(--ink2);margin-left:4px}
+.warn{margin-top:14px;padding:16px 18px;border-radius:22px;background:var(--glass2);font-weight:800;color:var(--ink);line-height:1.4}
+.thinking{margin-top:14px;padding:22px;text-align:center;font-weight:800;color:var(--ink2)}
+.thinking .e{font-size:40px;display:block;animation:bob 1.2s ease-in-out infinite}
+#write,#speak{padding-bottom:150px}
 @media (max-width:620px){
   .grid{grid-template-columns:1fr}
+  .badges{grid-template-columns:1fr 1fr}
   .head h1{font-size:26px}
   .tile{min-height:140px}
 }
@@ -286,13 +330,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
     <div class="grid">
       <button class="tile glass t-wen" data-open="wen"><span class="lang">EN</span><span class="ic">✍️</span>
-        <span class="t">Write</span><span class="d">Tell me about your favourite TV show</span><span class="soon">🛠️ Coming soon</span></button>
+        <span class="t">Write</span><span class="d" data-d="wen">Tell me about your favourite TV show</span><span class="st" data-st="wen">☆☆☆</span></button>
       <button class="tile glass t-sen" data-open="sen"><span class="lang">EN</span><span class="ic">🎙️</span>
-        <span class="t">Speak</span><span class="d">If you had a superpower…</span><span class="soon">🛠️ Coming soon</span></button>
+        <span class="t">Speak</span><span class="d" data-d="sen">If you had a superpower…</span><span class="st" data-st="sen">☆☆☆</span></button>
       <button class="tile glass t-wfr" data-open="wfr"><span class="lang">FR</span><span class="ic">✏️</span>
-        <span class="t">Écrire</span><span class="d">Mon animal préféré · avec tes mots de dictée</span><span class="soon">🛠️ Bientôt</span></button>
+        <span class="t">Écrire</span><span class="d" data-d="wfr">Mon animal préféré · avec tes mots de dictée</span><span class="st" data-st="wfr">☆☆☆</span></button>
       <button class="tile glass t-sfr" data-open="sfr"><span class="lang">FR</span><span class="ic">🗣️</span>
-        <span class="t">Parler</span><span class="d">Je pense que… l'hiver ou l'été ?</span><span class="soon">🛠️ Bientôt</span></button>
+        <span class="t">Parler</span><span class="d" data-d="sfr">Je pense que… l'hiver ou l'été ?</span><span class="st" data-st="sfr">☆☆☆</span></button>
     </div>
 
     <button class="joke glass" id="joke" data-lang="en" style="width:100%;text-align:left">
@@ -305,6 +349,35 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     </button>
 
     <div class="foot"><button id="parentsBtn">👨‍👩‍👧 Para papá y mamá</button></div>
+  </section>
+
+  <!-- ================= ESCRIBIR ================= -->
+  <section class="screen" id="write">
+    <button class="back" data-home>‹ <span data-l="back">Back</span></button>
+    <div class="glass box">
+      <h2 id="wTitle"></h2>
+      <div class="prompt" id="wPrompt"></div>
+      <div class="help" id="wHelp"></div>
+      <textarea id="wText" autocapitalize="sentences" spellcheck="false" autocorrect="off"></textarea>
+      <div class="count" id="wCount"></div>
+      <button class="go" id="wCheck"></button>
+    </div>
+    <div id="wResult"></div>
+  </section>
+
+  <!-- ================= HABLAR ================= -->
+  <section class="screen" id="speak">
+    <button class="back" data-home>‹ <span data-l="back">Back</span></button>
+    <div class="glass box">
+      <h2 id="sTitle"></h2>
+      <div class="prompt" id="sPrompt"></div>
+      <div class="help" id="sHelp"></div>
+      <button class="rec" id="sRec">🎙️</button>
+      <div class="timer" id="sTimer"></div>
+      <div class="bars" id="sBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hint" id="sHint"></div>
+    </div>
+    <div id="sResult"></div>
   </section>
 
   <!-- ================= PADRES ================= -->
@@ -321,7 +394,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     </div>
     <div class="glass box">
       <h3>Estado</h3>
-      <p>Ya funciona: su compañero (se guarda en su cuenta, en cualquier dispositivo), comida, tienda, colores y chistes con voz. <b>Escribir y Hablar con estrellas llegan en la próxima actualización.</b></p>
+      <p>Ya funciona: su compañero (se guarda en su cuenta, en cualquier dispositivo), comida, tienda, ropa, colores, música, chistes con voz y <b>Escribir y Hablar con estrellas</b> (consignas nuevas cada día). Las estrellas se ganan con los ejercicios: +3 de bonus con 3 actividades en el día.</p>
     </div>
     <div class="glass box">
       <h3>Seguridad</h3>
@@ -339,7 +412,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_AGI27HOQaQmLvWFEq9jTgQ_c7CO2MP0';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const VOICE_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/voz';
 const VOICE_BY_LANG = { en:'en-CA-ClaraNeural', fr:'fr-CA-SylvieNeural' };
-const PRACTICE_READY = false;           // Fase 3: Escribir y Hablar con estrellas
+const PRACTICE_READY = true;            // Fase 3: Escribir y Hablar con estrellas
+const KID_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/nino';
 let USER_ID = null, KID_NAME = 'Sarahi';
 
 /* ====== Colores: Sarahi personaliza piel, manchas y ojos de su compañero ====== */
@@ -703,6 +777,20 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 const voiceCache = new Map();
 let voicePlayer = null;
 const cleanForVoice = t => t.replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/\s+/g, ' ').trim();
+// Textos largos (la versión de 3 estrellas): por oraciones, en trozos de hasta 280 caracteres
+let sayRun = 0;
+async function sayLong(text, lang){
+  const run = ++sayRun, partes = [];
+  (cleanForVoice(text).match(/[^.!?]+[.!?]*\s*/g) || []).forEach(o => {
+    o = o.trim(); if(!o) return;
+    if(partes.length && (partes[partes.length - 1] + ' ' + o).length <= 280) partes[partes.length - 1] += ' ' + o; else partes.push(o.slice(0, 280));
+  });
+  for(const p of partes){
+    if(run !== sayRun) return;
+    await say(p, lang);
+    await new Promise(res => { if(!voicePlayer || voicePlayer.ended) return res(); voicePlayer.addEventListener('ended', res, { once:true }); voicePlayer.addEventListener('pause', res, { once:true }); });
+  }
+}
 async function say(text, lang){
   text = cleanForVoice(text); if(!text) return;
   const voz = VOICE_BY_LANG[lang] || VOICE_BY_LANG.en;
@@ -904,6 +992,17 @@ const Buddy = (() => {
     recolor(){ mood('wiggle', 600); fx(['🎨','✨'], 4); talk(['Ooh, I look so pretty! 🎨', 'I love these colours! 🌈', 'Wow, new look! ✨'][Math.floor(Math.random() * 3)], ''); },
     poor(cost){ SFX.oops(); el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900);
       talk(`You need ${cost - stars} more ⭐`, PRACTICE_READY ? 'Do an activity to earn stars! ✍️' : 'Activities to earn stars are coming soon! 🛠️'); },
+    result(n, bonus){
+      wake(); practiceToday++;
+      needs.joy = Math.min(100, needs.joy + 12 * n); renderNeeds(); saveState();
+      if(n === 3){ lowStreak = 0; el.classList.add('happy'); mood('dance', 2200); fx(['⭐','🌟','💖'], 8); SFX.outfit(); talk('3 stars!! You did it! 🎉', B().cheer); setTimeout(() => el.classList.remove('happy'), 2300); }
+      else if(n === 2){ lowStreak = 0; el.classList.add('meow'); mood('jump', 700); fx(['⭐','💪'], 4); SFX.wear(); talk('2 stars! So close! 💪', 'Fix the little things and try again'); setTimeout(() => el.classList.remove('meow'), 900); }
+      else { lowStreak++; el.classList.add('hug'); fx(['🤗','💗'], 4); SFX.wear(); talk(lowStreak >= 2 ? 'Mistakes help us learn 🤗' : 'Good try! Let\'s do it together 🤗', 'Read the little fixes below'); setTimeout(() => el.classList.remove('hug'), 1800); }
+      if(bonus) setTimeout(() => { fx(['🏅','🎉'], 6); SFX.buy(); talk('3 activities today!! 🏅', `You earned a bonus: +${bonus}⭐`); }, 2600);
+    },
+    joke(reply){ wake(); resetIdle(); el.classList.add('happy'); mood('wiggle', 700); fx(['😂','🤪','🍌'], 6); SFX.sparkle();
+      talk(escapeHtml(reply), 'No stars for jokes 😉'); setTimeout(() => el.classList.remove('happy'), 1500); },
+    oops(msg){ wake(); SFX.oops(); el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900); talk(escapeHtml(msg), ''); },
     soon(lang){ SFX.soon(); wake(); resetIdle(); mood('jump', 700); fx(['🛠️','✨'], 4);
       lang === 'fr' ? talk('Bientôt ! 🛠️', 'Papa le prépare pour toi 💗') : talk('Coming very soon! 🛠️', 'Papá is building it for you 💗'); },
     mini(k){ k = k || cur; const sfx = Math.random().toString(36).slice(2, 8); const g = id => `${id}-m${sfx}`;
@@ -966,7 +1065,7 @@ function show(id){
   if(id === 'home'){ if(buddy.parentElement !== home) home.prepend(buddy); }
   else if(buddy.parentElement !== floatBox){ floatBox.appendChild(buddy); }
 }
-document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => show('home'));
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { if(rec) stopRec(true); show('home'); });
 
 /* ---------- Chistes del día (cambian cada día) ---------- */
 const JOKES_EN = [
@@ -1043,6 +1142,222 @@ function setCustom(open){
   customBtn.textContent = open ? '✕ Close' : '🎨 Customize';
 }
 
+/* ---------- Escribir y Hablar (Fase 3) ---------- */
+const DEFAULT_PROMPTS = {
+  wen: { prompt:'Tell me about your favourite TV show. What is it about, who is your favourite character, and why do you like it?', help:['My favourite show is…','It is about…','My favourite character is…','I like it because…','Also,','In conclusion,'] },
+  sen: { prompt:'If you could have one superpower, what would it be? What would you do with it?', help:['If I had a superpower, I would…','I would choose…','because…','First,','Then,'] },
+  wfr: { prompt:'Parle de ton animal préféré. Comment est-il ? Qu\'est-ce qu\'il aime faire ? Pourquoi tu l\'aimes ?', help:['Mon animal préféré est…','Il est…','Il aime…','Je pense que…','parce que'] },
+  sfr: { prompt:'Qu\'est-ce que tu préfères : l\'hiver ou l\'été ? Pourquoi ?', help:['Je préfère…','Je pense que…','parce que…','J\'aime…','Il fait froid / chaud'] }
+};
+let PROMPTS = JSON.parse(JSON.stringify(DEFAULT_PROMPTS));
+const TXT = {
+  en: { back:'Back', wTitle:'✍️ Write · English', sTitle:'🎙️ Speak · English', ph:'Write 5 to 8 sentences…', check:'Check my writing ✨',
+        count:n => `${n} words · try 50 to 120`, secs:45, hint:['Tap the mic and talk for 45 seconds','Recording… keep talking! Tap ⏹️ to stop','Checking… 🧐'],
+        betterTitle:'⭐ A 3-star version', errTitle:'🔧 Let\'s fix these', noErr:'No mistakes! Amazing! 🎉', listen:'🔊 Listen', saidTitle:'📝 What you said', wordsTitle:'🔊 How you said the words',
+        badges:[['💡','Ideas'],['📚','Words'],['✨','Clear writing'],['🎯','Did the task']], voiceBadge:'Clear voice', thinking:'Reading your work… 🧐',
+        short:'Talk a little longer! 🎙️', mic:'I can\'t use the microphone. Ask papá or mamá to allow it in Settings. 🎙️', net:'Oops! I can\'t connect. Try again in a moment. ☁️', again:'Try again ↺', tip:'💡 Tip' },
+  fr: { back:'Retour', wTitle:'✏️ Écrire · Français', sTitle:'🗣️ Parler · Français', ph:'Écris 3 à 5 phrases…', check:'Vérifier mon texte ✨',
+        count:n => `${n} mots · essaie 15 à 60`, secs:30, hint:['Touche le micro et parle 30 secondes','J\'écoute… continue ! Touche ⏹️ pour arrêter','Je vérifie… 🧐'],
+        betterTitle:'⭐ La version 3 étoiles', errTitle:'🔧 On corrige', noErr:'Aucune erreur ! Bravo ! 🎉', listen:'🔊 Écouter', saidTitle:'📝 Ce que tu as dit', wordsTitle:'🔊 Comment tu as dit les mots',
+        badges:[['💡','Idées'],['📚','Mots'],['✨','Clair'],['🎯','La tâche']], voiceBadge:'Voix claire', thinking:'Je lis ton travail… 🧐',
+        short:'Parle un peu plus longtemps ! 🎙️', mic:'Je ne peux pas utiliser le micro. Demande à papa ou maman de l\'autoriser. 🎙️', net:'Oups ! Pas de connexion. Réessaie dans un moment. ☁️', again:'Réessayer ↺', tip:'💡 Astuce' }
+};
+const LANG_OF = k => k.endsWith('fr') ? 'fr' : 'en';
+const localDay = (d = new Date()) => d.toLocaleDateString('en-CA');   // AAAA-MM-DD en la hora del iPad
+let todayBest = { wen:0, sen:0, wfr:0, sfr:0 };
+const starStr = n => '⭐'.repeat(n) + '<span style="opacity:.3">⭐</span>'.repeat(3 - n);
+
+async function kidApi(body){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+  const resp = await fetch(KID_API, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+  const data = await resp.json().catch(() => ({}));
+  if(!resp.ok){ const e = new Error(data.error || ('Error ' + resp.status)); e.user = !!data.error && resp.status < 500; throw e; }
+  return data;
+}
+function renderTiles(){
+  for(const k of Object.keys(todayBest)){
+    const st = document.querySelector(`[data-st="${k}"]`); if(st) st.innerHTML = '⭐'.repeat(todayBest[k]) + '☆'.repeat(3 - todayBest[k]);
+    const d = document.querySelector(`[data-d="${k}"]`); if(d) d.textContent = PROMPTS[k].prompt.length > 70 ? PROMPTS[k].prompt.slice(0, 68).replace(/\s+\S*$/, '') + '…' : PROMPTS[k].prompt;
+  }
+  const chip = document.getElementById('streakChip');
+  if(streakDays > 0){ chip.style.display = ''; chip.textContent = `🔥 ${streakDays} ${streakDays === 1 ? 'day' : 'days'}`; } else chip.style.display = 'none';
+}
+// Racha, mejores estrellas de hoy y actividades del día (desde kid_attempts)
+async function loadPractice(){
+  const desde = localDay(new Date(Date.now() - 60 * 86400000));
+  const { data } = await sb.from('kid_attempts').select('kind, day, stars').gte('day', desde).order('day', { ascending:false });
+  const hoy = localDay(), dias = new Set();
+  todayBest = { wen:0, sen:0, wfr:0, sfr:0 }; practiceToday = 0;
+  (data || []).forEach(a => {
+    if(a.stars > 0) dias.add(a.day);
+    if(a.day === hoy && a.stars > 0){ practiceToday++; todayBest[a.kind] = Math.max(todayBest[a.kind] || 0, a.stars); }
+  });
+  streakDays = 0;
+  const d = new Date(); if(!dias.has(localDay(d))) d.setDate(d.getDate() - 1);   // si hoy aún no practicó, la racha sigue desde ayer
+  while(dias.has(localDay(d))){ streakDays++; d.setDate(d.getDate() - 1); }
+  renderTiles();
+}
+async function loadPrompts(){
+  try{
+    const r = await kidApi({ accion:'consignas' });
+    for(const k of Object.keys(PROMPTS)) if(r.consignas && r.consignas[k] && r.consignas[k].prompt) PROMPTS[k] = { prompt:r.consignas[k].prompt, help:(r.consignas[k].help || []).slice(0, 7) };
+  }catch(err){ console.warn('Consignas del día:', err.message); }
+  renderTiles();
+}
+function badgesHtml(r, lang, speaking){
+  const t = TXT[lang], keys = ['ideas','words','clear','task'];
+  return `<div class="badges">${t.badges.map((b, i) => `<div class="badge"><div class="e">${b[0]}</div><div class="n">${i === 2 && speaking ? t.voiceBadge : b[1]}</div><div class="s">${starStr(r.badges[keys[i]] || 1)}</div></div>`).join('')}</div>`;
+}
+function resultTop(r, lang, speaking){
+  return `<div class="bigstars">${'<span>⭐</span>'.repeat(r.stars)}${'<span style="opacity:.25">⭐</span>'.repeat(3 - r.stars)}</div>
+    <div class="say"><span class="p">${Buddy.mini()}</span><p>${escapeHtml(BUDDIES[Buddy.cur].cheer)} ${escapeHtml(r.message)}</p></div>${badgesHtml(r, lang, speaking)}`;
+}
+function errorsHtml(r, lang){
+  const t = TXT[lang];
+  return `<h3 class="sec">${t.errTitle}</h3>` + (r.errors.length ? r.errors.map(e => `<div class="err"><div class="fix"><s>${escapeHtml(e.wrong)}</s> → <ins>${escapeHtml(e.right)}</ins></div><p>${escapeHtml(e.why)}</p></div>`).join('') : `<div class="err"><div class="fix">${t.noErr}</div></div>`);
+}
+function betterHtml(r, lang, id){
+  if(!r.better) return '';
+  return `<h3 class="sec">${TXT[lang].betterTitle}</h3><div class="better">${escapeHtml(r.better)}</div><button class="go soft" id="${id}">${TXT[lang].listen}</button>`;
+}
+function afterResult(key, r){
+  if(typeof r.stars_total === 'number'){ starsEarned += Math.max(0, r.stars_total - stars); stars = r.stars_total; }
+  renderShop();
+  if(r.joke){ Buddy.joke(r.joke_reply || 'Haha! 😂'); return; }
+  todayBest[key] = Math.max(todayBest[key], r.stars);
+  if(practiceToday === 0) streakDays += 1;   // primera actividad de hoy: la racha suma un día
+  Buddy.result(r.stars, r.bonus || 0);
+  renderTiles();
+}
+function jokeHtml(r){
+  return `<div class="glass result"><div class="bigstars">😂</div><div class="say"><span class="p">${Buddy.mini()}</span><p>${escapeHtml(r.joke_reply || 'Haha!')}</p></div></div>`;
+}
+
+/* Escribir */
+let wKey = 'wen', wDrafts = {};
+function openWrite(k){
+  wKey = k; const lang = LANG_OF(k), t = TXT[lang], c = PROMPTS[k];
+  document.querySelectorAll('[data-l="back"]').forEach(b => b.textContent = t.back);
+  document.getElementById('wTitle').textContent = t.wTitle;
+  document.getElementById('wPrompt').textContent = c.prompt;
+  document.getElementById('wHelp').innerHTML = c.help.map(h => `<button>${escapeHtml(h)}</button>`).join('');
+  document.querySelectorAll('#wHelp button').forEach(b => b.onclick = () => { const ta = document.getElementById('wText'); ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + b.textContent.replace(/(\.\.\.|…)$/, ' ').replace(/(\.\.\.|…)/g, ''); ta.focus(); count(); });
+  const ta = document.getElementById('wText'); ta.placeholder = t.ph; ta.value = wDrafts[k] || ''; ta.lang = lang;
+  const btn = document.getElementById('wCheck'); btn.textContent = t.check; btn.disabled = false;
+  document.getElementById('wResult').innerHTML = '';
+  count(); show('write');
+}
+function wordCount(){ return document.getElementById('wText').value.trim().split(/\s+/).filter(Boolean).length; }
+function count(){ document.getElementById('wCount').textContent = TXT[LANG_OF(wKey)].count(wordCount()); }
+document.getElementById('wText').oninput = () => { wDrafts[wKey] = document.getElementById('wText').value; count(); Buddy.typing(wordCount()); };
+document.getElementById('wCheck').onclick = async () => {
+  const key = wKey, lang = LANG_OF(key), t = TXT[lang], texto = document.getElementById('wText').value.trim(), out = document.getElementById('wResult');
+  if(texto.length < 12){ Buddy.oops(lang === 'fr' ? 'Écris un peu plus ! ✏️' : 'Write a little more! ✍️'); return; }
+  const btn = document.getElementById('wCheck'); btn.disabled = true; btn.textContent = '…';
+  Buddy.think(); out.innerHTML = `<div class="glass thinking"><span class="e">🧐</span>${t.thinking}</div>`;
+  try{
+    const r = await kidApi({ accion:'escribir', tipo:key, texto, consigna:PROMPTS[key].prompt });
+    if(r.joke){ out.innerHTML = jokeHtml(r); afterResult(key, r); return; }
+    out.innerHTML = `<div class="glass result">${resultTop(r, lang, false)}${errorsHtml(r, lang)}${betterHtml(r, lang, 'wListen')}</div>`;
+    const lb = document.getElementById('wListen'); if(lb) lb.onclick = () => sayLong(r.better, lang);
+    afterResult(key, r);
+    out.scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){
+    console.warn('Escribir:', err);
+    out.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : t.net)}</div>`; Buddy.oops(err.user ? err.message : t.net);
+  }finally{ btn.disabled = false; btn.textContent = t.check; }
+};
+
+/* Hablar: graba en el iPad, baja a 16 kHz y arma un WAV (lo que pide Azure) */
+let sKey = 'sen', rec = null, sTick = null;
+function openSpeak(k){
+  sKey = k; const lang = LANG_OF(k), t = TXT[lang], c = PROMPTS[k];
+  stopRec(true);
+  document.querySelectorAll('[data-l="back"]').forEach(b => b.textContent = t.back);
+  document.getElementById('sTitle').textContent = t.sTitle;
+  document.getElementById('sPrompt').textContent = c.prompt;
+  document.getElementById('sHelp').innerHTML = c.help.map(h => `<button>${escapeHtml(h)} 🔊</button>`).join('');
+  document.querySelectorAll('#sHelp button').forEach(b => b.onclick = () => say(b.textContent.replace(/🔊|\.\.\.|…/g, ''), lang));
+  document.getElementById('sTimer').textContent = '0:' + String(t.secs).padStart(2, '0');
+  document.getElementById('sHint').textContent = t.hint[0];
+  const r = document.getElementById('sRec'); r.classList.remove('live'); r.textContent = '🎙️'; r.disabled = false;
+  document.getElementById('sResult').innerHTML = '';
+  show('speak');
+}
+async function startRec(){
+  const lang = LANG_OF(sKey), t = TXT[lang];
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ Buddy.oops(t.mic); return; }
+  Music.stop(); if(voicePlayer) voicePlayer.pause();
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:true, noiseSuppression:true } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    const source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+    rec = { ctx, stream, source, node, chunks:[], rate:ctx.sampleRate, level:0, started:Date.now() };
+    node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); let p = 0; for(let i = 0; i < d.length; i += 64) p = Math.max(p, Math.abs(d[i])); rec && (rec.level = p, rec.chunks.push(new Float32Array(d))); };
+    source.connect(node); node.connect(ctx.destination);
+  }catch(err){ console.warn('Micrófono:', err); Buddy.oops(t.mic); document.getElementById('sHint').textContent = t.mic; return; }
+  Buddy.listening(true);
+  const btn = document.getElementById('sRec'); btn.classList.add('live'); btn.textContent = '⏹️';
+  document.getElementById('sHint').textContent = t.hint[1];
+  let left = t.secs;
+  clearInterval(sTick);
+  sTick = setInterval(() => { left--; document.getElementById('sTimer').textContent = '0:' + String(Math.max(left, 0)).padStart(2, '0'); if(left <= 0) finishRec(); }, 1000);
+  const bars = [...document.querySelectorAll('#sBars i')];
+  const meter = () => { if(!rec) { bars.forEach(b => b.style.height = '10px'); return; } bars.forEach((b, i) => b.style.height = Math.max(10, Math.min(44, rec.level * 220 * (0.6 + 0.4 * Math.abs(Math.sin(Date.now() / 120 + i))))) + 'px'); requestAnimationFrame(meter); };
+  meter();
+}
+function stopRec(discard){
+  clearInterval(sTick);
+  const r = rec; rec = null;
+  if(r){ try{ r.source.disconnect(); r.node.disconnect(); }catch(e){} r.stream.getTracks().forEach(x => x.stop()); r.ctx.close().catch(() => {}); }
+  if(r) Buddy.listening(false);
+  const b = document.getElementById('sRec'); if(b){ b.classList.remove('live'); b.textContent = '🎙️'; }
+  return discard ? null : r;
+}
+function encodeWav(chunks, rate){
+  let total = 0; chunks.forEach(c => total += c.length);
+  const all = new Float32Array(total); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+  const ratio = rate / 16000, n = Math.floor(all.length / ratio), pcm = new Int16Array(n);
+  for(let i = 0; i < n; i++){
+    const a = Math.floor(i * ratio), b = Math.min(all.length, Math.floor((i + 1) * ratio)); let sum = 0;
+    for(let j = a; j < b; j++) sum += all[j];
+    const v = Math.max(-1, Math.min(1, sum / Math.max(1, b - a))); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7FFF;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf), str = (p, x) => { for(let i = 0; i < x.length; i++) dv.setUint8(p + i, x.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  return { buf, seconds: n / 16000 };
+}
+function bufToBase64(buf){ let s = ''; const b = new Uint8Array(buf); for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+async function finishRec(){
+  const key = sKey, lang = LANG_OF(key), t = TXT[lang];
+  const r = stopRec(false); if(!r) return;
+  const btn = document.getElementById('sRec'); btn.classList.remove('live'); btn.textContent = '🎙️';
+  const wav = encodeWav(r.chunks, r.rate), out = document.getElementById('sResult');
+  if(wav.seconds < 3){ document.getElementById('sHint').textContent = t.hint[0]; Buddy.oops(t.short); return; }
+  btn.disabled = true; document.getElementById('sHint').textContent = t.hint[2];
+  Buddy.think(); out.innerHTML = `<div class="glass thinking"><span class="e">👂</span>${t.thinking}</div>`;
+  try{
+    const res = await kidApi({ accion:'hablar', tipo:key, audio:bufToBase64(wav.buf), consigna:PROMPTS[key].prompt });
+    if(res.joke){ out.innerHTML = jokeHtml(res); afterResult(key, res); return; }
+    out.innerHTML = `<div class="glass result">${resultTop(res, lang, true)}
+      <h3 class="sec">${t.saidTitle}</h3><div class="better">${escapeHtml(res.said || '')}</div>
+      ${(res.words || []).length ? `<h3 class="sec">${t.wordsTitle}</h3><div class="words">${res.words.map(w => `<button class="word" data-w="${escapeHtml(w.word)}">${escapeHtml(w.word)} <small>${starStr(w.stars)}</small></button>`).join('')}</div>` : ''}
+      ${res.tip ? `<h3 class="sec">${t.tip}</h3><div class="err"><p style="color:var(--ink);font-size:17px">${escapeHtml(res.tip)}</p></div>` : ''}
+      ${errorsHtml(res, lang)}${betterHtml(res, lang, 'sListen')}</div>`;
+    out.querySelectorAll('.word').forEach(b => b.onclick = () => say(b.dataset.w, lang));
+    const lb = document.getElementById('sListen'); if(lb) lb.onclick = () => sayLong(res.better, lang);
+    afterResult(key, res);
+    out.scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){
+    console.warn('Hablar:', err);
+    out.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : t.net)}</div>`; Buddy.oops(err.user ? err.message : t.net);
+  }finally{ btn.disabled = false; document.getElementById('sHint').textContent = t.hint[0]; document.getElementById('sTimer').textContent = '0:' + String(t.secs).padStart(2, '0'); }
+}
+document.getElementById('sRec').onclick = () => { rec ? finishRec() : startRec(); };
+
 /* ---------- Arranque ---------- */
 async function boot(){
   const { data: { session } } = await sb.auth.getSession();
@@ -1077,7 +1392,9 @@ async function boot(){
   });
   document.getElementById('pawToggle').onclick = e => { paws = !paws; e.currentTarget.textContent = paws ? '✅' : '⬜'; saveState(); };
   document.getElementById('soundToggle').onclick = e => { sounds = !sounds; e.currentTarget.textContent = sounds ? '✅' : '⬜'; if(sounds) SFX.wear(); saveState(); };
-  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => Buddy.soon(b.dataset.open.slice(1)));
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const k = b.dataset.open; SFX.tap(); k[0] === 'w' ? openWrite(k) : openSpeak(k); });
+  loadPractice().then(() => { if(streakDays >= 3) Buddy.talk(`${streakDays}-day streak!! 🔥`, 'Let\'s keep it going!'); });
+  loadPrompts();
   document.getElementById('parentsBtn').onclick = () => show('parents');
   document.getElementById('feedBtn').onclick = () => openSheet('food');  // suena al abrir
   document.getElementById('shopBtn').onclick = () => openSheet('shop');

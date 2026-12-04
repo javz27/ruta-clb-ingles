@@ -268,7 +268,76 @@ h3.sec{font-size:19px;font-weight:900;margin:20px 0 8px}
 .warn{margin-top:14px;padding:16px 18px;border-radius:22px;background:var(--glass2);font-weight:800;color:var(--ink);line-height:1.4}
 .thinking{margin-top:14px;padding:22px;text-align:center;font-weight:800;color:var(--ink2)}
 .thinking .e{font-size:40px;display:block;animation:bob 1.2s ease-in-out infinite}
-#write,#speak{padding-bottom:150px}
+#write,#speak,#read{padding-bottom:150px}
+/* ===== Leer: biblioteca y lector ===== */
+.t-read{grid-column:1/-1;min-height:120px;background:linear-gradient(135deg,rgba(255,224,138,.6),rgba(143,227,195,.55),rgba(156,200,255,.5))}
+.t-read .books{position:absolute;right:20px;bottom:14px;font-size:44px;letter-spacing:-6px}
+.rd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.rd-stat{padding:12px 8px;border-radius:20px;background:var(--glass2);text-align:center}
+.rd-stat .n{font-size:26px;font-weight:900} .rd-stat .l{font-size:13px;font-weight:700;color:var(--ink2)}
+.rd-shelf{display:flex;gap:14px;overflow-x:auto;padding:16px 2px 8px;scroll-snap-type:x mandatory}
+.rd-book{flex:0 0 132px;position:relative;scroll-snap-align:start;text-align:left;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.rd-book:active{transform:scale(.96)}
+.rd-cover{height:184px;border-radius:8px 18px 18px 8px;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+  box-shadow:0 12px 24px rgba(122,90,180,.25), inset 7px 0 0 rgba(0,0,0,.14);overflow:hidden}
+.rd-cover .ct{padding-right:22px;font-weight:900;font-size:17px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.rd-cover .ca{font-size:12px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-book.active .rd-cover{outline:3px solid var(--ink);outline-offset:3px}
+.rd-book .bm{font-size:13px;font-weight:800;color:var(--ink2);margin-top:8px}
+.rd-pbar{height:7px;border-radius:9px;background:var(--glass2);margin-top:4px;overflow:hidden}
+.rd-pbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb1,#a98bff)}
+.rd-book .del{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:16px;font-weight:900;z-index:2}
+.rd-add{flex:0 0 132px;height:184px;border-radius:18px;border:2.5px dashed var(--lilac);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-weight:900;font-size:15px;color:var(--ink);background:var(--glass2);text-align:center;padding:10px}
+.rd-add span{font-size:34px} .rd-add small{font-weight:700;color:var(--ink2);font-size:12px}
+.rd-msg{font-weight:800;color:var(--ink2);margin-top:6px;min-height:1.2em}
+.rd-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin-top:14px}
+.rd-bar .title{font-weight:900;font-size:18px;margin-right:auto;min-width:0} .rd-bar .title small{display:block;font-size:13px;color:var(--ink2);font-weight:700}
+.rd-tool{padding:8px 14px;border-radius:999px;background:var(--glass2);border:1.5px solid var(--line);font-weight:900;font-size:15px}
+.rd-tool.on{background:linear-gradient(135deg,#ff8fb1,#a98bff);color:#fff;border-color:transparent}
+.rd-page{background:#fffaf0;color:#3a2a3c;border-radius:26px;padding:30px clamp(18px,5vw,54px) 20px;margin-top:12px;box-shadow:var(--shadow);position:relative;min-height:360px;touch-action:pan-y}
+.rd-page.dark{background:#231c38;color:#f6efff}
+.rd-chap{font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#b49bd6;margin-bottom:12px}
+.rd-para{font-size:var(--rd-fs,24px);line-height:1.7;font-weight:600;margin-bottom:16px;word-wrap:break-word}
+.rd-para.h{font-weight:900;font-size:calc(var(--rd-fs,24px) + 6px);line-height:1.3}
+.rw{cursor:pointer;border-radius:6px;transition:background .15s}
+.rw:active,.rw.sel{background:rgba(169,139,255,.32)}
+.rw.saved{background:rgba(255,183,0,.25);border-bottom:3px solid #ffb700}
+.rs.reading{background:rgba(143,227,195,.45);border-radius:6px;box-shadow:0 0 0 3px rgba(143,227,195,.45)}
+.rd-foot{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:12px;border-top:2px dashed rgba(169,139,255,.3);font-weight:800;font-size:14px;color:#8a7aa8}
+.rd-foot .track{flex:1;height:9px;border-radius:9px;background:rgba(169,139,255,.18);overflow:hidden}
+.rd-foot .track i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb1,#a98bff)}
+.rd-foot button{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#ff8fb1,#a98bff);color:#fff;font-size:26px;font-weight:900;flex:none}
+.rd-foot button:disabled{opacity:.3}
+.rd-card{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:95;padding:18px 20px;
+  background:var(--glass2);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.rd-card .x{position:absolute;top:10px;right:14px;font-size:24px;font-weight:900;color:var(--ink2)}
+.rd-card .top{display:flex;align-items:center;gap:14px;padding-right:26px}
+.rd-card .em{font-size:52px;line-height:1}
+.rd-card .w{font-size:30px;font-weight:900;line-height:1.1} .rd-card .k{font-size:13px;font-weight:900;color:#a98bff;text-transform:uppercase;letter-spacing:.05em}
+.rd-card .m{font-size:19px;font-weight:700;line-height:1.4;margin-top:10px}
+.rd-card .ex{font-size:16px;font-weight:600;color:var(--ink2);margin-top:6px;font-style:italic}
+.rd-card .tr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rd-card .tr span{padding:6px 12px;border-radius:999px;background:var(--glass);font-weight:800;font-size:15px;border:1.5px solid var(--line)}
+.rd-card .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rd-card .acts button{padding:10px 16px;border-radius:999px;font-weight:900;font-size:16px;background:var(--glass);border:1.5px solid var(--line)}
+.rd-card .acts .save{background:linear-gradient(135deg,#ffcf5c,#ff9ec7);color:#fff;border-color:transparent}
+.rd-card .acts .save.done{background:rgba(34,176,125,.15);color:var(--ok);border-color:rgba(34,176,125,.4)}
+.rd-skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--glass),rgba(169,139,255,.25),var(--glass));background-size:200% 100%;animation:rdsh 1.2s infinite;margin:10px 0}
+@keyframes rdsh{to{background-position:-200% 0}}
+.rd-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rd-words button{padding:8px 14px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:16px;border:1.5px solid var(--line)}
+.rd-words small{color:var(--ink2);font-weight:700;margin-left:4px}
+.rd-q{margin-top:16px;font-weight:900;font-size:18px;line-height:1.35}
+.rd-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 16px;border-radius:18px;background:var(--glass2);border:2px solid var(--line);font-weight:700;font-size:17px}
+.rd-opt.ok{border-color:var(--ok);background:rgba(34,176,125,.14)} .rd-opt.bad{border-color:var(--bad);background:rgba(255,90,114,.12)}
+.rd-why{font-weight:700;color:var(--ink2);margin-top:6px;font-size:15px}
+body.rd-full{overflow:hidden}
+body.rd-full #rdReader{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(6px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+body.rd-full #rdReader > *{max-width:900px;margin-left:auto;margin-right:auto}
+body.rd-full #rdExtras, body.rd-full .float-buddy{display:none}
+body.rd-full .rd-page{min-height:calc(100vh - 110px)}
+@media (max-width:620px){ .rd-stats{grid-template-columns:1fr 1fr} .rd-card .w{font-size:26px} }
 @media (max-width:620px){
   .grid{grid-template-columns:1fr}
   .badges{grid-template-columns:1fr 1fr}
@@ -339,6 +408,9 @@ h3.sec{font-size:19px;font-weight:900;margin:20px 0 8px}
         <span class="t">Parler</span><span class="d" data-d="sfr">Je pense que… l'hiver ou l'été ?</span><span class="st" data-st="sfr">☆☆☆</span></button>
     </div>
 
+    <div class="grid" style="margin-top:14px"><button class="tile glass t-read" id="readTile"><span class="lang">EN · FR</span><span class="ic">📚</span>
+      <span class="t">Read · Lire</span><span class="d" id="readTileD">Your books and your new words</span><span class="books">📕📗📘</span></button></div>
+
     <button class="joke glass" id="joke" data-lang="en" style="width:100%;text-align:left">
       <span class="ic">😹</span>
       <span><b>Joke of the day</b><p class="q"></p><p class="ans"></p><span class="tap">tap to see the answer 🔊</span></span>
@@ -349,6 +421,48 @@ h3.sec{font-size:19px;font-weight:900;margin:20px 0 8px}
     </button>
 
     <div class="foot"><button id="parentsBtn">👨‍👩‍👧 Para papá y mamá</button></div>
+  </section>
+
+  <!-- ================= LEER ================= -->
+  <section class="screen" id="read">
+    <button class="back" data-home>‹ Back</button>
+    <div class="glass box">
+      <h2>📚 My books</h2>
+      <div class="rd-stats" id="rdStats"></div>
+      <div class="rd-shelf" id="rdShelf"></div>
+      <div class="rd-msg" id="rdMsg"></div>
+      <input type="file" id="rdFile" accept=".pdf,.epub,application/pdf,application/epub+zip" style="display:none">
+    </div>
+    <div id="rdReader" style="display:none">
+      <div class="rd-bar glass">
+        <div class="title" id="rdTitle"></div>
+        <button class="rd-tool" id="rdRead">🔊 Read to me</button>
+        <button class="rd-tool" id="rdFont" title="Letter size">Aa</button>
+        <button class="rd-tool" id="rdTheme" title="Light or dark page">🌙</button>
+        <button class="rd-tool" id="rdFull" title="Full screen">⛶</button>
+      </div>
+      <div class="rd-page" id="rdPage">
+        <div class="rd-chap" id="rdChap"></div>
+        <div id="rdText"></div>
+        <div class="rd-foot">
+          <button id="rdPrev" title="Back">‹</button>
+          <span id="rdNum"></span><div class="track"><i id="rdTrack"></i></div><span id="rdPct"></span>
+          <button id="rdNext" title="Next">›</button>
+        </div>
+      </div>
+      <div id="rdExtras">
+        <div class="glass box">
+          <h2 style="font-size:22px">📒 My new words <small id="rdWcount" style="color:var(--ink2);font-size:16px"></small></h2>
+          <div class="rd-words" id="rdWords"></div>
+        </div>
+        <div class="glass box">
+          <h2 style="font-size:22px">🧠 Story quiz</h2>
+          <p style="color:var(--ink2);font-weight:700;margin-top:6px">3 questions about what you just read!</p>
+          <button class="go" id="rdQuizBtn">Start the quiz ✨</button>
+          <div id="rdQuiz"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ================= ESCRIBIR ================= -->
@@ -394,7 +508,7 @@ h3.sec{font-size:19px;font-weight:900;margin:20px 0 8px}
     </div>
     <div class="glass box">
       <h3>Estado</h3>
-      <p>Ya funciona: su compañero (se guarda en su cuenta, en cualquier dispositivo), comida, tienda, ropa, colores, música, chistes con voz y <b>Escribir y Hablar con estrellas</b> (consignas nuevas cada día). Las estrellas se ganan con los ejercicios: +3 de bonus con 3 actividades en el día.</p>
+      <p>Ya funciona: su compañero (se guarda en su cuenta, en cualquier dispositivo), comida, tienda, ropa, colores, música, chistes con voz, <b>Escribir y Hablar con estrellas</b> y <b>Leer</b> (sus libros PDF/EPUB en inglés o francés: toca una palabra y ve su significado con emoji, traducción al español, lectura en voz alta y quiz de la historia) (consignas nuevas cada día). Las estrellas se ganan con los ejercicios: +3 de bonus con 3 actividades en el día.</p>
     </div>
     <div class="glass box">
       <h3>Seguridad</h3>
@@ -1003,6 +1117,7 @@ const Buddy = (() => {
     joke(reply){ wake(); resetIdle(); el.classList.add('happy'); mood('wiggle', 700); fx(['😂','🤪','🍌'], 6); SFX.sparkle();
       talk(escapeHtml(reply), 'No stars for jokes 😉'); setTimeout(() => el.classList.remove('happy'), 1500); },
     oops(msg){ wake(); SFX.oops(); el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900); talk(escapeHtml(msg), ''); },
+    cheer(t, sub, big){ wake(); resetIdle(); mood(big ? 'dance' : 'jump', big ? 2200 : 700); fx(big ? ['📚','⭐','🎉'] : ['📖','✨'], big ? 8 : 4); big ? SFX.outfit() : SFX.wear(); talk(t, sub || ''); },
     soon(lang){ SFX.soon(); wake(); resetIdle(); mood('jump', 700); fx(['🛠️','✨'], 4);
       lang === 'fr' ? talk('Bientôt ! 🛠️', 'Papa le prépare pour toi 💗') : talk('Coming very soon! 🛠️', 'Papá is building it for you 💗'); },
     mini(k){ k = k || cur; const sfx = Math.random().toString(36).slice(2, 8); const g = id => `${id}-m${sfx}`;
@@ -1065,7 +1180,7 @@ function show(id){
   if(id === 'home'){ if(buddy.parentElement !== home) home.prepend(buddy); }
   else if(buddy.parentElement !== floatBox){ floatBox.appendChild(buddy); }
 }
-document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { if(rec) stopRec(true); show('home'); });
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { if(rec) stopRec(true); if(typeof rdStopAll === 'function' && document.getElementById('read').classList.contains('on')){ rdStopAll(); rdSetFull(false); } show('home'); });
 
 /* ---------- Chistes del día (cambian cada día) ---------- */
 const JOKES_EN = [
@@ -1358,6 +1473,420 @@ async function finishRec(){
 }
 document.getElementById('sRec').onclick = () => { rec ? finishRec() : startRec(); };
 
+/* ---------- Leer: libros PDF/EPUB (igual que Lecturas de papá, adaptado para niños) ---------- */
+const RD_LIBS = { pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfWorker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' };
+const RD_COLORS = ['linear-gradient(160deg,#ff8fb1,#ffb86b)','linear-gradient(160deg,#a98bff,#6fb6ff)','linear-gradient(160deg,#3fbfa8,#8fe3c3)','linear-gradient(160deg,#ffb700,#ff7aa8)','linear-gradient(160deg,#6fb6ff,#8fe3c3)','linear-gradient(160deg,#c97bff,#ff8fb1)'];
+const RD_PAGE_CHARS = 900;      // páginas EPUB más cortas que las de papá
+let rdBooks = [], rdWords = [], rdSessions = [], rdBook = null, rdDoc = null, rdIdx = 0, rdPageObj = null, rdLang = 'en';
+let rdFs = 24, rdReading = null, rdTimer = null, rdSecs = 0, rdSaveT = null, rdCache = new Map(), rdDefs = new Map(), rdLoaded = false, rdPagesTurned = 0;
+
+function rdScript(src){ return new Promise((ok, ko) => { if(document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); }); }
+async function rdLibs(f){ if(f === 'pdf'){ await rdScript(RD_LIBS.pdf); window.pdfjsLib.GlobalWorkerOptions.workerSrc = RD_LIBS.pdfWorker; } else await rdScript(RD_LIBS.zip); }
+
+async function rdLoad(){
+  const desde = localDay(new Date(Date.now() - 60 * 86400000));
+  const [b, w, s] = await Promise.all([
+    sb.from('reading_books').select('*').order('last_read_at', { ascending:false }),
+    sb.from('reading_words').select('*').order('created_at', { ascending:false }),
+    sb.from('reading_sessions').select('*').gte('day', desde)
+  ]);
+  [b, w, s].forEach(r => { if(r.error) console.warn('Leer:', r.error.message); });
+  rdBooks = b.data || []; rdWords = w.data || []; rdSessions = s.data || []; rdLoaded = true;
+}
+function rdStreak(){
+  const porDia = {}; rdSessions.forEach(x => porDia[x.day] = (porDia[x.day] || 0) + x.seconds);
+  let n = 0; const d = new Date(); if(!(porDia[localDay(d)] >= 60)) d.setDate(d.getDate() - 1);
+  while(porDia[localDay(d)] >= 60){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderRdStats(){
+  const desde = localDay(new Date(Date.now() - 6 * 86400000));
+  const min = Math.round(rdSessions.filter(x => x.day >= desde).reduce((a, x) => a + x.seconds, 0) / 60);
+  const done = rdBooks.filter(b => b.finished).length, racha = rdStreak();
+  document.getElementById('rdStats').innerHTML = `
+    <div class="rd-stat"><div class="n">🔥 ${racha}</div><div class="l">${racha === 1 ? 'day' : 'days'} reading</div></div>
+    <div class="rd-stat"><div class="n">⏱️ ${min}</div><div class="l">minutes this week</div></div>
+    <div class="rd-stat"><div class="n">📒 ${rdWords.length}</div><div class="l">new words</div></div>
+    <div class="rd-stat"><div class="n">🏆 ${done}</div><div class="l">${done === 1 ? 'book' : 'books'} finished</div></div>`;
+  const d = document.getElementById('readTileD');
+  if(d) d.textContent = rdBooks.length ? `${rdBooks.length} ${rdBooks.length === 1 ? 'book' : 'books'} · ${rdWords.length} new words${racha ? ` · 🔥 ${racha}` : ''}` : 'Your books and your new words';
+}
+const rdProg = b => b.total_pages ? Math.min(100, Math.round(((b.current_page || 0) + 1) / b.total_pages * 100)) : 0;
+function renderRdShelf(){
+  const el = document.getElementById('rdShelf');
+  el.innerHTML = rdBooks.map(b => {
+    const pct = b.finished ? 100 : rdProg(b);
+    return `<button class="rd-book ${rdBook && rdBook.id === b.id ? 'active' : ''}" data-book="${b.id}">
+      <span class="del" data-del="${b.id}" title="Delete">×</span>
+      <div class="rd-cover" style="background:${RD_COLORS[(b.color || 0) % RD_COLORS.length]}"><div class="ct">${escapeHtml(b.title)}</div><div class="ca">${escapeHtml(b.author || '')}</div></div>
+      <div class="bm">${b.finished ? '🏆 Finished!' : (b.total_pages ? `${pct}% read` : 'New!')}</div><div class="rd-pbar"><i style="width:${pct}%"></i></div></button>`;
+  }).join('') + `<button class="rd-add" id="rdAdd"><span>＋</span>Add a book<small>PDF or EPUB · ask papá or mamá</small></button>`;
+  el.querySelectorAll('[data-book]').forEach(d => d.onclick = e => { if(!e.target.closest('[data-del]')) rdOpen(rdBooks.find(b => b.id === +d.dataset.book)); });
+  el.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.stopPropagation(); rdDelete(+x.dataset.del, x); });
+  document.getElementById('rdAdd').onclick = () => document.getElementById('rdFile').click();
+}
+async function rdUpload(file){
+  const msg = document.getElementById('rdMsg');
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const format = ext === 'epub' || file.type === 'application/epub+zip' ? 'epub' : (ext === 'pdf' || file.type === 'application/pdf' ? 'pdf' : null);
+  if(!format){ msg.textContent = 'Only PDF or EPUB books 📄'; return; }
+  if(file.size > 50 * 1024 * 1024){ msg.textContent = 'This book is too big (more than 50 MB).'; return; }
+  msg.textContent = 'Opening the book… 📖';
+  try{
+    const data = await file.arrayBuffer();
+    const doc = await rdParse(format, data.slice(0));
+    if(!doc.hasText){ msg.textContent = 'This book has no text I can read (it may be scanned pictures). 🙈'; return; }
+    msg.textContent = 'Putting it on your shelf… 📚';
+    const path = `${USER_ID}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${format}`;
+    const up = await sb.storage.from('books').upload(path, file, { contentType: format === 'pdf' ? 'application/pdf' : 'application/epub+zip' });
+    if(up.error) throw up.error;
+    const { data: row, error } = await sb.from('reading_books').insert({
+      user_id: USER_ID, title: (doc.title || file.name.replace(/\.(pdf|epub)$/i, '')).slice(0, 300), author: (doc.author || '').slice(0, 200) || null,
+      format, storage_path: path, total_pages: doc.pageCount, color: Math.floor(Math.random() * RD_COLORS.length)
+    }).select().single();
+    if(error) throw error;
+    rdBooks.unshift(row); rdCache.set(row.id, doc); msg.textContent = '';
+    renderRdShelf(); renderRdStats(); SFX.buy(); Buddy.cheer('A new book!! 📚', 'Let\'s read it together!'); rdOpen(row);
+  }catch(err){ console.warn('Leer: subir', err); msg.textContent = 'Oops! I couldn\'t add the book. Try again. ☁️'; }
+}
+async function rdDelete(id, x){
+  if(x.dataset.armed !== '1'){ x.dataset.armed = '1'; x.textContent = '?'; x.title = 'Tap again to delete'; setTimeout(() => { if(x.isConnected){ x.dataset.armed = ''; x.textContent = '×'; } }, 3000); return; }
+  const b = rdBooks.find(z => z.id === id); if(!b) return;
+  await sb.storage.from('books').remove([b.storage_path]);
+  const { error } = await sb.from('reading_books').delete().eq('id', id);
+  if(error){ console.warn('Leer: borrar', error); return; }
+  rdBooks = rdBooks.filter(z => z.id !== id); rdWords = rdWords.filter(w => w.book_id !== id); rdCache.delete(id);
+  if(rdBook && rdBook.id === id){ rdStopAll(); rdBook = null; rdSetFull(false); document.getElementById('rdReader').style.display = 'none'; }
+  renderRdShelf(); renderRdStats();
+}
+
+/* PDF / EPUB -> páginas de párrafos (mismo método que Lecturas) */
+async function rdParse(format, data){ await rdLibs(format); return format === 'pdf' ? rdParsePdf(data) : rdParseEpub(data); }
+async function rdParsePdf(data){
+  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(data) }).promise;
+  let title = '', author = '';
+  try{ const m = await pdf.getMetadata(); title = (m.info && m.info.Title) || ''; author = (m.info && m.info.Author) || ''; }catch(e){}
+  const pages = new Map();
+  const getPage = async i => {
+    if(pages.has(i)) return pages.get(i);
+    const tc = await (await pdf.getPage(i + 1)).getTextContent(), lines = [];
+    tc.items.forEach(it => {
+      if(!('str' in it)) return;
+      const y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
+      let line = lines.find(l => Math.abs(l.y - y) < h * 0.5);
+      if(!line){ line = { y, h, parts: [] }; lines.push(line); }
+      line.parts.push({ x: it.transform[4], s: it.str });
+    });
+    lines.sort((a, b) => b.y - a.y);
+    const paras = []; let cur = '', prevY = null, prevH = 10;
+    lines.forEach(l => {
+      const txt = l.parts.sort((a, b) => a.x - b.x).map(p => p.s).join('').replace(/\s+/g, ' ').trim();
+      if(!txt) return;
+      const gap = prevY === null ? 0 : prevY - l.y, cambio = cur && Math.abs(l.h - prevH) > prevH * 0.2;
+      if(cur && (gap > Math.max(prevH, l.h) * 1.7 || cambio)){ paras.push(cur); cur = ''; }
+      if(!cur) cur = txt; else if(/[A-Za-zÀ-ÿ]-$/.test(cur)) cur = cur.slice(0, -1) + txt; else cur += ' ' + txt;
+      prevY = l.y; prevH = l.h;
+    });
+    if(cur) paras.push(cur);
+    const out = { chapter: 'Page ' + (i + 1), paragraphs: paras }; pages.set(i, out); return out;
+  };
+  let hasText = false;
+  for(let i = 0; i < Math.min(pdf.numPages, 5) && !hasText; i++) hasText = (await getPage(i)).paragraphs.join('').length > 40;
+  return { pageCount: pdf.numPages, getPage, title, author, hasText };
+}
+async function rdParseEpub(data){
+  const zip = await window.JSZip.loadAsync(data);
+  const xml = async p => new DOMParser().parseFromString(await zip.file(p).async('text'), 'application/xml');
+  const opfPath = (await xml('META-INF/container.xml')).getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+  const opf = await xml(opfPath);
+  const meta = n => { const e = opf.getElementsByTagNameNS('*', n)[0]; return e ? e.textContent.trim() : ''; };
+  const manifest = {}; [...opf.getElementsByTagNameNS('*', 'item')].forEach(i => manifest[i.getAttribute('id')] = i.getAttribute('href'));
+  const spine = [...opf.getElementsByTagNameNS('*', 'itemref')].map(r => manifest[r.getAttribute('idref')]).filter(Boolean);
+  const pages = [];
+  for(const href of spine){
+    const f = zip.file(decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1))); if(!f) continue;
+    const doc = new DOMParser().parseFromString(await f.async('text'), 'text/html');
+    doc.querySelectorAll('script,style,nav').forEach(n => n.remove());
+    const blocks = [...doc.body.querySelectorAll('h1,h2,h3,h4,p,li,blockquote,div')].filter(b => !b.querySelector('h1,h2,h3,h4,p,li,blockquote,div'));
+    const items = blocks.map(b => ({ t: b.textContent.replace(/\s+/g, ' ').trim(), h: /^H[1-4]$/.test(b.tagName) })).filter(x => x.t);
+    if(!items.length) continue;
+    const chapter = (items.find(x => x.h) || {}).t || (doc.title || '').trim() || 'Chapter';
+    let page = { chapter, paragraphs: [], heads: [] }, size = 0;
+    items.forEach(it => {
+      if(size > 0 && size + it.t.length > RD_PAGE_CHARS){ pages.push(page); page = { chapter, paragraphs: [], heads: [] }; size = 0; }
+      if(it.h) page.heads.push(page.paragraphs.length);
+      page.paragraphs.push(it.t); size += it.t.length;
+    });
+    if(page.paragraphs.length) pages.push(page);
+  }
+  return { pageCount: pages.length, getPage: async i => pages[i], title: meta('title'), author: meta('creator'), hasText: pages.length > 0 };
+}
+// ¿Libro en inglés o en francés? (para la voz y la tarjeta)
+function rdDetectLang(text){
+  const t = ' ' + text.toLowerCase().replace(/[^a-zàâçéèêëîïôûùüÿœ' ]/g, ' ') + ' ';
+  const c = ws => ws.reduce((n, w) => n + (t.split(' ' + w + ' ').length - 1), 0);
+  return c(['le','la','les','et','est','une','des','il','elle','dans','avec','pour','qui','pas','je','tu']) > c(['the','and','is','was','a','of','to','he','she','in','with','for','it','you','i','not']) ? 'fr' : 'en';
+}
+
+async function rdOpen(b){
+  if(!b) return;
+  rdStopAll(); rdBook = b; rdIdx = Math.max(0, b.current_page || 0); rdPagesTurned = 0;
+  document.getElementById('rdReader').style.display = 'block';
+  document.getElementById('rdTitle').innerHTML = `${escapeHtml(b.title)}<small>${escapeHtml(b.author || '')}</small>`;
+  document.getElementById('rdText').innerHTML = '<div class="rd-msg">Opening the book… 📖</div>';
+  document.getElementById('rdQuiz').innerHTML = '';
+  renderRdShelf(); renderRdWords();
+  try{
+    rdDoc = rdCache.get(b.id);
+    if(!rdDoc){
+      const { data, error } = await sb.storage.from('books').download(b.storage_path); if(error) throw error;
+      rdDoc = await rdParse(b.format, await data.arrayBuffer()); rdCache.set(b.id, rdDoc);
+    }
+    if(rdBook !== b) return;
+    if(b.total_pages !== rdDoc.pageCount){ b.total_pages = rdDoc.pageCount; sb.from('reading_books').update({ total_pages: rdDoc.pageCount }).eq('id', b.id).then(() => {}); }
+    let muestra = ''; for(let i = 0; i < Math.min(rdDoc.pageCount, 3); i++) muestra += (await rdDoc.getPage(i)).paragraphs.join(' ') + ' ';
+    rdLang = rdDetectLang(muestra);
+    rdIdx = Math.min(rdIdx, rdDoc.pageCount - 1);
+    await rdShow(rdIdx, false); rdStartTimer();
+    document.getElementById('rdReader').scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){ console.warn('Leer: abrir', err); document.getElementById('rdText').innerHTML = '<div class="rd-msg">Oops! I couldn\'t open the book. Try again. ☁️</div>'; }
+}
+function rdTokenize(text, n){
+  const sents = text.match(/[^.!?]+(?:[.!?]+["'”’»)\]]*|$)\s*/g) || [text];
+  return { html: sents.map(s => {
+    let out = '', last = 0;
+    s.replace(/[A-Za-zÀ-ÿœŒ][A-Za-zÀ-ÿœŒ'’-]*/g, (w, i) => { out += escapeHtml(s.slice(last, i)) + `<span class="rw">${escapeHtml(w)}</span>`; last = i + w.length; return w; });
+    return `<span class="rs" data-s="${n++}">${out}${escapeHtml(s.slice(last))}</span>`;
+  }).join(''), next: n };
+}
+async function rdShow(i, guardar = true){
+  rdStopReading(); rdCloseCard();
+  const page = await rdDoc.getPage(i); rdIdx = i; rdPageObj = page;
+  const heads = new Set(page.heads || []); let n = 0;
+  document.getElementById('rdChap').textContent = page.chapter;
+  const el = document.getElementById('rdText');
+  el.innerHTML = page.paragraphs.length ? page.paragraphs.map((p, pi) => { const t = rdTokenize(p, n); n = t.next; return `<div class="rd-para ${heads.has(pi) ? 'h' : ''}">${t.html}</div>`; }).join('') : '<div class="rd-msg">This page has no words. Turn the page! ›</div>';
+  el.querySelectorAll('.rw').forEach(w => w.onclick = e => { e.stopPropagation(); rdOpenWord(w); });
+  rdMarkSaved();
+  const total = rdDoc.pageCount, pct = Math.round((i + 1) / total * 100);
+  document.getElementById('rdNum').textContent = `${i + 1} / ${total}`;
+  document.getElementById('rdPct').textContent = pct + '%';
+  document.getElementById('rdTrack').style.width = pct + '%';
+  document.getElementById('rdPrev').disabled = i === 0;
+  document.getElementById('rdNext').disabled = i >= total - 1;
+  if(guardar) rdSaveProgress();
+}
+function rdGo(d){
+  if(!rdDoc) return;
+  const i = rdIdx + d; if(i < 0 || i >= rdDoc.pageCount) return;
+  SFX.tap();
+  rdShow(i).then(() => {
+    if(d > 0){ const s = rdSession(); if(s) s.pages += 1; rdPagesTurned++;
+      if(i >= rdDoc.pageCount - 1) Buddy.cheer('You finished the book!! 🏆', 'I\'m SO proud of you! 📚', true);
+      else if(rdPagesTurned % 5 === 0) Buddy.cheer(['Great reading! 📖', 'Wow, 5 more pages! 🌟', 'You\'re a reading star! ⭐'][Math.floor(Math.random() * 3)], 'Keep going!'); }
+  });
+  document.getElementById('rdPage').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function rdSaveProgress(){
+  clearTimeout(rdSaveT);
+  rdSaveT = setTimeout(async () => {
+    if(!rdBook) return;
+    const fin = rdIdx >= rdDoc.pageCount - 1;
+    rdBook.current_page = rdIdx; if(fin) rdBook.finished = true; rdBook.last_read_at = new Date().toISOString();
+    const { error } = await sb.from('reading_books').update({ current_page: rdIdx, finished: rdBook.finished, last_read_at: rdBook.last_read_at }).eq('id', rdBook.id);
+    if(error) console.warn('Leer: avance', error.message);
+    renderRdShelf(); renderRdStats();
+  }, 1200);
+}
+/* Tiempo de lectura: solo mientras la pantalla de Leer está abierta y visible */
+function rdSession(){
+  if(!rdBook) return null;
+  let s = rdSessions.find(x => x.book_id === rdBook.id && x.day === localDay());
+  if(!s){ s = { book_id: rdBook.id, day: localDay(), seconds: 0, pages: 0 }; rdSessions.push(s); }
+  return s;
+}
+function rdStartTimer(){
+  clearInterval(rdTimer);
+  rdTimer = setInterval(() => {
+    if(document.hidden || !document.getElementById('read').classList.contains('on') || !rdBook) return;
+    rdSession().seconds += 5; rdSecs += 5; if(rdSecs >= 30) rdFlushTime();
+  }, 5000);
+}
+async function rdFlushTime(){
+  if(!rdBook || !rdSecs) return;
+  rdSecs = 0; const s = rdSession();
+  const { error } = await sb.from('reading_sessions').upsert({ user_id: USER_ID, book_id: rdBook.id, day: s.day, seconds: Math.min(86400, s.seconds), pages: s.pages }, { onConflict: 'user_id,book_id,day' });
+  if(error) console.warn('Leer: tiempo', error.message);
+  renderRdStats();
+}
+function rdStopAll(){ rdStopReading(); rdCloseCard(); rdFlushTime(); clearInterval(rdTimer); }
+
+/* Tarjeta de palabra (diccionario para niños) */
+function rdCloseCard(){ document.querySelectorAll('.rd-card').forEach(c => c.remove()); document.querySelectorAll('#rdText .rw.sel').forEach(x => x.classList.remove('sel')); }
+const rdSavedTerm = t => rdWords.find(w => w.book_id === (rdBook && rdBook.id) && w.term.toLowerCase() === t.toLowerCase());
+async function rdOpenWord(wEl){
+  rdCloseCard(); wEl.classList.add('sel'); SFX.tap();
+  const sentence = wEl.closest('.rs').textContent.trim();
+  const card = document.createElement('div'); card.className = 'rd-card glass';
+  card.innerHTML = `<button class="x">×</button><div class="top"><span class="em">🔎</span><div><div class="w">${escapeHtml(wEl.textContent)}</div></div></div><div class="rd-skel" style="width:85%"></div><div class="rd-skel" style="width:60%"></div>`;
+  document.body.appendChild(card);
+  card.onclick = e => e.stopPropagation(); card.querySelector('.x').onclick = rdCloseCard;
+  const key = wEl.textContent.toLowerCase() + '|' + sentence.toLowerCase();
+  try{
+    const d = rdDefs.get(key) || await kidApi({ accion:'palabra', termino: wEl.textContent, oracion: sentence });
+    rdDefs.set(key, d);
+    if(!card.isConnected) return;
+    const partes = d.word.toLowerCase().split(/\s+/);
+    if(partes.length > 1) wEl.closest('.rs').querySelectorAll('.rw').forEach(x => { if(partes.includes(x.textContent.toLowerCase())) x.classList.add('sel'); });
+    const ya = rdSavedTerm(d.word), lang = d.lang || rdLang;
+    card.innerHTML = `<button class="x">×</button>
+      <div class="top"><span class="em">${escapeHtml(d.emoji)}</span><div><div class="w">${escapeHtml(d.word)}</div><div class="k">${escapeHtml(d.kind)}</div></div></div>
+      <div class="m">${escapeHtml(d.meaning)}</div>
+      <div class="ex">“${escapeHtml(d.example)}”</div>
+      <div class="tr"><span>🇪🇸 ${escapeHtml(d.es)}</span><span>${lang === 'fr' ? '🇬🇧' : '🇫🇷'} ${escapeHtml(d.other)}</span></div>
+      <div class="acts"><button data-a="say">🔊 Listen</button><button data-a="ex">🔊 Example</button>
+        <button class="save ${ya ? 'done' : ''}" data-a="save">${ya ? '✓ In my words' : '⭐ Save to my words'}</button></div>`;
+    card.querySelector('.x').onclick = rdCloseCard;
+    card.querySelector('[data-a="say"]').onclick = () => say(d.word, lang);
+    card.querySelector('[data-a="ex"]').onclick = () => say(d.example, lang);
+    card.querySelector('[data-a="save"]').onclick = e => rdSaveWord(d, e.currentTarget);
+    say(d.word, lang);
+  }catch(err){
+    if(card.isConnected){ card.innerHTML = `<button class="x">×</button><div class="m">${escapeHtml(err.user ? err.message : 'Oops! Tap the word again. ☁️')}</div>`; card.querySelector('.x').onclick = rdCloseCard; }
+  }
+}
+async function rdSaveWord(d, btn){
+  if(rdSavedTerm(d.word)) return;
+  btn.disabled = true;
+  const { data, error } = await sb.from('reading_words').insert({ user_id: USER_ID, book_id: rdBook.id, word_id: null, term: d.word, translation: `${d.emoji} ${d.es}`.slice(0, 200), page: rdIdx }).select().single();
+  if(error){ console.warn('Leer: guardar palabra', error.message); btn.disabled = false; btn.textContent = 'Try again'; return; }
+  rdWords.unshift(data);
+  btn.className = 'save done'; btn.textContent = '✓ In my words';
+  SFX.buy(); rdMarkSaved(); renderRdWords(); renderRdStats();
+  Buddy.cheer(`New word: ${d.word}! ${d.emoji}`, `${rdWords.length} words in your collection 📒`);
+}
+function rdMarkSaved(){
+  if(!rdBook) return;
+  const terms = rdWords.filter(w => w.book_id === rdBook.id).map(w => w.term.toLowerCase());
+  const simples = new Set(terms.filter(t => !t.includes(' '))), frases = terms.filter(t => t.includes(' '));
+  document.querySelectorAll('#rdText .rs').forEach(s => {
+    const st = s.textContent.toLowerCase();
+    const enFrase = new Set(frases.filter(f => st.includes(f)).flatMap(f => f.split(/\s+/)));
+    s.querySelectorAll('.rw').forEach(w => { const t = w.textContent.toLowerCase(); w.classList.toggle('saved', simples.has(t) || enFrase.has(t)); });
+  });
+}
+function renderRdWords(){
+  const lista = rdBook ? rdWords.filter(w => w.book_id === rdBook.id) : [];
+  document.getElementById('rdWcount').textContent = lista.length ? `(${lista.length})` : '';
+  document.getElementById('rdWords').innerHTML = lista.length
+    ? lista.map(w => `<button data-t="${escapeHtml(w.term)}">🔊 ${escapeHtml(w.term)} <small>${escapeHtml(w.translation || '')}</small></button>`).join('')
+    : '<p style="color:var(--ink2);font-weight:700">Tap any word in the book to see what it means, then save it here! ⭐</p>';
+  document.querySelectorAll('#rdWords [data-t]').forEach(b => b.onclick = () => say(b.dataset.t, rdLang));
+}
+
+/* Leer en voz alta: oración por oración, resaltada, y sigue en la página siguiente */
+function rdStopReading(){
+  if(rdReading){ rdReading.stop = true; rdReading = null; }
+  if(voicePlayer) voicePlayer.pause();
+  document.querySelectorAll('#rdText .rs.reading').forEach(s => s.classList.remove('reading'));
+  const b = document.getElementById('rdRead'); if(b){ b.textContent = '🔊 Read to me'; b.classList.remove('on'); }
+}
+async function rdReadAloud(){
+  if(rdReading){ rdStopReading(); return; }
+  const st = { stop:false }; rdReading = st; Music.stop();
+  const btn = document.getElementById('rdRead'); btn.textContent = '■ Stop'; btn.classList.add('on');
+  try{
+    for(;;){
+      const sents = [...document.querySelectorAll('#rdText .rs')];
+      for(let i = 0; i < sents.length; i++){
+        if(st.stop) return;
+        const t = sents[i].textContent.trim(); if(!/[A-Za-zÀ-ÿ]/.test(t)) continue;
+        sents.forEach(s => s.classList.remove('reading')); sents[i].classList.add('reading');
+        sents[i].scrollIntoView({ block:'nearest', behavior:'smooth' });
+        await say(t.slice(0, 280), rdLang);
+        await new Promise(res => { if(!voicePlayer || voicePlayer.ended || voicePlayer.paused) return res(); voicePlayer.addEventListener('ended', res, { once:true }); voicePlayer.addEventListener('pause', res, { once:true }); });
+      }
+      if(st.stop || rdIdx >= rdDoc.pageCount - 1) break;
+      rdReading = null; await rdShow(rdIdx + 1); rdReading = st; btn.textContent = '■ Stop'; btn.classList.add('on');
+    }
+  }catch(err){ console.warn('Leer: voz', err); }
+  finally{ if(rdReading === st) rdStopReading(); }
+}
+
+/* Quiz de la historia */
+async function rdQuiz(){
+  const box = document.getElementById('rdQuiz'), btn = document.getElementById('rdQuizBtn');
+  btn.disabled = true; box.innerHTML = '<div class="rd-skel" style="width:90%;margin-top:16px"></div><div class="rd-skel" style="width:70%"></div><div class="rd-skel" style="width:80%"></div>';
+  Buddy.think();
+  try{
+    let texto = '';
+    for(let i = Math.max(0, rdIdx - 2); i <= rdIdx; i++) texto += (await rdDoc.getPage(i)).paragraphs.join('\n') + '\n';
+    const d = await kidApi({ accion:'quiz_libro', texto: texto.slice(-8500) });
+    let ok = 0, answered = 0;
+    box.innerHTML = d.questions.map((q, qi) => `<div class="rd-q">${qi + 1}. ${escapeHtml(q.q)} <button class="rd-tool" data-sayq="${qi}" style="padding:4px 10px">🔊</button></div>` +
+      q.options.map((o, oi) => `<button class="rd-opt" data-q="${qi}" data-o="${oi}">${escapeHtml(o)}</button>`).join('') + `<div class="rd-why" id="rdWhy${qi}" style="display:none">${escapeHtml(q.why)}</div>`).join('');
+    box.querySelectorAll('[data-sayq]').forEach(b => b.onclick = () => say(d.questions[+b.dataset.sayq].q, rdLang));
+    box.querySelectorAll('.rd-opt').forEach(b => b.onclick = () => {
+      const qi = +b.dataset.q, oi = +b.dataset.o, q = d.questions[qi];
+      box.querySelectorAll(`.rd-opt[data-q="${qi}"]`).forEach(x => x.disabled = true);
+      b.classList.add(oi === q.right ? 'ok' : 'bad');
+      box.querySelector(`.rd-opt[data-q="${qi}"][data-o="${q.right}"]`).classList.add('ok');
+      document.getElementById('rdWhy' + qi).style.display = 'block';
+      answered++; if(oi === q.right){ ok++; SFX.wear(); } else SFX.oops();
+      if(answered === d.questions.length){
+        if(ok === answered) Buddy.cheer(`${ok}/${answered}! Perfect! 🌟`, 'You really understood the story!', true);
+        else Buddy.cheer(`${ok}/${answered}! Good job! 📖`, 'Reading again helps a lot 💗');
+      }
+    });
+  }catch(err){ box.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : 'Oops! Try again in a moment. ☁️')}</div>`; }
+  finally{ btn.disabled = false; btn.textContent = 'New quiz ✨'; }
+}
+
+/* Pantalla completa */
+function rdSetFull(on){
+  document.body.classList.toggle('rd-full', on);
+  document.getElementById('rdFull').classList.toggle('on', on);
+  document.getElementById('rdFull').textContent = on ? '✕' : '⛶';
+  try{ if(on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+       else if(!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }catch(e){}
+  document.getElementById(on ? 'rdPage' : 'rdReader').scrollIntoView({ block:'start' });
+}
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('rd-full')) rdSetFull(false); });
+
+async function openRead(){
+  show('read');
+  if(!rdLoaded){ document.getElementById('rdMsg').textContent = 'Loading your books… 📚'; await rdLoad(); document.getElementById('rdMsg').textContent = ''; }
+  renderRdStats(); renderRdShelf();
+  if(rdBook){ rdStartTimer(); renderRdWords(); }
+  else if(rdBooks.length) rdOpen(rdBooks[0]);
+  else Buddy.talk('Let\'s add your first book! 📚', 'Ask papá or mamá for a PDF or EPUB');
+}
+document.getElementById('rdFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) rdUpload(f); };
+document.getElementById('rdPrev').onclick = () => rdGo(-1);
+document.getElementById('rdNext').onclick = () => rdGo(1);
+document.getElementById('rdRead').onclick = rdReadAloud;
+document.getElementById('rdFont').onclick = () => { rdFs = rdFs >= 30 ? 20 : rdFs + 2; document.getElementById('rdPage').style.setProperty('--rd-fs', rdFs + 'px'); };
+document.getElementById('rdTheme').onclick = () => { const on = document.getElementById('rdPage').classList.toggle('dark'); document.getElementById('rdTheme').textContent = on ? '☀️' : '🌙'; };
+document.getElementById('rdFull').onclick = () => rdSetFull(!document.body.classList.contains('rd-full'));
+document.getElementById('rdQuizBtn').onclick = rdQuiz;
+document.addEventListener('click', e => { if(!e.target.closest('.rd-card') && !e.target.closest('.rw')) rdCloseCard(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden) rdFlushTime(); });
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('read').classList.contains('on') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(e.key === 'ArrowRight') rdGo(1); else if(e.key === 'ArrowLeft') rdGo(-1);
+  else if(e.key === 'Escape'){ if(document.querySelector('.rd-card')) rdCloseCard(); else if(document.body.classList.contains('rd-full')) rdSetFull(false); }
+});
+(() => {   // deslizar para pasar de página (iPad)
+  let x0 = null, y0 = null; const pg = document.getElementById('rdPage');
+  pg.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  pg.addEventListener('touchend', e => {
+    if(x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) rdGo(dx < 0 ? 1 : -1);
+  }, { passive:true });
+})();
+
 /* ---------- Arranque ---------- */
 async function boot(){
   const { data: { session } } = await sb.auth.getSession();
@@ -1396,6 +1925,8 @@ async function boot(){
   loadPractice().then(() => { if(streakDays >= 3) Buddy.talk(`${streakDays}-day streak!! 🔥`, 'Let\'s keep it going!'); });
   loadPrompts();
   document.getElementById('parentsBtn').onclick = () => show('parents');
+  document.getElementById('readTile').onclick = () => { SFX.tap(); openRead(); };
+  rdLoad().then(renderRdStats).catch(() => {});
   document.getElementById('feedBtn').onclick = () => openSheet('food');  // suena al abrir
   document.getElementById('shopBtn').onclick = () => openSheet('shop');
   document.getElementById('sheetClose').onclick = () => { SFX.close(); closeSheet(); };

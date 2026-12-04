@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .head h1{font-size:32px;font-weight:900;line-height:1}
 .head p{color:var(--ink2);font-weight:600;font-size:16px;margin-top:4px}
 .head .right{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#musicChip.off{opacity:.6}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:16px;border:1.5px solid var(--line)}
 .pets{display:flex;gap:8px;padding:0 18px 16px;flex-wrap:wrap;align-items:center}
 .pets span{font-weight:700;color:var(--ink2);font-size:15px;margin-right:4px}
@@ -252,7 +253,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="head">
         <div class="pet" id="pet"></div>
         <div><h1 id="hello">Hi! 👋</h1><p id="petLine"></p></div>
-        <div class="right"><span class="chip" id="starChip">⭐ 0</span><span class="chip" id="streakChip" style="display:none"></span></div>
+        <div class="right"><span class="chip" id="starChip">⭐ 0</span><button class="chip" id="musicChip" title="Music">🎵 Music</button><span class="chip" id="streakChip" style="display:none"></span></div>
       </div>
     </div>
 
@@ -564,7 +565,7 @@ async function flushSave(){
   const fila = {
     buddy: Buddy.cur, names: NAMES, colors: COLORS, owned_items: [...owned], worn,
     food: Math.round(needs.food), joy: Math.round(needs.joy), needs_updated_at: new Date().toISOString(),
-    stars, stars_earned_total: starsEarned, bonus_date: bonusDate, paws, sounds
+    stars, stars_earned_total: starsEarned, bonus_date: bonusDate, paws, sounds, music
   };
   const { error } = await sb.from('buddy_state').update(fila).eq('user_id', USER_ID);
   saving = false;
@@ -585,7 +586,7 @@ function applyRow(row){
     if(w) for(const slot of ['head','face','neck','body']) if(SHOP.some(x => x.id === w[slot] && x.slot === slot)) worn[k][slot] = w[slot];
   }
   owned = new Set((row.owned_items || []).filter(id => SHOP.some(x => x.id === id)));
-  stars = row.stars || 0; starsEarned = row.stars_earned_total || 0; paws = row.paws !== false; sounds = row.sounds !== false; bonusDate = row.bonus_date || null;
+  stars = row.stars || 0; starsEarned = row.stars_earned_total || 0; paws = row.paws !== false; sounds = row.sounds !== false; music = row.music !== false; bonusDate = row.bonus_date || null;
   // El tiempo que pasó desde la última vez: le da un poco de hambre
   const horas = Math.max(0, (Date.now() - new Date(row.needs_updated_at || Date.now()).getTime()) / 3600000);
   needs.food = Math.max(NEEDS_FLOOR, (row.food ?? 60) - FOOD_PER_HOUR * horas);
@@ -641,6 +642,63 @@ const SFX = (() => {
   };
 })();
 
+/* ====== Música de fondo: cajita musical suave, original y generada en vivo ======
+   Do – La menor – Fa – Sol, 76 pulsos por minuto. Arpegio de cajita musical + colchón suave + bajo.
+   Arranca con el primer toque (el iPad no deja sonar antes), se pausa si sale de la app
+   y baja de volumen mientras habla una voz. Fase 3: pausarla mientras graba en Hablar. */
+let music = true;
+const Music = (() => {
+  let bus = null, timer = null, nextTime = 0, step = 0, playing = false;
+  const VOL = .5, DUCK = .12, EIGHTH = 60 / 76 / 2;
+  const CHORDS = [
+    { bass:130.81, pad:[261.63, 329.63, 392.00], arp:[523.25, 659.25, 783.99, 1046.5] },   // Do
+    { bass:110.00, pad:[220.00, 261.63, 329.63], arp:[440.00, 523.25, 659.25, 880.00] },   // La menor
+    { bass:174.61, pad:[349.23, 440.00, 523.25], arp:[523.25, 698.46, 880.00, 1046.5] },   // Fa
+    { bass:196.00, pad:[293.66, 392.00, 493.88], arp:[587.33, 783.99, 987.77, 1174.66] }   // Sol
+  ];
+  const PATTERNS = [[0,2,1,3,2,1,3,2], [0,null,2,null,3,2,1,null], [3,2,1,0,1,2,3,null], [0,1,2,3,null,2,null,1]];
+  function voice(type, f, t, vol, attack, dur, dest){
+    const c = SFX.ctx(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(dest || bus); o.start(t); o.stop(t + dur + .05);
+  }
+  function musicBox(f, t, vol){ voice('sine', f, t, vol, .005, 1.8); voice('sine', f * 2, t, vol * .22, .005, .9); voice('sine', f * 3, t, vol * .06, .005, .5); }
+  function schedule(s, t){
+    const bar = Math.floor(s / 8) % CHORDS.length, pos = s % 8, ch = CHORDS[bar], cycle = Math.floor(s / 32);
+    if(pos === 0){
+      const c = SFX.ctx(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(bus);
+      ch.pad.forEach(f => voice('triangle', f, t, .012, 1.2, EIGHTH * 8 + 1.2, lp));
+      voice('sine', ch.bass, t, .03, .02, 1.6);
+    }
+    const n = PATTERNS[(cycle + bar) % PATTERNS.length][pos];
+    if(n != null) musicBox(ch.arp[n], t, pos === 0 ? .04 : .028);
+  }
+  function tick(){ const c = SFX.ctx(); while(nextTime < c.currentTime + .3){ schedule(step, nextTime); nextTime += EIGHTH; step++; } }
+  return {
+    get playing(){ return playing; },
+    start(){
+      if(!music || playing) return;
+      try{
+        const c = SFX.ctx();
+        if(!bus){ bus = c.createGain(); bus.gain.value = 0; bus.connect(c.destination); }
+        playing = true; nextTime = c.currentTime + .15;
+        bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+        bus.gain.linearRampToValueAtTime(VOL, c.currentTime + 2.5);
+        clearInterval(timer); timer = setInterval(tick, 100); tick();
+      }catch(e){ playing = false; }
+    },
+    stop(){
+      if(!playing) return; playing = false;
+      const c = SFX.ctx(); bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+      bus.gain.linearRampToValueAtTime(0, c.currentTime + .6);
+      setTimeout(() => { if(!playing) clearInterval(timer); }, 700);
+    },
+    duck(on){ if(!playing || !bus) return; const c = SFX.ctx(); bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(bus.gain.value, c.currentTime); bus.gain.linearRampToValueAtTime(on ? DUCK : VOL, c.currentTime + .4); }
+  };
+})();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') Music.stop(); });
+
 /* ====== Voz de Azure (inglés y francés de Canadá) ====== */
 const voiceCache = new Map();
 let voicePlayer = null;
@@ -660,7 +718,9 @@ async function say(text, lang){
       url = URL.createObjectURL(await resp.blob()); voiceCache.set(key, url);
     }
     if(voicePlayer) voicePlayer.pause();
-    voicePlayer = new Audio(url); await voicePlayer.play();
+    voicePlayer = new Audio(url);
+    Music.duck(true); voicePlayer.onended = voicePlayer.onpause = () => Music.duck(false);
+    await voicePlayer.play();
   }catch(err){ console.warn('Voz:', err); }
 }
 
@@ -884,6 +944,7 @@ const PAW = c => `<svg class="paw" viewBox="0 0 64 64"><g fill="${c}"><ellipse c
 const HOOF = c => `<svg class="paw" viewBox="0 0 64 64"><g fill="${c}"><path d="M30 12 C18 14 14 34 18 48 C21 56 30 54 30 46 Z"/><path d="M34 12 C46 14 50 34 46 48 C43 56 34 54 34 46 Z"/></g></svg>`;
 const BUBBLE = `<svg class="paw" viewBox="0 0 64 64"><g fill="none" stroke="#8fc8ff" stroke-width="3"><circle cx="30" cy="36" r="16" fill="rgba(170,215,255,.35)"/><circle cx="50" cy="16" r="8" fill="rgba(170,215,255,.35)"/><circle cx="14" cy="14" r="5" fill="rgba(170,215,255,.35)"/></g><path d="M22 28 q4 -6 10 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 document.addEventListener('pointerdown', e => {
+  if(USER_ID && music && !Music.playing && !e.target.closest('#musicChip')) Music.start();
   const btn = e.target.closest('button');
   if(USER_ID && btn && !btn.matches('.item, .sw, [data-pet], .tgl, #sheetClose, #feedBtn, #shopBtn, .joke, [data-open]')) SFX.tap();
 });
@@ -1002,6 +1063,10 @@ async function boot(){
   if(streakDays > 0){ const s = document.getElementById('streakChip'); s.style.display = ''; s.textContent = `🔥 ${streakDays} days`; }
   document.getElementById('pawToggle').textContent = paws ? '✅' : '⬜';
   document.getElementById('soundToggle').textContent = sounds ? '✅' : '⬜';
+  const musicChip = document.getElementById('musicChip');
+  const showMusic = () => { musicChip.textContent = music ? '🎵 Music' : '🔇 Music'; musicChip.classList.toggle('off', !music); };
+  showMusic();
+  musicChip.onclick = () => { music = !music; showMusic(); music ? Music.start() : Music.stop(); saveState(); };
   document.getElementById('house').innerHTML = HOUSE;
   document.getElementById('loading').style.display = 'none';
   show('home');

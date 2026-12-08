@@ -5439,7 +5439,7 @@ document.getElementById('addBtn').onclick = async ()=>{
 async function startApp(){
   // Modo niño (Sarahi): tiene su propia pantalla con su compañero
   const { data: modo } = await supabaseClient.from('learner_profile').select('mode').maybeSingle();
-  if(modo && modo.mode === 'nino'){ location.replace('sarahi.html'); return; }
+  if(modo && modo.mode === 'nino'){ location.replace('sarahi-escuela.html'); return; }   // versión con My school (la anterior sigue en sarahi.html)
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appContent').style.display = 'block';
   await loadData();

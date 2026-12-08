@@ -403,7 +403,32 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
 .parent table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .parent td,.parent th{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top;color:var(--ink)}
 .parent th{color:var(--ink2);font-weight:600;border-top:0}
-#school,#dict,#project{padding-bottom:150px}
+#school,#dict,#project,#graph{padding-bottom:150px}
+.sc-todo{grid-column:1/-1}
+.td-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;background:var(--glass2);margin-top:8px}
+.td-row .e{font-size:30px;flex:none}
+.td-row b{display:block;font-size:17px;font-weight:900;line-height:1.15}
+.td-row small{display:block;font-size:14px;color:var(--ink2);font-weight:700;line-height:1.3}
+.td-row .pill{margin-left:auto;flex:none;padding:4px 12px;border-radius:999px;background:var(--glass);font-weight:900;font-size:14px;white-space:nowrap}
+.td-row.done{opacity:.6}
+.gp-chart{margin-top:14px;padding:16px 16px 12px;border-radius:22px;background:var(--glass2)}
+.gp-chart h3{text-align:center;font-size:18px;font-weight:900;margin-bottom:12px}
+.gp-plot{display:flex;align-items:flex-end;gap:14px;height:220px;margin-left:30px;position:relative;border-left:2px solid var(--ink2);border-bottom:2px solid var(--ink2);padding:0 10px}
+.gp-tick{position:absolute;left:0;right:0;border-top:1px dashed rgba(122,107,152,.35)}
+.gp-tick span{position:absolute;left:-28px;top:-10px;width:22px;text-align:right;font-size:13px;font-weight:800;color:var(--ink2)}
+.gp-bar{flex:1;border-radius:12px 12px 0 0;position:relative;z-index:1}
+.gp-names{display:flex;gap:14px;margin-left:30px;padding:6px 10px 0}
+.gp-names div{flex:1;text-align:center;font-size:13px;font-weight:800;color:var(--ink2)}
+.gp-names b{display:block;font-size:26px}
+.gp-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(122,107,152,.35)}
+.gp-row b{width:120px;flex:none;font-weight:900}
+.gp-row span{font-size:26px;letter-spacing:2px}
+.gp-key{text-align:center;color:var(--ink2);font-weight:800;font-size:14px;margin-top:8px}
+.gp-q{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:21px;font-weight:900;line-height:1.3}
+.gp-q button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--glass2);border:1.5px solid var(--line)}
+.gp-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gp-opts button{padding:14px;border-radius:18px;background:var(--glass2);border:2px solid var(--line);font-weight:900;font-size:20px}
+.gp-opts button.ok{border-color:var(--ok);background:rgba(34,176,125,.15)} .gp-opts button.bad{border-color:var(--bad);background:rgba(255,90,114,.12)}
 @media (max-width:620px){ .sc-grid,.pj-wrap{grid-template-columns:1fr} .rem,.ps-grid{grid-template-columns:1fr} }
 @media (max-width:620px){ .rd-stats{grid-template-columns:1fr 1fr} .rd-card .w{font-size:26px} }
 @media (max-width:620px){
@@ -568,6 +593,22 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
       <button class="go" id="dcCheck"></button>
     </div>
     <div id="dcResult"></div>
+  </section>
+
+  <!-- ================= GRÁFICOS (Math) ================= -->
+  <section class="screen" id="graph">
+    <button class="back" data-school>‹ My school</button>
+    <div class="glass box">
+      <h2>📊 Math: graphs</h2>
+      <p style="color:var(--ink2);font-weight:700;margin-top:4px" id="gpSub">Read the graph and answer!</p>
+      <div class="dc-prog"><i id="gpBar"></i></div>
+      <div id="gpChart"></div>
+      <div class="gp-q"><button id="gpSay" title="Listen">🔊</button><span id="gpQ"></span></div>
+      <div class="gp-opts" id="gpOpts"></div>
+      <div class="dc-fb" id="gpFb"></div>
+      <button class="go" id="gpNext" style="display:none">Next ›</button>
+    </div>
+    <div id="gpResult"></div>
   </section>
 
   <!-- ================= AYUDANTE DE PROYECTOS ================= -->
@@ -2075,18 +2116,19 @@ function renderSchoolHome(){
   if(!SCHOOL){ card.style.display = 'none'; document.getElementById('schoolTileD').textContent = 'Mon école · coming soon'; return; }
   card.style.display = '';
   document.getElementById('scWeekSub').textContent = (SCHOOL.label && SCHOOL.label.en || '') + ' · Grade 3';
+  // Máximo 3 filas para no saturar: lo del viernes, sus tareas y el tema de mate
   const rows = [];
   const sp = SCHOOL.spelling;
   if(sp) rows.push(`<button class="sc-row r-en" data-sc="spelling"><span class="e">🔤</span><span><b>Spelling: ${escapeHtml(sp.title)}</b><small>${sp.words.length} words · ${escapeHtml(sp.words.slice(0, 3).join(', '))}…</small></span><span class="pill">${pget('spelling').best_stars ? '⭐'.repeat(pget('spelling').best_stars) : sp.test_day ? dayLabel(sp.test_day) : 'Practice'}</span></button>`);
-  const dc = SCHOOL.dictee || SCHOOL.review, dk = SCHOOL.dictee ? 'dictee' : 'review';
-  if(dc) rows.push(`<button class="sc-row r-fr" data-sc="${dk}"><span class="e">✏️</span><span><b>${SCHOOL.dictee ? 'Dictée' : 'On révise'}: ${escapeHtml(dc.title)}</b><small>${dc.words.length} mots · ${escapeHtml(dc.words.slice(0, 3).join(', '))}…</small></span><span class="pill">${pget(dk).best_stars ? '⭐'.repeat(pget(dk).best_stars) : 'FR'}</span></button>`);
-  const pj = (SCHOOL.projects || []).find(p => projectLeft(p) > 0);
-  if(pj) rows.push(`<button class="sc-row r-fr" data-pj="${escapeHtml(pj.id)}"><span class="e">📝</span><span><b>Projet: ${escapeHtml(pj.title)}</b><small>${projectLeft(pj) === 1 ? '1 part left: ' + escapeHtml(pj.steps.find((s, i) => !stepReady(pj, i)).t) : projectLeft(pj) + ' parts left'}</small></span><span class="pill">${projectDone(pj)} / ${pj.steps.length}</span></button>`);
-  const nv = (SCHOOL.novels || [])[0];
-  if(nv) rows.push(`<button class="sc-row r-nv" data-sc="novels"><span class="e">${nv.emoji || '📖'}</span><span><b>Novel: ${escapeHtml(nv.title)}</b><small>Check off the chapters you heard in class</small></span><span class="pill">${novelHeard(nv).length}${nv.chapters ? ' / ' + nv.chapters : ''}</span></button>`);
+  else if(SCHOOL.dictee) rows.push(`<button class="sc-row r-fr" data-sc="dictee"><span class="e">✏️</span><span><b>Dictée: ${escapeHtml(SCHOOL.dictee.title)}</b><small>${SCHOOL.dictee.words.length} mots</small></span><span class="pill">${pget('dictee').best_stars ? '⭐'.repeat(pget('dictee').best_stars) : 'FR'}</span></button>`);
+  const todo = todoList(), left = todo.filter(t => !todoDone(t));
+  if(todo.length) rows.push(`<button class="sc-row r-nv" data-sc="todo"><span class="e">📋</span><span><b>My to-do</b><small>${left.length ? 'Next: ' + escapeHtml(left[0].title) : 'All done! 🎉'}</small></span><span class="pill">${left.length} left</span></button>`);
+  if(SCHOOL.graph) rows.push(`<button class="sc-row r-ok" data-sc="graph"><span class="e">📊</span><span><b>Math: ${escapeHtml(SCHOOL.graph.title || 'Graphs')}</b><small>Read a graph and answer</small></span><span class="pill">${pget('graph').best_stars ? '⭐'.repeat(pget('graph').best_stars) : 'New'}</span></button>`);
   document.getElementById('scWeekRows').innerHTML = rows.join('');
   document.getElementById('schoolTileD').textContent = 'Mon école · spelling, dictée, projects';
-  card.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { SFX.tap(); const k = b.dataset.sc; k === 'novels' ? openSchool() : openDict(k); });
+  card.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { SFX.tap(); const k = b.dataset.sc;
+    if(k === 'todo'){ openSchool(); const t = document.querySelector('.sc-todo'); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    else if(k === 'graph') openGraph(); else openDict(k); });
   card.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { SFX.tap(); openProject(b.dataset.pj); });
 }
 
@@ -2106,8 +2148,34 @@ function openSchool(){
   const m = schoolReminder(true); if(m) Buddy.talk(...m);
 }
 function chipsHtml(words){ return `<div class="chips">${words.map(w => `<button data-w="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}</div>`; }
+// Tareas de Classroom (las escribe la revisión de cada lunes; ella las entrega en Classroom)
+const todoList = () => (SCHOOL && SCHOOL.todo) || [];
+function todoDone(t){
+  if(t.status === 'turned_in') return true;
+  const [kind, id] = (t.open || '').split(':');
+  if(kind === 'project'){ const p = (SCHOOL.projects || []).find(x => x.id === id); return !!p && projectLeft(p) === 0; }
+  if(kind === 'novel'){ const n = (SCHOOL.novels || []).find(x => x.id === id); return !!n && !!n.chapters && novelHeard(n).length >= n.chapters; }
+  return false;
+}
+function todoPill(t){
+  if(t.status === 'turned_in') return 'Turned in ✓';
+  const [kind, id] = (t.open || '').split(':');
+  if(kind === 'project'){ const p = (SCHOOL.projects || []).find(x => x.id === id); return p ? `${projectDone(p)} / ${p.steps.length}` : 'Open ›'; }
+  if(kind === 'novel'){ const n = (SCHOOL.novels || []).find(x => x.id === id); return n ? `${novelHeard(n).length}${n.chapters ? ' / ' + n.chapters : ''} ✓` : 'Open ›'; }
+  return 'Play ›';
+}
+function todoCard(){
+  const todo = todoList(); if(!todo.length) return '';
+  const left = todo.filter(t => !todoDone(t)).length;
+  return `<div class="glass sc-card sc-todo"><div class="top"><span class="e">📋</span><span class="flag">From Classroom</span></div>
+    <h3>My to-do · ${left ? left + ' left' : 'all done! 🎉'}</h3>
+    ${todo.map(t => { const nv = (t.open || '').startsWith('novel:') ? t.open.split(':')[1] : '';
+      return `<button class="td-row${todoDone(t) ? ' done' : ''}" data-todo="${escapeHtml(t.id)}"${nv ? ` data-nv="${escapeHtml(nv)}"` : ''}><span class="e">${t.e || '📝'}</span><span><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.what ? t.what.en : '')}</small></span><span class="pill nv-count">${escapeHtml(todoPill(t))}</span></button>${nv ? `<div class="chaps" id="ch-${escapeHtml(nv)}" style="display:none"></div>` : ''}`; }).join('')}
+    <p style="font-size:13px;margin-top:4px">You turn in your work in Classroom. This list updates every Monday ✨</p></div>`;
+}
 function renderSchoolGrid(){
   const g = [], S = SCHOOL;
+  g.push(todoCard());
   if(S.spelling){
     const b = pget('spelling').best_stars;
     g.push(`<div class="glass sc-card" style="background:rgba(255,180,162,.35)"><div class="top"><span class="e">🔤</span><span class="flag">EN${S.spelling.test_day ? ' · test ' + dayLabel(S.spelling.test_day) : ''}</span></div>
@@ -2121,28 +2189,39 @@ function renderSchoolGrid(){
       <h3>Dictée</h3>${S.dictee ? `<p>${escapeHtml(S.dictee.title)}</p>` : `<p>Pas de dictée cette semaine.${S.review ? ` On révise ${escapeHtml(S.review.title)} :` : ''}</p>`}
       ${dc ? chipsHtml(dc.words) + `<div style="font-size:20px">${starStr(b)}</div><button class="go" data-dict="${dk}">${S.dictee ? 'Pratiquer ›' : 'Réviser ›'}</button>` : ''}</div>`);
   }
-  if((S.projects || []).length){
+  if(!todoList().length && (S.projects || []).length){
     g.push(`<div class="glass sc-card"><div class="top"><span class="e">📝</span><span class="flag">Classroom</span></div><h3>My projects</h3>
       ${S.projects.map(p => `<button class="pj-btn" data-pj="${escapeHtml(p.id)}">${p.emoji || '📝'} ${escapeHtml(p.title)}<small>${projectDone(p)} of ${p.steps.length} parts ready${projectLeft(p) ? '' : ' · done! 🎉'}</small><div class="pbar"><i style="width:${Math.round(projectDone(p) / p.steps.length * 100)}%"></i></div></button>`).join('')}
       <p style="font-size:13px">You write in your Slides. Here you get your ideas ready ✨</p></div>`);
   }
-  if((S.novels || []).length){
+  if(S.graph){
+    const b = pget('graph').best_stars;
+    g.push(`<div class="glass sc-card" style="background:rgba(143,227,195,.35)"><div class="top"><span class="e">📊</span><span class="flag">Math</span></div>
+      <h3>Math: ${escapeHtml(S.graph.title || 'Graphs')}</h3><p>${escapeHtml(S.graph.note ? S.graph.note.en : 'Read the graph and answer!')}</p>
+      <div style="font-size:20px">${starStr(b)}</div><button class="go" data-graph>Practice graphs ›</button></div>`);
+  }
+  if(!todoList().length && (S.novels || []).length){
     g.push(`<div class="glass sc-card" style="background:rgba(199,178,255,.3)"><div class="top"><span class="e">📖</span><span class="flag">EN · Novel study</span></div><h3>My novels</h3>
       <p style="font-size:14px">Tap a book, then tap each chapter you heard in class.</p>
-      ${S.novels.map(n => { const h = novelHeard(n); return `<button class="nv" data-nv="${escapeHtml(n.id)}">${n.emoji || '📖'} ${escapeHtml(n.title)}<small>${h.length ? h.length + (n.chapters ? ' / ' + n.chapters : '') + ' ✓' : n.chapters ? n.chapters + ' ch.' : ''}</small></button><div class="chaps" id="ch-${escapeHtml(n.id)}" style="display:none"></div>`; }).join('')}</div>`);
+      ${S.novels.map(n => { const h = novelHeard(n); return `<button class="nv" data-nv="${escapeHtml(n.id)}">${n.emoji || '📖'} ${escapeHtml(n.title)}<small class="nv-count">${h.length ? h.length + (n.chapters ? ' / ' + n.chapters : '') + ' ✓' : n.chapters ? n.chapters + ' ch.' : ''}</small></button><div class="chaps" id="ch-${escapeHtml(n.id)}" style="display:none"></div>`; }).join('')}</div>`);
   }
   if((S.links || []).length){
     g.push(`<div class="glass sc-card"><div class="top"><span class="e">🚀</span><span class="flag">Opens outside</span></div><h3>My school sites</h3>
       <div class="links">${S.links.map(l => `<a href="${escapeHtml(l.u)}" target="_blank" rel="noopener">${l.e || '🔗'} ${escapeHtml(l.t)}<small>${escapeHtml(l.lang || '')}</small></a>`).join('')}</div></div>`);
   }
-  const wk = Object.values(SC_PROG).filter(p => p.week_start === SC_WEEK).reduce((a, p) => a + (p.best_stars || 0), 0);
-  g.push(`<div class="glass sc-card" style="background:rgba(143,227,195,.35)"><div class="top"><span class="e">🏆</span><span class="flag">This week</span></div><h3>My school stars</h3>
-    <div style="font-size:28px">⭐ ${wk}</div><p>School prizes: ${SCHOOL_PRIZES.map(it => owned.has(it.id) ? it.e : '🔒').join(' ')} · wear them from 🎁 Shop</p></div>`);
   const grid = document.getElementById('scGrid'); grid.innerHTML = g.join('');
   grid.querySelectorAll('.chips [data-w]').forEach(b => b.onclick = () => say(b.dataset.w, b.closest('.sc-card').querySelector('[data-dict="spelling"]') ? 'en' : 'fr'));
   grid.querySelectorAll('[data-dict]').forEach(b => b.onclick = () => openDict(b.dataset.dict));
   grid.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => openProject(b.dataset.pj));
-  grid.querySelectorAll('[data-nv]').forEach(b => b.onclick = () => toggleNovel(b.dataset.nv));
+  grid.querySelectorAll('.nv[data-nv]').forEach(b => b.onclick = () => toggleNovel(b.dataset.nv));
+  grid.querySelectorAll('[data-graph]').forEach(b => b.onclick = () => openGraph());
+  grid.querySelectorAll('[data-todo]').forEach(b => b.onclick = () => {
+    const t = todoList().find(x => x.id === b.dataset.todo); if(!t) return; SFX.tap();
+    const [kind, ...rest] = (t.open || '').split(':'), id = rest.join(':');
+    if(kind === 'project') openProject(id);
+    else if(kind === 'novel') toggleNovel(id);
+    else if(kind === 'link' && /^https:\/\//.test(id)) window.open(id, '_blank', 'noopener');
+  });
 }
 function toggleNovel(id){
   const n = SCHOOL.novels.find(x => x.id === id), box = document.getElementById('ch-' + id);
@@ -2160,7 +2239,7 @@ function toggleNovel(id){
       if(on && n.chapters && heard.length === n.chapters) Buddy.cheer(`You finished ${escapeHtml(n.title)}! 📚`, 'What a great listener!', true);
       else if(on) Buddy.talk(`Chapter ${c} ✓`, escapeHtml(n.title));
       renderSchoolHome();
-      const lbl = document.querySelector(`[data-nv="${id}"] small`); if(lbl) lbl.textContent = heard.length ? heard.length + (n.chapters ? ' / ' + n.chapters : '') + ' ✓' : '';
+      const lbl = document.querySelector(`[data-nv="${id}"] .nv-count`); if(lbl) lbl.textContent = heard.length + (n.chapters ? ' / ' + n.chapters : '') + ' ✓';
     });
   };
   draw(); box.style.display = 'flex';
@@ -2244,6 +2323,95 @@ document.getElementById('dcSpeak').onclick = () => dc && say(dc.words[dc.i], dc.
 document.getElementById('dcSlow').onclick = () => dc && say(dc.words[dc.i], dc.lang, true);
 document.getElementById('dcCheck').onclick = dcCheck;
 document.getElementById('dcIn').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); dcCheck(); } });
+
+/* Math: leer gráficos (barras y dibujos). Se crea en el iPad; 5 preguntas; estrellas como el dictado */
+const GP_THEMES = [
+  { title:'Our class: favourite fruit', who:'children', items:[['🍎','Apple'],['🍌','Banana'],['🍓','Strawberry'],['🍇','Grapes']] },
+  { title:'Our class: favourite pet', who:'children', items:[['🐶','Dog'],['🐱','Cat'],['🐟','Fish'],['🐰','Rabbit']] },
+  { title:'Our class: winter fun', who:'children', items:[['⛸️','Skating'],['🛷','Sledding'],['⛄','Snowman'],['⛷️','Skiing']] },
+  { title:'Our class: favourite colour', who:'children', items:[['🔴','Red'],['🔵','Blue'],['🟢','Green'],['🟡','Yellow']] },
+  { title:'Snacks at lunch', who:'snacks', items:[['🧀','Cheese'],['🥕','Carrots'],['🍪','Cookies'],['🍎','Apples']] }
+];
+const GP_COLORS = ['#ff8fb1','#6fb6ff','#3fbfa8','#ffb700'];
+const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let gp = null;
+function gpData(){
+  const th = GP_THEMES[Math.floor(Math.random() * GP_THEMES.length)];
+  let counts;
+  do { counts = th.items.map(() => 1 + Math.floor(Math.random() * 9)); }
+  while(new Set(counts).size < 4);   // sin empates: siempre hay un "más" y un "menos" claros
+  return { th, counts, pict: Math.random() < .5 };
+}
+function numOpts(ans){
+  const set = new Set([ans]);
+  for(const d of shuffle([1, -1, 2, -2, 3, -3])){ if(set.size >= 3) break; if(ans + d >= 0) set.add(ans + d); }
+  return shuffle([...set]).map(String);
+}
+function gpQuestions(d){
+  const { th, counts } = d, n = i => `${th.items[i][0]} ${th.items[i][1]}`;
+  const max = counts.indexOf(Math.max(...counts)), min = counts.indexOf(Math.min(...counts));
+  const a = Math.floor(Math.random() * 4), total = counts.reduce((x, y) => x + y, 0);
+  const all = th.items.map((_, i) => n(i));
+  return ([
+    { q:`How many ${th.who} chose ${th.items[a][1].toLowerCase()}?`, ans:String(counts[a]), opts:numOpts(counts[a]) },
+    { q:`Which one has the most?`, ans:n(max), opts:shuffle(all) },
+    { q:`Which one has the least?`, ans:n(min), opts:shuffle(all) },
+    { q:`How many more ${th.items[max][1].toLowerCase()} than ${th.items[min][1].toLowerCase()}?`, ans:String(counts[max] - counts[min]), opts:numOpts(counts[max] - counts[min]) },
+    { q:`How many ${th.who} in all?`, ans:String(total), opts:numOpts(total) }
+  ]);
+}
+function gpChartHtml(d){
+  const { th, counts, pict } = d;
+  if(pict) return `<div class="gp-chart"><h3>${escapeHtml(th.title)}</h3>${th.items.map((it, i) => `<div class="gp-row"><b>${it[0]} ${escapeHtml(it[1])}</b><span>${'🙂'.repeat(counts[i])}</span></div>`).join('')}<div class="gp-key">Each 🙂 = 1</div></div>`;
+  const ticks = Array.from({ length: 11 }, (_, i) => `<div class="gp-tick" style="bottom:${i * 10}%"><span>${i % 2 === 0 ? i : ''}</span></div>`).join('');
+  return `<div class="gp-chart"><h3>${escapeHtml(th.title)}</h3><div class="gp-plot">${ticks}${counts.map((c, i) => `<div class="gp-bar" style="height:${c * 10}%;background:${GP_COLORS[i]}"></div>`).join('')}</div>
+    <div class="gp-names">${th.items.map(it => `<div><b>${it[0]}</b>${escapeHtml(it[1])}</div>`).join('')}</div></div>`;
+}
+function openGraph(){
+  const d = gpData();
+  gp = { d, qs: gpQuestions(d), i:0, ok:0, tried:false };
+  document.getElementById('gpChart').innerHTML = gpChartHtml(d);
+  document.getElementById('gpResult').innerHTML = '';
+  document.getElementById('gpSub').textContent = d.pict ? 'A picture graph! Count the faces and answer.' : 'A bar graph! Look at how tall each bar is.';
+  show('graph'); gpShow();
+}
+function gpShow(){
+  const q = gp.qs[gp.i]; gp.tried = false;
+  document.getElementById('gpBar').style.width = (gp.i / gp.qs.length * 100) + '%';
+  document.getElementById('gpQ').textContent = `${gp.i + 1}. ${q.q}`;
+  document.getElementById('gpFb').innerHTML = '';
+  document.getElementById('gpNext').style.display = 'none';
+  const box = document.getElementById('gpOpts');
+  box.innerHTML = q.opts.map(o => `<button data-o="${escapeHtml(o)}">${escapeHtml(o)}</button>`).join('');
+  box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+    if(b.disabled) return;
+    if(b.dataset.o === q.ans){
+      if(!gp.tried) gp.ok++;
+      b.classList.add('ok'); box.querySelectorAll('button').forEach(x => x.disabled = true);
+      SFX.wear(); document.getElementById('gpFb').innerHTML = `<span class="ok">${['Great! ✨','Yes! 🌟','You got it! 💪'][Math.floor(Math.random() * 3)]}</span>`;
+      const nx = document.getElementById('gpNext'); nx.style.display = ''; nx.textContent = gp.i === gp.qs.length - 1 ? 'Finish ⭐' : 'Next ›';
+    }else{
+      gp.tried = true; b.classList.add('bad'); b.disabled = true; SFX.oops();
+      document.getElementById('gpFb').innerHTML = '<span class="no" style="text-decoration:none">Look at the graph again 👀</span>';
+    }
+  });
+  setTimeout(() => say(q.q, 'en'), 250);
+}
+async function gpFinish(){
+  const total = gp.qs.length, n = gp.ok >= total ? 3 : gp.ok >= 3 ? 2 : 1;
+  document.getElementById('gpBar').style.width = '100%';
+  const out = document.getElementById('gpResult');
+  const row = await schoolSave('graph', { ok:gp.ok, total, at:new Date().toISOString() }, n);
+  out.innerHTML = `<div class="glass result"><div class="bigstars">${'<span>⭐</span>'.repeat(n)}${'<span style="opacity:.25">⭐</span>'.repeat(3 - n)}</div>
+    <div class="say"><span class="p">${Buddy.mini()}</span><p>${gp.ok} / ${total} right the first time${row && row.gained ? ` · +${row.gained}⭐` : ''}</p></div>
+    <button class="go" id="gpAgain">↺ A new graph</button><button class="go soft" data-school>‹ My school</button></div>`;
+  document.getElementById('gpAgain').onclick = openGraph;
+  out.querySelector('[data-school]').onclick = () => openSchool();
+  Buddy.result(n, 0); renderSchoolHome();
+  out.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+document.getElementById('gpSay').onclick = () => gp && say(gp.qs[gp.i].q, 'en');
+document.getElementById('gpNext').onclick = () => { if(!gp) return; gp.i++; gp.i >= gp.qs.length ? gpFinish() : gpShow(); };
 
 /* Ayudante de proyectos: ella escribe sus ideas; la app no escribe la tarea por ella */
 let pj = null, pjStep = 0;
@@ -2342,7 +2510,8 @@ async function renderParentSchool(){
       ${S.spelling ? `<tr><td>Spelling ${escapeHtml(S.spelling.title)} (${S.spelling.words.length} palabras)</td><td>Dictado con voz en inglés</td></tr>` : ''}
       <tr><td>${S.dictee ? 'Dictée ' + escapeHtml(S.dictee.title) : 'Sin dictée esta semana'}</td><td>${S.review ? 'Repaso con voz en francés: ' + escapeHtml(S.review.title) : '—'}</td></tr>
       ${(S.projects || []).map(p => `<tr><td>${escapeHtml(p.title)}</td><td>Ayudante: ${projectDone(p)} de ${p.steps.length} partes listas (ella copia sus ideas a sus Slides)</td></tr>`).join('')}
-      ${(S.novels || []).length ? `<tr><td>Novel study (${S.novels.length} novelas)</td><td>Checklist por capítulo</td></tr>` : ''}
+      ${todoList().length ? `<tr><td>${todoList().length} tareas de Classroom</td><td>Lista "My to-do" con qué hacer y el botón al juego o proyecto (ella entrega en Classroom)</td></tr>` : ''}
+      ${S.graph ? `<tr><td>Math: ${escapeHtml(S.graph.note ? S.graph.note.es : S.graph.title)}</td><td>Práctica de gráficos con voz</td></tr>` : ''}
     </table>
     ${(S.dates || []).length ? `<h3 style="margin-top:14px">Fechas</h3><table>${S.dates.map(d => `<tr><td style="width:120px"><b>${escapeHtml(new Date(d.d + 'T12:00:00').toLocaleDateString('es-CA', { weekday:'short', day:'numeric', month:'short' }))}</b></td><td>${escapeHtml(d.es)}</td></tr>`).join('')}</table>` : ''}
     <h3 style="margin-top:14px">Cómo le va</h3>
@@ -2350,7 +2519,9 @@ async function renderParentSchool(){
       ${S.spelling ? `<tr><td>Spelling</td><td>${res(sp, pget('spelling').best_stars)}</td></tr>` : ''}
       ${(S.dictee || S.review) ? `<tr><td>${S.dictee ? 'Dictée' : 'Repaso francés'}</td><td>${res(rv, pget(S.dictee ? 'dictee' : 'review').best_stars)}</td></tr>` : ''}
       ${(S.projects || []).map(p => { const n = Object.values(projectIdeas(p)).reduce((a, x) => a + x.length, 0); return `<tr><td>${escapeHtml(p.title)}</td><td>${n} idea${n === 1 ? '' : 's'} guardada${n === 1 ? '' : 's'}</td></tr>`; }).join('')}
-      ${(S.novels || []).map(n => `<tr><td>${escapeHtml(n.title)}</td><td>${novelHeard(n).length}${n.chapters ? ' de ' + n.chapters : ''} capítulo${novelHeard(n).length === 1 && !n.chapters ? '' : 's'}</td></tr>`).join('')}
+      ${S.graph ? `<tr><td>Gráficos</td><td>${pget('graph').data.total ? `${pget('graph').data.ok} / ${pget('graph').data.total} · ${'⭐'.repeat(pget('graph').best_stars)}` : 'Aún no practica'}</td></tr>` : ''}
+      ${todoList().map(t => `<tr><td>${escapeHtml(t.title)}</td><td>${t.status === 'turned_in' ? 'Entregada en Classroom ✓' : todoDone(t) ? 'Lista en la app; falta entregarla en Classroom' : 'Pendiente'}</td></tr>`).join('')}
+      ${(S.novels || []).filter(n => !todoList().length || todoList().some(t => t.open === 'novel:' + n.id)).map(n => `<tr><td>${escapeHtml(n.title)}</td><td>${novelHeard(n).length}${n.chapters ? ' de ' + n.chapters : ''} capítulo${novelHeard(n).length === 1 && !n.chapters ? '' : 's'}</td></tr>`).join('')}
     </table>`;
   document.getElementById('psPhotoBtn').onclick = () => document.getElementById('psPhoto').click();
 }

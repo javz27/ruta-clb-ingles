@@ -2537,43 +2537,13 @@ document.getElementById('psPhoto').onchange = async e => {
   document.getElementById('psPhotoMsg').textContent = '✓ Foto guardada. Se agrega a la app en la próxima revisión.';
 };
 
-/* ---------- Entrar (solo en la copia) ---------- */
-function showLogin(msg){
-  const box = document.getElementById('loading');
-  box.innerHTML = `<div class="glass box" style="max-width:460px;width:100%;text-align:left;font-weight:700">
-    <h2 style="font-size:26px">🎒 My school</h2>
-    <p style="color:var(--ink2);margin:6px 0 14px">Entra con la cuenta de Sarahi (papá o mamá escriben la contraseña).</p>
-    <form id="lgForm">
-      <input id="lgEmail" type="email" autocomplete="username" placeholder="Correo de Sarahi" required style="width:100%;font:inherit;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--glass2);color:var(--ink)">
-      <input id="lgPass" type="password" autocomplete="current-password" placeholder="Contraseña" required style="width:100%;font:inherit;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--glass2);color:var(--ink);margin-top:10px">
-      <button class="go" type="submit" id="lgBtn">Entrar</button>
-    </form>
-    <p id="lgMsg" style="color:var(--bad);margin-top:10px">${escapeHtml(msg || '')}</p></div>`;
-  document.getElementById('lgForm').onsubmit = async e => {
-    e.preventDefault();
-    const btn = document.getElementById('lgBtn'); btn.disabled = true; btn.textContent = '…';
-    const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('lgEmail').value.trim(), password: document.getElementById('lgPass').value });
-    if(error){ btn.disabled = false; btn.textContent = 'Entrar'; document.getElementById('lgMsg').textContent = /invalid/i.test(error.message) ? 'Correo o contraseña incorrectos.' : error.message; return; }
-    location.reload();
-  };
-}
-function showWrongAccount(email){
-  document.getElementById('loading').innerHTML = `<div class="glass box" style="max-width:480px;width:100%;text-align:left;font-weight:700">
-    <h2 style="font-size:24px">Esta app es de Sarahi 🎒</h2>
-    <p style="color:var(--ink2);margin-top:8px;line-height:1.45">Ahora estás con <b>${escapeHtml(email)}</b>. Para ver "My school", entra con la cuenta de Sarahi. En este dispositivo se cerrará tu sesión de CLB Path.</p>
-    <button class="go" id="wgSwitch">Entrar con la cuenta de Sarahi</button>
-    <button class="go soft" id="wgBack">Volver a CLB Path</button></div>`;
-  document.getElementById('wgSwitch').onclick = async () => { await sb.auth.signOut(); showLogin(''); };
-  document.getElementById('wgBack').onclick = () => location.replace('ruta-clb.html');
-}
-
 /* ---------- Arranque ---------- */
 async function boot(){
   const { data: { session } } = await sb.auth.getSession();
-  // En la copia no se redirige: se entra aquí mismo (así no termina en la app vieja)
-  if(!session){ showLogin(''); return; }
+  // Como antes: se entra por CLB Path y cada cuenta va a su sitio (Sarahi llega aquí)
+  if(!session){ location.replace('ruta-clb.html'); return; }
   const { data: perfil } = await sb.from('learner_profile').select('mode, display_name').maybeSingle();
-  if(!perfil || perfil.mode !== 'nino'){ showWrongAccount(session.user.email || ''); return; }
+  if(!perfil || perfil.mode !== 'nino'){ location.replace('ruta-clb.html'); return; }
   USER_ID = session.user.id;
   KID_NAME = perfil.display_name || 'Sarahi';
   let { data: row, error } = await sb.from('buddy_state').select('*').maybeSingle();

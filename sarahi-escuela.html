@@ -1,0 +1,2424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sarahi · My school</title>
+<meta name="theme-color" content="#fdf6ff">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   CLB Path · modo niño (Sarahi). Diseño aprobado en maqueta-sarahi-companero.html.
+   Fase 2: pantalla, compañero guardado en Supabase (buddy_state) y voces de Azure.
+   Escribir y Hablar (con estrellas) llegan en la Fase 3.
+   COPIA sarahi-escuela.html: agrega "Mi escuela" (maqueta aprobada el 7 dic 2026).
+   El original sarahi.html no se toca.
+   ===================================================================== */
+:root{
+  --ink:#3a2a5c; --ink2:#7a6b98; --glass:rgba(255,255,255,.62); --glass2:rgba(255,255,255,.82); --line:rgba(255,255,255,.9);
+  --peach:#ffb4a2; --butter:#ffe08a; --mint:#8fe3c3; --sky:#9cc8ff; --lilac:#c7b2ff; --rose:#ff9ec7;
+  --ok:#22b07d; --bad:#ff5a72; --star:#ffb700; --shadow:0 18px 40px rgba(122,90,180,.18);
+  --bg:#fdf6ff;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ink:#fbf4ff; --ink2:#cbbde8; --glass:rgba(48,38,80,.62); --glass2:rgba(56,44,92,.86); --line:rgba(255,255,255,.12);
+  --bg:#1c1633; --shadow:0 18px 40px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Nunito",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* Fondo "aurora" pastel: manchas suaves que se mueven, sin franjas */
+.aurora{position:fixed;inset:-20vmax;z-index:-1;filter:blur(60px);opacity:.75}
+.aurora i{position:absolute;width:45vmax;height:45vmax;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:var(--peach);left:5%;top:5%}
+.aurora i:nth-child(2){background:var(--butter);left:50%;top:0;animation-delay:-4s}
+.aurora i:nth-child(3){background:var(--mint);left:60%;top:45%;animation-delay:-8s}
+.aurora i:nth-child(4){background:var(--sky);left:10%;top:50%;animation-delay:-12s}
+.aurora i:nth-child(5){background:var(--lilac);left:35%;top:30%;animation-delay:-6s}
+@keyframes float{to{transform:translate(6vmax,-5vmax) scale(1.1)}}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .aurora{opacity:.35} }
+.wrap{max-width:900px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 40px}
+.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1.5px solid var(--line);border-radius:30px;box-shadow:var(--shadow)}
+.screen{display:none;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+/* Pantalla de carga */
+.loading{display:grid;place-items:center;min-height:70vh;text-align:center;font-weight:800;color:var(--ink2);font-size:20px}
+.loading .e{font-size:64px;display:block;animation:bob 1.4s ease-in-out infinite}
+/* Cabecera */
+.head{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.pet{width:76px;height:76px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:var(--glass2);flex:none;animation:bob 3s ease-in-out infinite}
+.pet svg{width:62px;height:62px}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.head h1{font-size:32px;font-weight:900;line-height:1}
+.head p{color:var(--ink2);font-weight:600;font-size:16px;margin-top:4px}
+.head .right{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#musicChip.off{opacity:.6}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:16px;border:1.5px solid var(--line)}
+.pets{display:flex;gap:8px;padding:0 18px 16px;flex-wrap:wrap;align-items:center}
+.pets span{font-weight:700;color:var(--ink2);font-size:15px;margin-right:4px}
+.pets button[data-pet]{width:96px;padding:6px 4px 8px;border-radius:22px;background:var(--glass2);display:flex;flex-direction:column;align-items:center;gap:2px;border:2.5px solid transparent;font-weight:800;font-size:14px}
+.pets button[data-pet] .mini-kit{width:62px;height:62px}
+.tgl{width:52px;height:52px;border-radius:18px;background:var(--glass2);display:grid;place-items:center}
+.pets button.on{border-color:var(--ink);background:var(--glass)}
+.pets button svg{width:38px;height:38px}
+/* Tarjetas */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.tile{padding:20px;border-radius:30px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:170px;position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
+.tile:active{transform:scale(.96)}
+.tile .ic{font-size:42px;line-height:1}
+.tile .t{font-size:24px;font-weight:900;line-height:1.05;margin-top:6px}
+.tile .d{font-size:15px;font-weight:600;color:var(--ink2)}
+.tile .lang{position:absolute;top:16px;right:16px;font-size:13px;font-weight:900;padding:3px 10px;border-radius:999px;background:var(--glass2)}
+.tile .st{margin-top:auto;font-size:20px;letter-spacing:2px}
+.tile .soon{margin-top:auto;align-self:flex-start;font-size:13px;font-weight:900;padding:4px 12px;border-radius:999px;background:var(--glass2);color:var(--ink2)}
+.t-wen{background:linear-gradient(135deg,rgba(255,180,162,.55),rgba(255,224,138,.55))}
+.t-sen{background:linear-gradient(135deg,rgba(156,200,255,.55),rgba(199,178,255,.55))}
+.t-wfr{background:linear-gradient(135deg,rgba(143,227,195,.55),rgba(156,200,255,.55))}
+.t-sfr{background:linear-gradient(135deg,rgba(255,158,199,.5),rgba(199,178,255,.55))}
+.joke{margin-top:14px;padding:18px 20px;display:flex;gap:14px;align-items:center}
+.joke .ic{font-size:40px}
+.joke b{display:block;font-size:18px}
+.joke p{font-size:17px;font-weight:600}
+.joke .ans{color:var(--ink2);margin-top:4px;display:none}
+.joke.open .ans{display:block}
+.joke .tap{font-size:13px;color:var(--ink2);font-weight:700}
+.foot{text-align:center;margin-top:16px}
+.foot button{font-weight:800;color:var(--ink2);font-size:15px;text-decoration:underline}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:17px;padding:8px 14px;border-radius:999px;background:var(--glass2);margin-bottom:12px}
+.box{padding:22px;margin-top:14px}
+.go{display:block;width:100%;margin-top:16px;padding:16px;border-radius:22px;font-size:22px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff8fb1,#a98bff 55%,#6fb6ff);box-shadow:0 10px 24px rgba(169,139,255,.45)}
+.go:active{transform:scale(.98)}
+.go.soft{background:var(--glass2);color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}
+/* ===== Compañero (gatita, alce o ajolote) ===== */
+.buddy{display:flex;align-items:center;gap:18px;padding:18px 20px 6px;position:relative}
+.kit{width:200px;height:200px;flex:none;cursor:pointer;touch-action:manipulation;position:relative}
+.kit svg{width:100%;height:100%;overflow:visible}
+.bubble{position:relative;background:var(--glass2);border:1.5px solid var(--line);border-radius:24px;padding:14px 18px;font-weight:800;font-size:20px;line-height:1.3;max-width:420px;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,1.6,.4,1);cursor:pointer}
+.bubble:before{content:"";position:absolute;left:-10px;top:34px;border:10px solid transparent;border-right-color:var(--glass2);border-left:0}
+.bubble.pop{transform:scale(1.06)}
+.bubble small{display:block;font-size:14px;color:var(--ink2);font-weight:700;margin-top:4px}
+.kname{display:flex;gap:8px;align-items:center;padding:0 20px 14px;color:var(--ink2);font-weight:700;font-size:15px}
+.kname input{font:inherit;font-weight:900;color:var(--ink);background:var(--glass2);border:1.5px solid var(--line);border-radius:14px;padding:4px 12px;width:150px}
+/* partes animadas */
+.k-tail{transform-origin:150px 190px;animation:tail 2.4s ease-in-out infinite}
+.happy .k-tail{animation-duration:.6s}
+@keyframes tail{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg)}}
+.k-body{transform-origin:110px 200px;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.985)}}
+.k-head{transform-origin:110px 140px;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.k-earL{transform-origin:72px 66px} .k-earR{transform-origin:148px 66px}
+.twitchL{animation:twL .5s ease-in-out} .twitchR{animation:twR .5s ease-in-out}
+@keyframes twL{40%{transform:rotate(-14deg)}} @keyframes twR{40%{transform:rotate(14deg)}}
+.k-eye{transform-box:fill-box;transform-origin:center;transition:transform .09s}
+.blink .k-eye{transform:scaleY(.08)}
+.k-pupils{transition:transform .12s ease-out}
+.k-happyEyes,.k-sleepEyes,.k-open{opacity:0;transition:opacity .15s}
+.happy .k-eye,.purr .k-eye{opacity:0} .happy .k-happyEyes,.purr .k-happyEyes{opacity:1}
+.sleep .k-eye{opacity:0} .sleep .k-sleepEyes{opacity:1}
+.meow .k-open{opacity:1} .meow .k-closed{opacity:0}
+.k-blush{transition:opacity .3s;opacity:.45} .purr .k-blush,.happy .k-blush{opacity:.85}
+.jump{animation:jump .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes jump{30%{transform:translateY(-26px) scale(1.04,.97)}60%{transform:translateY(0) scale(1.05,.94)}}
+.wiggle{animation:wig .6s ease-in-out}
+@keyframes wig{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.fx{position:absolute;pointer-events:none;font-size:26px;animation:fxup 1.6s ease-out forwards}
+@keyframes fxup{from{opacity:0;transform:translate(-50%,0) scale(.5)}15%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--dx)),-110px) scale(1.2)}}
+.zzz{position:absolute;right:18px;top:20px;font-weight:900;color:var(--ink2);font-size:22px;opacity:0;pointer-events:none}
+.kit.sleep .zzz{opacity:1;animation:zz 2s ease-in-out infinite}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(14px,-30px);opacity:0}}
+.mini-kit{display:inline-block;width:56px;height:56px;vertical-align:middle}
+.mini-kit svg{width:100%;height:100%}
+@media (min-width:621px){ .stage > .buddy{padding-right:180px} }
+@media (max-width:620px){ .buddy{flex-direction:column;text-align:center} .bubble:before{display:none} .kit{width:170px;height:170px} }
+/* Fuera del inicio, el compañero acompaña flotando abajo a la derecha */
+.float-buddy{position:fixed;right:10px;bottom:10px;z-index:60;display:flex;align-items:flex-end;gap:6px;flex-direction:row-reverse;pointer-events:none}
+.float-buddy .kit{width:120px;height:120px;pointer-events:auto}
+.float-buddy .bubble{font-size:16px;padding:10px 14px;max-width:230px;pointer-events:auto}
+.float-buddy .bubble:before{top:auto;bottom:30px}
+.float-buddy .buddy{padding:0;align-items:flex-end}
+/* Tienda */
+.shop-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.shop-h b{font-size:21px;font-weight:900}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.item{padding:10px 6px;border-radius:20px;background:var(--glass2);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.item:active{transform:scale(.93)}
+.item .e{font-size:34px;line-height:1.1}
+.item .c{font-size:13px;color:var(--ink2)}
+.item.own .c{color:var(--ok)}
+.item.wear{border-color:var(--ok);background:rgba(34,176,125,.12)}
+.item.treat .c{color:#e08a00}
+.item.fav{border-color:#ffb24d}
+.shop-grid .grp{grid-column:1/-1;font-weight:900;font-size:15px;color:var(--ink2);margin-top:6px}
+.shop-grid .grp:empty{margin:0}
+.item .e svg{display:block}
+/* Casita, necesidades, paleta y comida */
+.stage{position:relative}
+.house{position:absolute;right:26px;bottom:6px;width:150px;height:150px;cursor:pointer;z-index:1}
+.house svg{width:100%;height:100%}
+.house .smoke{opacity:0}
+.house.occupied .win{fill:#ffe08a}
+.house.occupied .smoke{opacity:.8;animation:smoke 2.4s ease-out infinite}
+.house.occupied:after{content:"z z Z";position:absolute;right:-4px;top:-6px;font-weight:900;color:var(--ink2);font-size:20px;animation:zz 2s ease-in-out infinite}
+@keyframes smoke{from{transform:translateY(0);opacity:.8}to{transform:translateY(-14px);opacity:0}}
+.kit{z-index:2}
+.kit.walkhome{transition:transform 1.8s cubic-bezier(.4,0,.3,1),opacity .4s 1.5s;transform:translate(var(--hx),var(--hy)) scale(.35);animation:waddle .3s ease-in-out 6}
+.kit.inhouse{opacity:0;pointer-events:none}
+.house.occupied{z-index:3}
+.kit.comeout{transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .2s;transform:none;opacity:1}
+@keyframes waddle{50%{rotate:6deg}}
+.float-buddy .house{display:none}
+.needs{display:flex;gap:16px;flex-wrap:wrap;padding:0 20px 10px;font-weight:800;font-size:14px;color:var(--ink2);align-items:center}
+.needs span{display:flex;align-items:center;gap:6px}
+.meter{display:inline-block;width:90px;height:10px;border-radius:9px;background:var(--glass2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.palette{padding:0 20px 18px}
+.pal-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.pal-tabs button{padding:6px 12px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:14px;border:2px solid transparent}
+.pal-tabs button.on{border-color:var(--ink)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.sw.on{transform:scale(1.18);outline:3px solid var(--ink);outline-offset:2px}
+.flyfood{position:fixed;z-index:999;font-size:40px;pointer-events:none;transform:translate(-50%,-50%);animation:fly .85s cubic-bezier(.4,-.3,.6,1) forwards}
+@keyframes fly{to{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.5) rotate(200deg);opacity:.9}}
+.chew .k-open{animation:chew .3s steps(2) 3}
+@keyframes chew{50%{opacity:0}}
+.dance{animation:dance .55s ease-in-out 4}
+@keyframes dance{25%{transform:rotate(-8deg) translateY(-8px)}75%{transform:rotate(8deg) translateY(-8px)}}
+.hug{animation:hug 1.6s ease-in-out}
+@keyframes hug{20%,80%{transform:scale(1.08,.94)}}
+.listen .k-earL{transform:rotate(-10deg)} .listen .k-earR{transform:rotate(10deg)}
+.k-sadEyes{opacity:0}
+@media (max-width:620px){ .house{width:110px;height:110px;right:10px} }
+/* Personalizar: escondido hasta que ella lo abre */
+.custom-row{display:flex;justify-content:flex-end;padding:0 20px 14px;margin-top:-34px;gap:8px;flex-wrap:wrap}
+.custom-btn{position:relative;padding:8px 16px;border-radius:999px;background:var(--glass2);border:1.5px solid var(--line);font-weight:900;font-size:15px}
+.custom{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;overflow:hidden}
+.custom > *{overflow:hidden}
+.custom.open{grid-template-rows:1fr}
+.custom-inner{min-height:0}
+.custom-done{padding:0 20px 18px}
+.custom-done .go{margin-top:0;font-size:18px;padding:12px}
+@media (max-width:620px){ .custom-row{margin-top:0} }
+/* Hoja de comida y recompensas: sube desde abajo */
+.dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--bad);border:2px solid #fff;display:none}
+.dot.on{display:block;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.sheet-bg{position:fixed;inset:0;background:rgba(40,20,70,.25);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(760px,100%);transform:translate(-50%,110%);z-index:90;border-radius:30px 30px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;transition:transform .35s cubic-bezier(.2,1.2,.4,1);background:var(--glass2)}
+.sheet.on{transform:translate(-50%,0)}
+.sheet-grip{width:46px;height:5px;border-radius:5px;background:var(--ink2);opacity:.35;margin:0 auto 10px}
+.sheet-sub{color:var(--ink2);font-weight:700;font-size:15px;margin-top:2px}
+.sheet #foodGrid,.sheet #shopGrid{display:none}
+.sheet.food #foodGrid,.sheet.shop #shopGrid{display:grid}
+/* Patitas */
+.paw{position:fixed;width:46px;height:46px;pointer-events:none;z-index:999;animation:paw 1.4s ease-out forwards}
+@keyframes paw{0%{transform:translate(-50%,-50%) scale(.2) rotate(var(--r));opacity:0}15%{transform:translate(-50%,-50%) scale(1.1) rotate(var(--r));opacity:.95}70%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1) rotate(var(--r));opacity:0}}
+/* Para papá y mamá */
+.parent{font-family:-apple-system,system-ui,sans-serif;font-size:15px}
+.parent h3{font-size:17px;margin-bottom:6px}
+.parent p, .parent li{color:var(--ink2);line-height:1.5}
+.parent ul{padding-left:18px}
+.parent .go{font-family:"Nunito",system-ui,sans-serif;font-size:17px;padding:12px}
+.save-err{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:100;padding:8px 16px;border-radius:999px;background:var(--glass2);border:1.5px solid var(--line);font-weight:800;font-size:14px;color:var(--bad);display:none}
+.save-err.on{display:block}
+/* ===== Escribir y Hablar ===== */
+.box h2{font-size:26px;font-weight:900;line-height:1.1}
+.prompt{font-size:20px;font-weight:700;line-height:1.4;margin-top:10px}
+.help{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.help button{padding:6px 14px;border-radius:999px;background:var(--glass2);font-weight:700;font-size:16px;border:1.5px solid var(--line)}
+textarea{width:100%;min-height:200px;margin-top:14px;padding:16px;border-radius:22px;border:2px solid var(--line);background:var(--glass2);color:var(--ink);font:inherit;font-size:19px;line-height:1.55;resize:vertical}
+textarea:focus{outline:none;border-color:var(--lilac)}
+.count{font-size:14px;color:var(--ink2);font-weight:700;margin-top:6px}
+.go:disabled{opacity:.6}
+.rec{display:grid;place-items:center;margin:20px auto 6px;width:150px;height:150px;border-radius:50%;font-size:60px;color:#fff;background:linear-gradient(135deg,#ff8fb1,#a98bff);box-shadow:0 14px 30px rgba(255,143,177,.45)}
+.rec.live{animation:recpulse 1s ease-in-out infinite}
+@keyframes recpulse{50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(255,143,177,.18)}}
+.timer{text-align:center;font-size:40px;font-weight:900}
+.hint{text-align:center;color:var(--ink2);font-weight:700}
+.bars{display:flex;gap:5px;justify-content:center;height:44px;align-items:center;margin-top:8px}
+.bars i{width:8px;border-radius:6px;background:var(--lilac);height:10px;transition:height .08s}
+.result{margin-top:14px;padding:22px}
+.bigstars{font-size:56px;text-align:center;letter-spacing:6px;line-height:1.1}
+.bigstars span{display:inline-block;animation:starpop .5s cubic-bezier(.2,1.6,.4,1) backwards}
+.bigstars span:nth-child(2){animation-delay:.15s}.bigstars span:nth-child(3){animation-delay:.3s}
+@keyframes starpop{from{transform:scale(0) rotate(-90deg)}}
+.say{display:flex;gap:12px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:22px;background:var(--glass2)}
+.say .p{font-size:34px;flex:none}
+.say p{font-weight:700;font-size:17px;line-height:1.35}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.badge{padding:14px 8px;border-radius:22px;background:var(--glass2);text-align:center}
+.badge .e{font-size:30px}
+.badge .n{font-weight:800;font-size:15px;margin-top:2px}
+.badge .s{font-size:17px;margin-top:4px;letter-spacing:1px}
+h3.sec{font-size:19px;font-weight:900;margin:20px 0 8px}
+.err{padding:14px 16px;border-radius:20px;background:var(--glass2);margin-top:8px;line-height:1.45}
+.err .fix{font-size:19px;font-weight:800}
+.err .fix s{color:var(--bad);text-decoration-thickness:3px}
+.err .fix ins{color:var(--ok);text-decoration:none}
+.err p{color:var(--ink2);font-weight:600;font-size:16px;margin-top:2px}
+.better{padding:16px;border-radius:20px;background:var(--glass2);font-size:18px;line-height:1.55;font-weight:600}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.word{padding:8px 14px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:17px}
+.word small{font-weight:700;color:var(--ink2);margin-left:4px}
+.warn{margin-top:14px;padding:16px 18px;border-radius:22px;background:var(--glass2);font-weight:800;color:var(--ink);line-height:1.4}
+.thinking{margin-top:14px;padding:22px;text-align:center;font-weight:800;color:var(--ink2)}
+.thinking .e{font-size:40px;display:block;animation:bob 1.2s ease-in-out infinite}
+#write,#speak,#read{padding-bottom:150px}
+/* ===== Leer: biblioteca y lector ===== */
+.t-read{grid-column:1/-1;min-height:120px;background:linear-gradient(135deg,rgba(255,224,138,.6),rgba(143,227,195,.55),rgba(156,200,255,.5))}
+.t-read .books{position:absolute;right:20px;bottom:14px;font-size:44px;letter-spacing:-6px}
+.rd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.rd-stat{padding:12px 8px;border-radius:20px;background:var(--glass2);text-align:center}
+.rd-stat .n{font-size:26px;font-weight:900} .rd-stat .l{font-size:13px;font-weight:700;color:var(--ink2)}
+.rd-shelf{display:flex;gap:14px;overflow-x:auto;padding:16px 2px 8px;scroll-snap-type:x mandatory}
+.rd-book{flex:0 0 132px;position:relative;scroll-snap-align:start;text-align:left;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.rd-book:active{transform:scale(.96)}
+.rd-cover{height:184px;border-radius:8px 18px 18px 8px;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+  box-shadow:0 12px 24px rgba(122,90,180,.25), inset 7px 0 0 rgba(0,0,0,.14);overflow:hidden}
+.rd-cover .ct{padding-right:22px;font-weight:900;font-size:17px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.rd-cover .ca{font-size:12px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-book.active .rd-cover{outline:3px solid var(--ink);outline-offset:3px}
+.rd-book .bm{font-size:13px;font-weight:800;color:var(--ink2);margin-top:8px}
+.rd-pbar{height:7px;border-radius:9px;background:var(--glass2);margin-top:4px;overflow:hidden}
+.rd-pbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb1,#a98bff)}
+.rd-book .del{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:16px;font-weight:900;z-index:2}
+.rd-add{flex:0 0 132px;height:184px;border-radius:18px;border:2.5px dashed var(--lilac);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-weight:900;font-size:15px;color:var(--ink);background:var(--glass2);text-align:center;padding:10px}
+.rd-add span{font-size:34px} .rd-add small{font-weight:700;color:var(--ink2);font-size:12px}
+.rd-msg{font-weight:800;color:var(--ink2);margin-top:6px;min-height:1.2em}
+.rd-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin-top:14px}
+.rd-bar .title{font-weight:900;font-size:18px;margin-right:auto;min-width:0} .rd-bar .title small{display:block;font-size:13px;color:var(--ink2);font-weight:700}
+.rd-tool{padding:8px 14px;border-radius:999px;background:var(--glass2);border:1.5px solid var(--line);font-weight:900;font-size:15px}
+.rd-tool.on{background:linear-gradient(135deg,#ff8fb1,#a98bff);color:#fff;border-color:transparent}
+.rd-page{background:#fffaf0;color:#3a2a3c;border-radius:26px;padding:30px clamp(18px,5vw,54px) 20px;margin-top:12px;box-shadow:var(--shadow);position:relative;min-height:360px;touch-action:pan-y}
+.rd-page.dark{background:#231c38;color:#f6efff}
+.rd-chap{font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#b49bd6;margin-bottom:12px}
+.rd-para{font-size:var(--rd-fs,24px);line-height:1.7;font-weight:600;margin-bottom:16px;word-wrap:break-word}
+.rd-para.h{font-weight:900;font-size:calc(var(--rd-fs,24px) + 6px);line-height:1.3}
+.rw{cursor:pointer;border-radius:6px;transition:background .15s}
+.rw:active,.rw.sel{background:rgba(169,139,255,.32)}
+.rw.saved{background:rgba(255,183,0,.25);border-bottom:3px solid #ffb700}
+.rs.reading{background:rgba(143,227,195,.45);border-radius:6px;box-shadow:0 0 0 3px rgba(143,227,195,.45)}
+.rd-foot{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:12px;border-top:2px dashed rgba(169,139,255,.3);font-weight:800;font-size:14px;color:#8a7aa8}
+.rd-foot .track{flex:1;height:9px;border-radius:9px;background:rgba(169,139,255,.18);overflow:hidden}
+.rd-foot .track i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb1,#a98bff)}
+.rd-foot button{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#ff8fb1,#a98bff);color:#fff;font-size:26px;font-weight:900;flex:none}
+.rd-foot button:disabled{opacity:.3}
+.rd-card{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:95;padding:18px 20px;
+  background:var(--glass2);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.rd-card .x{position:absolute;top:10px;right:14px;font-size:24px;font-weight:900;color:var(--ink2)}
+.rd-card .top{display:flex;align-items:center;gap:14px;padding-right:26px}
+.rd-card .em{font-size:52px;line-height:1}
+.rd-card .w{font-size:30px;font-weight:900;line-height:1.1} .rd-card .k{font-size:13px;font-weight:900;color:#a98bff;text-transform:uppercase;letter-spacing:.05em}
+.rd-card .m{font-size:19px;font-weight:700;line-height:1.4;margin-top:10px}
+.rd-card .ex{font-size:16px;font-weight:600;color:var(--ink2);margin-top:6px;font-style:italic}
+.rd-card .tr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rd-card .tr span{padding:6px 12px;border-radius:999px;background:var(--glass);font-weight:800;font-size:15px;border:1.5px solid var(--line)}
+.rd-card .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rd-card .acts button{padding:10px 16px;border-radius:999px;font-weight:900;font-size:16px;background:var(--glass);border:1.5px solid var(--line)}
+.rd-card .acts .save{background:linear-gradient(135deg,#ffcf5c,#ff9ec7);color:#fff;border-color:transparent}
+.rd-card .acts .save.done{background:rgba(34,176,125,.15);color:var(--ok);border-color:rgba(34,176,125,.4)}
+.rd-skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--glass),rgba(169,139,255,.25),var(--glass));background-size:200% 100%;animation:rdsh 1.2s infinite;margin:10px 0}
+@keyframes rdsh{to{background-position:-200% 0}}
+.rd-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rd-words button{padding:8px 14px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:16px;border:1.5px solid var(--line)}
+.rd-words small{color:var(--ink2);font-weight:700;margin-left:4px}
+.rd-q{margin-top:16px;font-weight:900;font-size:18px;line-height:1.35}
+.rd-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 16px;border-radius:18px;background:var(--glass2);border:2px solid var(--line);font-weight:700;font-size:17px}
+.rd-opt.ok{border-color:var(--ok);background:rgba(34,176,125,.14)} .rd-opt.bad{border-color:var(--bad);background:rgba(255,90,114,.12)}
+.rd-why{font-weight:700;color:var(--ink2);margin-top:6px;font-size:15px}
+body.rd-full{overflow:hidden}
+body.rd-full #rdReader{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(6px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+body.rd-full #rdReader > *{max-width:900px;margin-left:auto;margin-right:auto}
+body.rd-full #rdExtras, body.rd-full .float-buddy{display:none}
+body.rd-full .rd-page{min-height:calc(100vh - 110px)}
+/* ===== Mi escuela (solo en la copia sarahi-escuela.html) ===== */
+.sc-week{margin-top:14px;padding:18px 20px}
+.sc-week h2{font-size:22px;font-weight:900}
+.sc-week .sub{color:var(--ink2);font-weight:700;font-size:15px}
+.sc-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;margin-top:8px;text-align:left;width:100%}
+.sc-row .e{font-size:28px;flex:none}
+.sc-row b{display:block;font-size:18px;font-weight:900;line-height:1.15}
+.sc-row small{display:block;font-size:14px;color:var(--ink2);font-weight:700}
+.sc-row .pill{margin-left:auto;flex:none;padding:4px 12px;border-radius:999px;background:var(--glass2);font-weight:900;font-size:14px;white-space:nowrap}
+.r-en{background:rgba(255,180,162,.45)} .r-fr{background:rgba(156,200,255,.45)} .r-nv{background:rgba(199,178,255,.45)} .r-ok{background:rgba(143,227,195,.5)}
+.t-school{background:linear-gradient(135deg,rgba(143,227,195,.6),rgba(255,224,138,.55))}
+.grid.two .t-read{grid-column:auto;min-height:170px}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.sc-card{padding:18px;display:flex;flex-direction:column;gap:8px}
+.sc-card h3{font-size:21px;font-weight:900;line-height:1.1}
+.sc-card .top{display:flex;justify-content:space-between;align-items:center}
+.sc-card .top .e{font-size:32px}
+.sc-card p{color:var(--ink2);font-weight:700;font-size:15px;line-height:1.35}
+.flag{font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;background:var(--glass2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:4px 12px;border-radius:999px;background:var(--glass2);font-weight:800;font-size:15px;border:1.5px solid var(--line)}
+.sc-card .go{margin-top:auto;font-size:18px;padding:12px}
+.pbar{height:10px;border-radius:9px;background:var(--glass2);overflow:hidden;border:1px solid var(--line);margin-top:4px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#8fe3c3,#3fbfa8)}
+.pj-btn{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:18px;background:var(--glass2);font-weight:900;font-size:16px}
+.pj-btn small{display:block;color:var(--ink2);font-weight:700;font-size:13px}
+.nv{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-weight:800;font-size:16px;padding:8px 10px;border-radius:14px;background:var(--glass2)}
+.nv small{margin-left:auto;color:var(--ink2);font-weight:800;font-size:13px;white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chaps button{width:40px;height:40px;border-radius:12px;background:var(--glass2);border:1.5px solid var(--line);font-weight:900;font-size:15px}
+.chaps button.on{background:linear-gradient(135deg,#8fe3c3,#3fbfa8);color:#fff;border-color:transparent}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;padding:14px 10px;border-radius:16px;background:var(--glass2);text-align:center;font-weight:900;color:var(--ink);text-decoration:none}
+.links a small{display:block;font-size:12px;color:var(--ink2)}
+.dc-speak{width:120px;height:120px;border-radius:50%;margin:16px auto 4px;display:grid;place-items:center;font-size:52px;color:#fff;background:linear-gradient(135deg,#ff8fb1,#a98bff);box-shadow:0 14px 30px rgba(255,143,177,.35)}
+.dc-slow{display:block;margin:0 auto;font-weight:800;color:var(--ink2);text-decoration:underline}
+.dc-in{width:100%;font:inherit;font-size:32px;font-weight:800;text-align:center;padding:12px;border-radius:22px;border:2px solid var(--line);background:var(--glass2);color:var(--ink);margin-top:14px}
+.dc-in:focus{outline:none;border-color:var(--lilac)}
+.keys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.keys button{min-width:52px;height:52px;border-radius:16px;background:var(--glass2);border:1.5px solid var(--line);font-size:24px;font-weight:800}
+.dc-fb{text-align:center;margin-top:12px;font-size:20px;font-weight:800;min-height:30px}
+.dc-fb .letters{font-size:32px;letter-spacing:3px;margin-top:4px}
+.dc-fb .ok{color:var(--ok)} .dc-fb .no{color:var(--bad);text-decoration:underline}
+.dc-prog{height:12px;border-radius:9px;background:var(--glass2);overflow:hidden;margin-top:12px}
+.dc-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe08a,#8fe3c3);transition:width .4s}
+.pj-wrap{display:grid;grid-template-columns:250px 1fr;gap:14px;margin-top:14px;align-items:start}
+.pj-steps{padding:12px}
+.pj-steps button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:14px;font-weight:800;font-size:15px}
+.pj-steps button.done{color:var(--ok)}
+.pj-steps button.cur{background:linear-gradient(135deg,#ffe08a,#ffb4a2);color:#3a2a5c}
+.fact{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--glass2);margin-top:8px;font-weight:700;font-size:17px;text-align:left;width:100%}
+.fact .spk{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6fb6ff,#a98bff);color:#fff;display:grid;place-items:center;font-size:20px}
+.rem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.rem button{padding:10px 12px;border-radius:18px;background:rgba(143,227,195,.35);text-align:left}
+.rem b{display:block;font-size:16px} .rem small{color:var(--ink2);font-weight:700;font-size:14px}
+.idea{padding:10px 14px;border-radius:16px;background:var(--glass2);margin-top:6px;font-weight:700}
+#pjText{min-height:110px}
+.item.locked{opacity:.6}
+.ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.ps-grid div{padding:10px;border-radius:14px;background:var(--glass2);color:var(--ink);font-weight:600}
+.ps-grid small{display:block;color:var(--ink2);font-size:13px;font-weight:400}
+.parent table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.parent td,.parent th{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top;color:var(--ink)}
+.parent th{color:var(--ink2);font-weight:600;border-top:0}
+#school,#dict,#project{padding-bottom:150px}
+@media (max-width:620px){ .sc-grid,.pj-wrap{grid-template-columns:1fr} .rem,.ps-grid{grid-template-columns:1fr} }
+@media (max-width:620px){ .rd-stats{grid-template-columns:1fr 1fr} .rd-card .w{font-size:26px} }
+@media (max-width:620px){
+  .grid{grid-template-columns:1fr}
+  .badges{grid-template-columns:1fr 1fr}
+  .head h1{font-size:26px}
+  .tile{min-height:140px}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="save-err" id="saveErr">Offline · I'll save later ☁️</div>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet glass" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-grip"></div>
+  <div class="shop-h"><b id="sheetTitle"></b><button class="custom-btn" id="sheetClose">✕</button></div>
+  <p class="sheet-sub" id="sheetSub"></p>
+  <div class="shop-grid" id="foodGrid"></div>
+  <div class="shop-grid" id="shopGrid"></div>
+</div>
+<div class="wrap">
+  <div class="loading" id="loading"><div><span class="e">🐾</span>Loading…</div></div>
+
+  <!-- ================= INICIO ================= -->
+  <section class="screen" id="home">
+    <div class="glass">
+      <div class="head">
+        <div class="pet" id="pet"></div>
+        <div><h1 id="hello">Hi! 👋</h1><p id="petLine"></p></div>
+        <div class="right"><span class="chip" id="starChip">⭐ 0</span><button class="chip" id="musicChip" title="Music">🎵 Music</button><span class="chip" id="streakChip" style="display:none"></span></div>
+      </div>
+    </div>
+
+    <div class="glass" style="margin-top:14px" id="buddyHome">
+      <div class="stage" id="buddyStage"><div class="house" id="house" title="Little house"></div>
+      <div class="buddy">
+        <div class="kit" id="kit" aria-label="Your buddy"><span class="zzz">z z Z</span></div>
+        <div class="bubble" id="kBubble" title="Tap to listen"></div>
+      </div>
+      </div>
+      <div class="needs" id="needs"><span></span></div>
+      <div class="custom-row">
+        <button class="custom-btn" id="feedBtn">🍽️ Feed<span class="dot" id="hungryDot"></span></button>
+        <button class="custom-btn" id="shopBtn">🎁 Shop</button>
+        <button class="custom-btn" id="customBtn">🎨 Customize</button>
+      </div>
+      <div class="custom" id="custom"><div class="custom-inner">
+      <div class="pets" style="padding-top:4px"><span>Choose your buddy:</span>
+        <button data-pet="cat" title="Kitty"><span class="av"></span><span class="nm"></span></button>
+        <button data-pet="moose" title="Moose"><span class="av"></span><span class="nm"></span></button>
+        <button data-pet="axo" title="Axolotl"><span class="av"></span><span class="nm"></span></button>
+        <span style="margin-left:auto">🔔 Sounds</span><button id="soundToggle" class="tgl" style="font-size:22px">✅</button>
+        <span>🐾 Paws</span><button id="pawToggle" class="tgl" style="font-size:22px">✅</button>
+      </div>
+        <div class="kname">🏷️ <span id="kNameLbl">My kitty's name:</span> <input id="kName" maxlength="14"></div>
+        <div class="palette" id="palette"></div>
+        <div class="custom-done"><button class="go" id="customDone">Done ✓</button></div>
+      </div></div>
+    </div>
+
+    <div class="glass sc-week" id="schoolCard" style="display:none">
+      <h2>📚 This week at school</h2>
+      <p class="sub" id="scWeekSub"></p>
+      <div id="scWeekRows"></div>
+    </div>
+
+    <div class="grid">
+      <button class="tile glass t-wen" data-open="wen"><span class="lang">EN</span><span class="ic">✍️</span>
+        <span class="t">Write</span><span class="d" data-d="wen">Tell me about your favourite TV show</span><span class="st" data-st="wen">☆☆☆</span></button>
+      <button class="tile glass t-sen" data-open="sen"><span class="lang">EN</span><span class="ic">🎙️</span>
+        <span class="t">Speak</span><span class="d" data-d="sen">If you had a superpower…</span><span class="st" data-st="sen">☆☆☆</span></button>
+      <button class="tile glass t-wfr" data-open="wfr"><span class="lang">FR</span><span class="ic">✏️</span>
+        <span class="t">Écrire</span><span class="d" data-d="wfr">Mon animal préféré · avec tes mots de dictée</span><span class="st" data-st="wfr">☆☆☆</span></button>
+      <button class="tile glass t-sfr" data-open="sfr"><span class="lang">FR</span><span class="ic">🗣️</span>
+        <span class="t">Parler</span><span class="d" data-d="sfr">Je pense que… l'hiver ou l'été ?</span><span class="st" data-st="sfr">☆☆☆</span></button>
+    </div>
+
+    <div class="grid two" style="margin-top:14px"><button class="tile glass t-school" id="schoolTile"><span class="lang">EN · FR</span><span class="ic">🎒</span>
+      <span class="t">My school</span><span class="d" id="schoolTileD">Mon école · spelling, dictée, projects</span></button>
+      <button class="tile glass t-read" id="readTile"><span class="lang">EN · FR</span><span class="ic">📚</span>
+      <span class="t">Read · Lire</span><span class="d" id="readTileD">Your books and your new words</span><span class="books">📕📗📘</span></button></div>
+
+    <button class="joke glass" id="joke" data-lang="en" style="width:100%;text-align:left">
+      <span class="ic">😹</span>
+      <span><b>Joke of the day</b><p class="q"></p><p class="ans"></p><span class="tap">tap to see the answer 🔊</span></span>
+    </button>
+    <button class="joke glass" id="blague" data-lang="fr" style="width:100%;text-align:left">
+      <span class="ic">🐶</span>
+      <span><b>La blague du jour</b><p class="q"></p><p class="ans"></p><span class="tap">touche pour la réponse 🔊</span></span>
+    </button>
+
+    <div class="foot"><button id="parentsBtn">👨‍👩‍👧 Para papá y mamá</button></div>
+  </section>
+
+  <!-- ================= LEER ================= -->
+  <section class="screen" id="read">
+    <button class="back" data-home>‹ Back</button>
+    <div class="glass box">
+      <h2>📚 My books</h2>
+      <div class="rd-stats" id="rdStats"></div>
+      <div class="rd-shelf" id="rdShelf"></div>
+      <div class="rd-msg" id="rdMsg"></div>
+      <input type="file" id="rdFile" accept=".pdf,.epub,application/pdf,application/epub+zip" style="display:none">
+    </div>
+    <div id="rdReader" style="display:none">
+      <div class="rd-bar glass">
+        <div class="title" id="rdTitle"></div>
+        <button class="rd-tool" id="rdRead">🔊 Read to me</button>
+        <button class="rd-tool" id="rdFont" title="Letter size">Aa</button>
+        <button class="rd-tool" id="rdTheme" title="Light or dark page">🌙</button>
+        <button class="rd-tool" id="rdFull" title="Full screen">⛶</button>
+      </div>
+      <div class="rd-page" id="rdPage">
+        <div class="rd-chap" id="rdChap"></div>
+        <div id="rdText"></div>
+        <div class="rd-foot">
+          <button id="rdPrev" title="Back">‹</button>
+          <span id="rdNum"></span><div class="track"><i id="rdTrack"></i></div><span id="rdPct"></span>
+          <button id="rdNext" title="Next">›</button>
+        </div>
+      </div>
+      <div id="rdExtras">
+        <div class="glass box">
+          <h2 style="font-size:22px">📒 My new words <small id="rdWcount" style="color:var(--ink2);font-size:16px"></small></h2>
+          <div class="rd-words" id="rdWords"></div>
+        </div>
+        <div class="glass box">
+          <h2 style="font-size:22px">🧠 Story quiz</h2>
+          <p style="color:var(--ink2);font-weight:700;margin-top:6px">3 questions about what you just read!</p>
+          <button class="go" id="rdQuizBtn">Start the quiz ✨</button>
+          <div id="rdQuiz"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MI ESCUELA ================= -->
+  <section class="screen" id="school">
+    <button class="back" data-home>‹ Back</button>
+    <div class="glass box">
+      <h2>🎒 My school · Mon école</h2>
+      <p style="color:var(--ink2);font-weight:700;margin-top:4px" id="scSub"></p>
+      <div class="sc-row r-ok" id="scSummary"></div>
+    </div>
+    <div class="sc-grid" id="scGrid"></div>
+    <p class="hint" id="scSync" style="margin-top:14px;font-size:14px"></p>
+  </section>
+
+  <!-- ================= DICTADO (spelling / dictée) ================= -->
+  <section class="screen" id="dict">
+    <button class="back" data-school>‹ My school</button>
+    <div class="glass box" style="text-align:center">
+      <h2 id="dcTitle"></h2>
+      <p style="color:var(--ink2);font-weight:700;margin-top:4px" id="dcSub"></p>
+      <div class="dc-prog"><i id="dcBar"></i></div>
+      <button class="dc-speak" id="dcSpeak" title="Listen">🔊</button>
+      <button class="dc-slow" id="dcSlow"></button>
+      <input class="dc-in" id="dcIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="keys" id="dcKeys"></div>
+      <div class="dc-fb" id="dcFb"></div>
+      <button class="go" id="dcCheck"></button>
+    </div>
+    <div id="dcResult"></div>
+  </section>
+
+  <!-- ================= AYUDANTE DE PROYECTOS ================= -->
+  <section class="screen" id="project">
+    <button class="back" data-school>‹ My school</button>
+    <div class="glass box">
+      <h2 id="pjTitle"></h2>
+      <p style="color:var(--ink2);font-weight:700;margin-top:4px" id="pjSub"></p>
+    </div>
+    <div class="pj-wrap">
+      <div class="glass pj-steps" id="pjSteps"></div>
+      <div class="glass box" style="margin-top:0" id="pjStep"></div>
+    </div>
+    <div class="glass box" id="pjRem" style="display:none"></div>
+  </section>
+
+  <!-- ================= ESCRIBIR ================= -->
+  <section class="screen" id="write">
+    <button class="back" data-home>‹ <span data-l="back">Back</span></button>
+    <div class="glass box">
+      <h2 id="wTitle"></h2>
+      <div class="prompt" id="wPrompt"></div>
+      <div class="help" id="wHelp"></div>
+      <textarea id="wText" autocapitalize="sentences" spellcheck="false" autocorrect="off"></textarea>
+      <div class="count" id="wCount"></div>
+      <button class="go" id="wCheck"></button>
+    </div>
+    <div id="wResult"></div>
+  </section>
+
+  <!-- ================= HABLAR ================= -->
+  <section class="screen" id="speak">
+    <button class="back" data-home>‹ <span data-l="back">Back</span></button>
+    <div class="glass box">
+      <h2 id="sTitle"></h2>
+      <div class="prompt" id="sPrompt"></div>
+      <div class="help" id="sHelp"></div>
+      <button class="rec" id="sRec">🎙️</button>
+      <div class="timer" id="sTimer"></div>
+      <div class="bars" id="sBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hint" id="sHint"></div>
+    </div>
+    <div id="sResult"></div>
+  </section>
+
+  <!-- ================= PADRES ================= -->
+  <section class="screen parent" id="parents">
+    <button class="back" data-home>‹ Volver</button>
+    <div class="glass box" id="psSchool" style="display:none"></div>
+    <input type="file" id="psPhoto" accept="image/*" style="display:none">
+    <div class="glass box">
+      <h3>Cómo funciona</h3>
+      <ul>
+        <li>Inglés con nivel alto; francés básico según lo que ve en clase (sus palabras de dictée y la escritura de opinión).</li>
+        <li>Cada día cambian los temas: programas y películas para niños, animales, la escuela, aventuras inventadas.</li>
+        <li>La nota es con estrellas (1 a 3) y 4 insignias: Ideas, Palabras, Claridad y Cumplir la tarea. Los errores se explican en el idioma del ejercicio, de forma amable.</li>
+        <li>Si escribe algo solo para reírse, la app le contesta con humor y le pide un intento de verdad, sin darle estrellas por eso.</li>
+      </ul>
+    </div>
+    <div class="glass box">
+      <h3>Estado</h3>
+      <p>Ya funciona: su compañero (se guarda en su cuenta, en cualquier dispositivo), comida, tienda, ropa, colores, música, chistes con voz, <b>Escribir y Hablar con estrellas</b> y <b>Leer</b> (sus libros PDF/EPUB en inglés o francés: toca una palabra y ve su significado con emoji, traducción al español, lectura en voz alta y quiz de la historia) (consignas nuevas cada día). Las estrellas se ganan con los ejercicios: +3 de bonus con 3 actividades en el día.</p>
+    </div>
+    <div class="glass box">
+      <h3>Seguridad</h3>
+      <p>Sarahi no chatea con la IA: la IA solo corrige lo que ella escribe o dice, con instrucciones fijas para niños. La cuenta la manejan ustedes.</p>
+      <button class="go soft" id="logoutBtn">Cerrar sesión</button>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ====== Conexión (la misma cuenta y sesión que CLB Path) ====== */
+const SUPABASE_URL = 'https://rponjrezlflyclshhgpl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_AGI27HOQaQmLvWFEq9jTgQ_c7CO2MP0';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const VOICE_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/voz';
+const VOICE_BY_LANG = { en:'en-CA-ClaraNeural', fr:'fr-CA-SylvieNeural' };
+const PRACTICE_READY = true;            // Fase 3: Escribir y Hablar con estrellas
+const KID_API = 'https://func-agente-clb-2d6e0e.azurewebsites.net/api/nino';
+let USER_ID = null, KID_NAME = 'Sarahi';
+
+/* ====== Colores: Sarahi personaliza piel, manchas y ojos de su compañero ====== */
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgb2hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const A = hex2rgb(a), Bb = hex2rgb(b); return rgb2hex(A.map((v, i) => v + (Bb[i] - v) * t)); };
+const PALETTE = {
+  cat:  { fur:['#f7ae6b','#b9bcc8','#f4efe6','#4b434d','#e9c48f','#c9a2e8','#9fd3f5','#ffb3cf'],
+          mark:['#cf6f2e','#6f7280','#2f2a33','#ffffff','#a86bd1','#ff7aa8','#4f9bd0','#e7a92f'],
+          eye:['#6fc24a','#4aa3e0','#d9962e','#a46ee0','#e05a8f','#3fbfa8','#8a5a2b','#f2c14e'] },
+  moose:{ fur:['#a97a52','#c99a6b','#7d5a46','#e7c9a5','#b5a6e0','#9fd3c0','#f2b8a0','#8c8c9e'],
+          mark:['#5e3d27','#3e2b22','#8a5f3d','#ffffff','#7a5bd1','#2f8f7a','#d97a5a','#4a4a5a'],
+          eye:['#8a5a2b','#4aa3e0','#6fc24a','#a46ee0','#e05a8f','#3fbfa8','#d9962e','#2a1d2e'] },
+  axo:  { fur:['#ffb6d1','#ffd9a8','#c8f0d8','#cfe0ff','#e6d4ff','#f6f2f4','#ffe58a','#9ad7ff'],
+          mark:['#ff4f93','#ff8a3d','#2fbf7f','#4a7dff','#9b5cff','#ff6b6b','#f2b600','#1fb5d6'],
+          eye:['#2a1d2e','#3b5bd9','#2f8f4a','#7a3fc4','#c23a78','#7a4a22','#1d8f80','#b07d00'] }
+};
+const DEFAULT_COLORS = { cat:{ fur:'#f7ae6b', mark:'#cf6f2e', eye:'#6fc24a' }, moose:{ fur:'#a97a52', mark:'#5e3d27', eye:'#8a5a2b' }, axo:{ fur:'#ffb6d1', mark:'#ff4f93', eye:'#2a1d2e' } };
+let COLORS = JSON.parse(JSON.stringify(DEFAULT_COLORS));
+const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+
+/* ====== Dibujos (originales, caricaturizados con sombras suaves) ====== */
+const EYE = (x, y, rx, ry, iris, small, outer) => `
+  <g class="k-eye"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${outer || '#2a1d2e'}"/>
+    <g class="k-pupils" data-eye>${small ? '' : `<ellipse cx="${x}" cy="${y + 1}" rx="${rx - 3}" ry="${ry - 3}" fill="url(#${iris})"/><ellipse cx="${x}" cy="${y + 2}" rx="${rx * .4}" ry="${ry * .58}" fill="#1d1420"/>`}
+    <circle cx="${x + rx * .3}" cy="${y - ry * .4}" r="${rx * .3}" fill="#fff"/><circle cx="${x - rx * .3}" cy="${y + ry * .4}" r="${rx * .14}" fill="#fff" opacity=".85"/></g></g>`;
+const FACE_EYES = (lx, rx, y, w) => `
+  <path class="k-happyEyes" d="M${lx - w} ${y + 4} q${w} -16 ${w * 2} 0 M${rx - w} ${y + 4} q${w} -16 ${w * 2} 0" stroke="#2a1d2e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path class="k-sleepEyes" d="M${lx - w} ${y} q${w} 10 ${w * 2} 0 M${rx - w} ${y} q${w} 10 ${w * 2} 0" stroke="#2a1d2e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path class="k-sadEyes" d="M${lx - w} ${y - 2} q${w} 6 ${w * 2} 0 M${rx - w} ${y - 2} q${w} 6 ${w * 2} 0" stroke="#2a1d2e" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const SHADOW = `<ellipse cx="110" cy="222" rx="70" ry="7" fill="#000" opacity=".08"/>`;
+const furGrad = (id, c) => `<radialGradient id="${id}" cx="42%" cy="30%" r="78%"><stop offset="0" stop-color="${mix(c, '#ffffff', .55)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, '#000000', .2)}"/></radialGradient>`;
+const irisGrad = (id, c) => `<radialGradient id="${id}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${mix(c, '#ffffff', .45)}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, '#000000', .35)}"/></radialGradient>`;
+
+function catSVG(g, c){ return `<svg viewBox="0 0 220 230" aria-hidden="true"><defs>${furGrad(g('fur'), c.fur)}${irisGrad(g('iris'), c.eye)}
+    <radialGradient id="${g('cream')}" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#fffaf3"/><stop offset="1" stop-color="#f6e4cf"/></radialGradient>
+    <linearGradient id="${g('earin')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3c4"/><stop offset="1" stop-color="#ff8fab"/></linearGradient></defs>
+  ${SHADOW}
+  <g class="k-tail"><path d="M150 192 C188 196 205 160 192 128 C186 114 172 116 176 130 C184 152 176 176 150 178 Z" fill="url(#${g('fur')})"/>
+    <path d="M186 134 q6 6 2 14 M190 152 q-6 4 -10 2" stroke="${c.mark}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></g>
+  <g class="k-body"><path d="M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z" fill="url(#${g('fur')})"/>
+    <path d="M86 200 C84 164 96 148 110 148 C124 148 136 164 134 200 Z" fill="url(#${g('cream')})"/>
+    <path d="M66 160 q8 4 10 14 M154 160 q-8 4 -10 14" stroke="${c.mark}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
+    <!--BODYACC--><ellipse cx="90" cy="204" rx="17" ry="11" fill="url(#${g('cream')})"/><ellipse cx="130" cy="204" rx="17" ry="11" fill="url(#${g('cream')})"/>
+    <path d="M84 209 v-5 M90 210 v-6 M96 209 v-5 M124 209 v-5 M130 210 v-6 M136 209 v-5" stroke="#e3c6a6" stroke-width="2" stroke-linecap="round"/></g>
+  <g class="k-head">
+    <g class="k-earL"><path d="M50 80 C44 36 56 22 64 24 C74 28 92 46 98 58 Z" fill="url(#${g('fur')})"/><path d="M60 72 C58 46 62 36 66 37 C72 40 84 52 88 60 Z" fill="url(#${g('earin')})"/></g>
+    <g class="k-earR"><path d="M170 80 C176 36 164 22 156 24 C146 28 128 46 122 58 Z" fill="url(#${g('fur')})"/><path d="M160 72 C162 46 158 36 154 37 C148 40 136 52 132 60 Z" fill="url(#${g('earin')})"/></g>
+    <path d="M110 46 C160 46 178 78 176 108 C174 140 146 154 110 154 C74 154 46 140 44 108 C42 78 60 46 110 46 Z" fill="url(#${g('fur')})"/>
+    <path d="M46 112 l-12 4 l12 6 l-10 8 l14 2 M174 112 l12 4 l-12 6 l10 8 l-14 2" fill="${mix(c.fur, c.mark, .3)}"/>
+    <path d="M98 52 q4 10 1 20 M110 49 v22 M122 52 q-4 10 -1 20 M58 92 q8 2 12 8 M162 92 q-8 2 -12 8" stroke="${c.mark}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="110" cy="126" rx="30" ry="22" fill="url(#${g('cream')})"/>
+    <ellipse class="k-blush" cx="70" cy="124" rx="11" ry="6" fill="#ff8fab"/><ellipse class="k-blush" cx="150" cy="124" rx="11" ry="6" fill="#ff8fab"/>
+    ${EYE(82, 100, 17, 19, g('iris'))}${EYE(138, 100, 17, 19, g('iris'))}${FACE_EYES(82, 138, 100, 14)}
+    <path d="M103 118 Q110 113 117 118 Q114 125 110 126 Q106 125 103 118 Z" fill="#ff7d98"/>
+    <path class="k-closed" d="M110 126 q-5 8 -12 4 M110 126 q5 8 12 4" stroke="#5b3a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <g class="k-open"><path d="M100 128 q10 16 20 0 z" fill="#b3475f"/><ellipse cx="110" cy="136" rx="5" ry="3" fill="#ff9db2"/></g>
+    <path d="M86 124 l-34 -6 M86 129 l-34 3 M86 134 l-30 11 M134 124 l34 -6 M134 129 l34 3 M134 134 l30 11" stroke="${c.fur === '#f4efe6' ? '#c9b9a8' : '#fff'}" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  </g></svg>`; }
+
+function mooseSVG(g, c){
+  // Cuernos redondeados y suaves, con lóbulos como nubecitas (diseño propio)
+  const antler = `<path d="M84 60 C78 54 70 52 60 50 C46 48 34 42 32 32 C30 22 40 18 46 24 C46 14 56 8 62 16 C64 6 76 4 78 14 C82 8 92 12 90 22 C88 32 88 44 92 56 Z"/>`;
+  const ear = `<path d="M60 90 C38 80 24 88 30 96 C38 104 54 100 64 96 Z"/>`;
+  return `<svg viewBox="0 0 220 230" aria-hidden="true"><defs>${furGrad(g('fur'), c.fur)}${irisGrad(g('iris'), c.eye)}
+    <radialGradient id="${g('muz')}" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="${mix(c.fur, '#ffffff', .72)}"/><stop offset="1" stop-color="${mix(c.fur, '#ffffff', .4)}"/></radialGradient>
+    <linearGradient id="${g('ant')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc"/><stop offset="1" stop-color="#e3c28e"/></linearGradient></defs>
+  ${SHADOW}
+  <g class="k-tail"><ellipse cx="156" cy="176" rx="9" ry="12" fill="url(#${g('fur')})"/></g>
+  <g class="k-body"><path d="M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z" fill="url(#${g('fur')})"/>
+    <path d="M86 200 C84 166 96 150 110 150 C124 150 136 166 134 200 Z" fill="url(#${g('muz')})" opacity=".9"/>
+    <!--BODYACC--><ellipse cx="90" cy="205" rx="16" ry="10" fill="${c.mark}"/><ellipse cx="130" cy="205" rx="16" ry="10" fill="${c.mark}"/>
+    <path d="M90 197 v14 M130 197 v14" stroke="${mix(c.mark, '#000', .3)}" stroke-width="2"/></g>
+  <g class="k-head">
+    <g fill="url(#${g('ant')})" stroke="#d6b27a" stroke-width="1.5" stroke-linejoin="round">${antler}<g transform="translate(220 0) scale(-1 1)">${antler}</g></g>
+    <g class="k-earL" fill="url(#${g('fur')})">${ear}<path d="M56 92 C42 86 34 90 37 94 C42 99 52 96 58 94 Z" fill="#f0b8a8"/></g>
+    <g class="k-earR" fill="url(#${g('fur')})"><g transform="translate(220 0) scale(-1 1)">${ear}<path d="M56 92 C42 86 34 90 37 94 C42 99 52 96 58 94 Z" fill="#f0b8a8"/></g></g>
+    <path d="M110 50 C156 50 170 80 168 104 C166 136 146 158 110 158 C74 158 54 136 52 104 C50 80 64 50 110 50 Z" fill="url(#${g('fur')})"/>
+    <path d="M100 58 q10 -8 20 0" stroke="${c.mark}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="110" cy="132" rx="36" ry="27" fill="url(#${g('muz')})"/>
+    <ellipse cx="97" cy="126" rx="6" ry="4.5" fill="${mix(c.mark, '#000', .2)}"/><ellipse cx="123" cy="126" rx="6" ry="4.5" fill="${mix(c.mark, '#000', .2)}"/>
+    <ellipse class="k-blush" cx="68" cy="124" rx="10" ry="6" fill="#ff8fab"/><ellipse class="k-blush" cx="152" cy="124" rx="10" ry="6" fill="#ff8fab"/>
+    ${EYE(86, 98, 13, 15, g('iris'))}${EYE(134, 98, 13, 15, g('iris'))}${FACE_EYES(86, 134, 98, 12)}
+    <path class="k-closed" d="M96 144 q14 10 28 0" stroke="#5b3a3a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <g class="k-open"><path d="M98 142 q12 16 24 0 z" fill="#8f3445"/><path d="M104 148 q6 14 12 0 z" fill="#ff7d98"/></g>
+  </g></svg>`;
+}
+
+function axoSVG(g, c){
+  const fronds = `<path d="M50 94 C28 84 18 66 26 60 C34 56 44 76 54 88 Z"/><path d="M45 107 C20 106 6 92 11 84 C18 78 32 92 47 100 Z"/><path d="M47 121 C24 130 10 124 13 115 C18 106 34 112 49 114 Z"/>`;
+  const spot = mix(c.mark, '#ffffff', .25);
+  return `<svg viewBox="0 0 220 230" aria-hidden="true"><defs>${furGrad(g('skin'), c.fur)}
+    <radialGradient id="${g('belly')}" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="${mix(c.fur, '#ffffff', .8)}"/><stop offset="1" stop-color="${mix(c.fur, '#ffffff', .45)}"/></radialGradient>
+    <linearGradient id="${g('gill')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.mark}"/><stop offset="1" stop-color="${mix(c.mark, '#ffffff', .4)}"/></linearGradient></defs>
+  ${SHADOW}
+  <g class="k-tail"><path d="M148 194 C182 198 214 180 206 150 C200 170 178 180 150 178 Z" fill="url(#${g('skin')})"/>
+    <path d="M150 178 C176 176 198 166 204 152" stroke="${mix(c.mark, '#ffffff', .5)}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></g>
+  <g class="k-body"><path d="M60 200 C54 152 76 132 110 132 C144 132 166 152 160 200 Z" fill="url(#${g('skin')})"/>
+    <path d="M86 200 C84 166 96 152 110 152 C124 152 136 166 134 200 Z" fill="url(#${g('belly')})"/>
+    <!--BODYACC--><path d="M78 196 c-10 4 -12 12 -4 12 h18 c4 -6 -2 -12 -14 -12z M142 196 c10 4 12 12 4 12 h-18 c-4 -6 2 -12 14 -12z" fill="url(#${g('skin')})"/>
+    <circle cx="76" cy="166" r="3" fill="${spot}" opacity=".7"/><circle cx="146" cy="160" r="2.5" fill="${spot}" opacity=".7"/><circle cx="140" cy="178" r="2" fill="${spot}" opacity=".7"/></g>
+  <g class="k-head">
+    <g class="k-earL" fill="url(#${g('gill')})">${fronds}</g>
+    <g class="k-earR" fill="url(#${g('gill')})"><g transform="translate(220 0) scale(-1 1)">${fronds}</g></g>
+    <path d="M110 52 C168 52 186 84 182 112 C178 142 146 156 110 156 C74 156 42 142 38 112 C34 84 52 52 110 52 Z" fill="url(#${g('skin')})"/>
+    <circle cx="96" cy="66" r="3" fill="${spot}" opacity=".6"/><circle cx="124" cy="62" r="2.4" fill="${spot}" opacity=".6"/><circle cx="110" cy="70" r="2" fill="${spot}" opacity=".6"/>
+    <ellipse class="k-blush" cx="66" cy="124" rx="12" ry="7" fill="#ff6fa3"/><ellipse class="k-blush" cx="154" cy="124" rx="12" ry="7" fill="#ff6fa3"/>
+    ${EYE(78, 104, 12, 13, '', true, c.eye)}${EYE(142, 104, 12, 13, '', true, c.eye)}${FACE_EYES(78, 142, 104, 11)}
+    <g class="k-lash" stroke="#2a1d2e" stroke-width="3.2" stroke-linecap="round" fill="none">
+      <path d="M67 100 q-10 -3 -14 -14"/><path d="M70 95 q-7 -6 -8 -18"/><path d="M76 92 q-2 -9 2 -19"/>
+      <path d="M153 100 q10 -3 14 -14"/><path d="M150 95 q7 -6 8 -18"/><path d="M144 92 q2 -9 -2 -19"/></g>
+    <path class="k-closed" d="M88 126 q22 18 44 0" stroke="#7a2f4f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g class="k-open"><path d="M92 126 q18 22 36 0 z" fill="#b3475f"/><ellipse cx="110" cy="136" rx="7" ry="3.5" fill="#ff9db2"/></g>
+  </g></svg>`;
+}
+
+/* Casita para dormir (diseño propio) */
+const HOUSE = `<svg viewBox="0 0 140 140" aria-hidden="true">
+  <ellipse cx="70" cy="132" rx="58" ry="6" fill="#000" opacity=".08"/>
+  <rect x="86" y="22" width="14" height="28" rx="3" fill="#c98fd6"/>
+  <g class="smoke" fill="#fff" opacity=".8"><circle cx="93" cy="16" r="5"/><circle cx="99" cy="8" r="4"/></g>
+  <path d="M14 66 L70 20 L126 66 Z" fill="#ff9ec7" stroke="#ff7fb1" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="24" y="62" width="92" height="68" rx="12" fill="#fff3e2"/>
+  <path class="door" d="M52 130 V96 a18 18 0 0 1 36 0 V130 Z" fill="#a98bff"/>
+  <circle cx="82" cy="114" r="2.6" fill="#ffe08a"/>
+  <rect class="win" x="32" y="76" width="18" height="16" rx="4" fill="#cfe6ff"/><rect class="win" x="92" y="76" width="18" height="16" rx="4" fill="#cfe6ff"/>
+  <path d="M70 36 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1 z" fill="#ffe08a"/></svg>`;
+
+/* Recompensas: accesorios y comida */
+/* Formas propias (SVG) para la ropa que no tiene emoji */
+const BERET = `<ellipse cx="0" cy="0" rx="34" ry="12" fill="#262a6b"/><ellipse cx="-3" cy="-5" rx="29" ry="11" fill="#3a3f96"/><ellipse cx="-10" cy="-9" rx="10" ry="3.5" fill="#5a60c0" opacity=".7"/><rect x="-2.5" y="-21" width="5" height="9" rx="2.5" fill="#262a6b"/>`;
+const BOWTIE = `<path d="M-20 -11 Q-14 -1 -20 11 L-3 3 L-3 -3 Z M20 -11 Q14 -1 20 11 L3 3 L3 -3 Z" fill="#e63946"/><path d="M-16 -6 L-8 -2 M16 -6 L8 -2" stroke="#ff8a95" stroke-width="2" stroke-linecap="round"/><rect x="-5" y="-6" width="10" height="12" rx="4" fill="#b5172a"/>`;
+const FOULARD = `<path d="M-30 -6 Q0 6 30 -6 L6 22 Q0 27 -6 22 Z" fill="#e63946"/><g fill="#fff" opacity=".85"><circle cx="-14" cy="0" r="2.4"/><circle cx="0" cy="5" r="2.4"/><circle cx="14" cy="0" r="2.4"/><circle cx="-5" cy="13" r="2.2"/><circle cx="5" cy="13" r="2.2"/></g>`;
+const SHIRT = (inner, cid) => `<g clip-path="url(#${cid})">${inner}</g>`;
+const SHOP = [
+  { id:'bow',    e:'🎀', n:'Bow',        cost:5,  slot:'head' },
+  { id:'flower', e:'🌸', n:'Flower',     cost:6,  slot:'head' },
+  { id:'beret',  e:'', n:'Beret 🇫🇷',     cost:8,  slot:'head', ic:`<svg viewBox="-40 -30 80 50" width="40" height="34">${BERET}</svg>`,
+    draw:(x, y, s) => `<g transform="translate(${x + 4} ${y + 2}) rotate(-14) scale(${s / 40})">${BERET}</g>` },
+  { id:'party',  e:'🥳', n:'Party hat',  cost:9,  slot:'head', glyph:'🎉' },
+  { id:'tophat', e:'🎩', n:'Top hat',    cost:12, slot:'head' },
+  { id:'crown',  e:'👑', n:'Crown',      cost:20, slot:'head' },
+  { id:'glasses',e:'👓', n:'Glasses',    cost:6,  slot:'face' },
+  { id:'shades', e:'🕶️', n:'Sunglasses', cost:10, slot:'face' },
+  { id:'bowtie', e:'', n:'Bow tie',       cost:6,  slot:'neck', ic:`<svg viewBox="-24 -14 48 28" width="40" height="30">${BOWTIE}</svg>`,
+    draw:(x, y, s) => `<g transform="translate(${x} ${y - 8}) scale(${s / 40})">${BOWTIE}</g>` },
+  { id:'foulard',e:'', n:'Foulard 🇫🇷',   cost:7,  slot:'neck', ic:`<svg viewBox="-32 -10 64 40" width="40" height="30">${FOULARD}</svg>`,
+    draw:(x, y, s) => `<g transform="translate(${x} ${y - 12}) scale(${s / 40})">${FOULARD}</g>` },
+  { id:'scarf',  e:'🧣', n:'Scarf',      cost:8,  slot:'neck' },
+  { id:'bell',   e:'🔔', n:'Bell',       cost:7,  slot:'neck' },
+  { id:'stripes',e:'', n:'Marinière 🇫🇷', cost:10, slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L32 19 L30 17 V36 H10 V17 L8 19 L2 14 Z" fill="#fbfbff" stroke="#262a6b" stroke-width="1.5"/><g fill="#262a6b"><rect x="10" y="14" width="20" height="2.6"/><rect x="10" y="20" width="20" height="2.6"/><rect x="10" y="26" width="20" height="2.6"/><rect x="10" y="32" width="20" height="2.6"/></g></svg>`,
+    draw:cid => SHIRT(`<rect x="40" y="128" width="140" height="65" fill="#fbfbff"/><g fill="#262a6b">${[146,155,164,173,182].map(y => `<rect x="40" y="${y}" width="140" height="4.5"/>`).join('')}</g>`, cid) },
+  { id:'sweater',e:'', n:'Sweater',      cost:9,  slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L32 19 L30 17 V36 H10 V17 L8 19 L2 14 Z" fill="#ff9ec7"/><path d="M20 28 l-5 -5 a3 3 0 0 1 5 -3.5 a3 3 0 0 1 5 3.5 z" fill="#fff"/></svg>`,
+    draw:cid => SHIRT(`<rect x="40" y="128" width="140" height="65" fill="#ff9ec7"/><rect x="40" y="186" width="140" height="7" fill="#f27bb0"/><path d="M110 182 l-10 -10 a6 6 0 0 1 10 -7 a6 6 0 0 1 10 7 z" fill="#fff"/>`, cid) },
+  { id:'raincoat',e:'', n:'Raincoat',    cost:9,  slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L32 19 L30 17 V36 H10 V17 L8 19 L2 14 Z" fill="#ffd23f"/><path d="M20 8 V36" stroke="#e0a800" stroke-width="1.6"/><circle cx="23" cy="16" r="1.6" fill="#e0a800"/><circle cx="23" cy="24" r="1.6" fill="#e0a800"/></svg>`,
+    draw:cid => SHIRT(`<rect x="40" y="128" width="140" height="65" fill="#ffd23f"/><path d="M110 140 V193" stroke="#e0a800" stroke-width="3"/><g fill="#e0a800"><circle cx="117" cy="162" r="3"/><circle cx="117" cy="178" r="3"/></g><path d="M74 176 h16 M130 176 h16" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/>`, cid) },
+  { id:'tutu',   e:'', n:'Tutu',         cost:8,  slot:'body', ic:`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M6 16 Q20 10 34 16 L38 30 L32 26 L27 32 L20 27 L13 32 L8 26 L2 30 Z" fill="#ffb3d9"/><path d="M8 15 Q20 9 32 15" stroke="#ff7fbf" stroke-width="3" fill="none"/></svg>`,
+    draw:() => `<path d="M56 178 Q110 166 164 178 L174 196 L160 189 L150 198 L138 190 L124 199 L110 191 L96 199 L82 190 L70 198 L60 189 L46 196 Z" fill="#ffc6e3" opacity=".95"/><path d="M60 180 Q110 170 160 180 L166 192 L152 186 L138 194 L124 186 L110 195 L96 186 L82 194 L68 186 L54 192 Z" fill="#ffa3d1"/><path d="M58 178 Q110 167 162 178" stroke="#ff7fbf" stroke-width="5" fill="none" stroke-linecap="round"/>` }
+];
+// Premios de la escuela: no se compran, se ganan practicando en "My school"
+const SCHOOL_PRIZES = [
+  { id:'gradcap', e:'🎓', n:'Grad cap', cost:0, slot:'head', school:true, how:'Spelling with 3⭐' },
+  { id:'pencil',  e:'✏️', n:'Pencil',   cost:0, slot:'head', school:true, how:'Dictée with 3⭐' },
+  { id:'medal',   e:'🏅', n:'Medal',    cost:0, slot:'neck', school:true, how:'Project ideas' }
+];
+SHOP.push(...SCHOOL_PRIZES);
+const SLOTS = [['head','🎩 Head'], ['face','👓 Face'], ['neck','🎀 Neck'], ['body','👕 Clothes']];
+const BODY_PATH = { cat:'M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z', moose:'M58 200 C52 150 74 128 110 128 C146 128 168 150 162 200 Z', axo:'M60 200 C54 152 76 132 110 132 C144 132 166 152 160 200 Z' };
+const FOOD = [
+  { id:'fish',  e:'🐟', n:'Fish',       cost:2, fav:'cat' },
+  { id:'apple', e:'🍎', n:'Apple',      cost:2, fav:'moose' },
+  { id:'leaf',  e:'🌿', n:'Leaves',     cost:1, fav:'moose' },
+  { id:'shrimp',e:'🦐', n:'Shrimp',     cost:2, fav:'axo' },
+  { id:'milk',  e:'🥛', n:'Milk',       cost:1, fav:'cat' },
+  { id:'cookie',e:'🍪', n:'Cookie',     cost:2 },
+  { id:'berry', e:'🍓', n:'Strawberry', cost:2 },
+  { id:'cake',  e:'🧁', n:'Cupcake',    cost:4 }
+];
+const ANCHOR = {
+  cat:  { head:[110,44,40], face:[110,104,74], neck:[110,168,40] },
+  moose:{ head:[110,48,40], face:[110,100,66], neck:[110,176,40] },
+  axo:  { head:[110,50,40], face:[110,106,72], neck:[110,170,40] }
+};
+let owned = new Set(), worn = { cat:{}, moose:{}, axo:{} };
+// Necesidades: hambre y alegría (0-100). Suben con comida, caricias y (Fase 3) sus ejercicios; bajan con el tiempo.
+let needs = { food:60, joy:60 }, practiceToday = 0, lowStreak = 0, streakDays = 0;
+let stars = 0, starsEarned = 0, paws = true, bonusDate = null;
+const FOOD_PER_HOUR = 3, JOY_PER_HOUR = 1.5, NEEDS_FLOOR = 5;   // en un día: comida -72, alegría -36
+const DEFAULT_NAMES = { cat:'Canela', moose:'Pino', axo:'Burbuja' };
+let NAMES = { ...DEFAULT_NAMES };
+let startBuddy = 'cat';
+
+function bodySVG(kind, g){
+  const it = SHOP.find(x => x.slot === 'body' && x.id === (worn[kind] || {}).body); if(!it) return '';
+  const cid = g('cloth');
+  return `<defs><clipPath id="${cid}"><path d="${BODY_PATH[kind]}"/></clipPath></defs>${it.draw(cid)}`;
+}
+// Viste el dibujo: ropa del cuerpo (antes de las patitas) y accesorios en la cabeza
+function dress(svg, kind, g){
+  return svg.replace('<!--BODYACC-->', bodySVG(kind, g)).replace(/<\/g>\s*<\/svg>$/, `<g class="k-acc">${accessoriesSVG(kind)}</g></g></svg>`);
+}
+function accessoriesSVG(kind){
+  return Object.entries(worn[kind] || {}).filter(([, id]) => id).map(([slot, id]) => {
+    const it = SHOP.find(x => x.id === id); if(!it || !ANCHOR[kind][slot]) return '';
+    const [x, y, size] = ANCHOR[kind][slot];
+    if(it.draw) return it.draw(x, y, size);
+    return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${it.glyph || it.e}</text>`;
+  }).join('');
+}
+
+const BUDDIES = {
+  cat:  { svg:catSVG,   kind:'kitty',   sound:'purr',  cheer:'Purr-fect! 😸',
+          hello:['Meow! I\'m {n} 🐾','Pet me, I love it!'], awake:'Mrrp? I\'m awake! 🙀',
+          lines:[['Purr~ purr~ 💕','That tickles!'],['Meow! 😽','Again, again!'],['I love you, Sarahi! 💗',''],['Mrrrow… so cozy 🧶',''],['Do you want a joke? 😹','Look below!']] },
+  moose:{ svg:mooseSVG, kind:'moose',   sound:'boop',  cheer:'Moose-tastic! 🌲',
+          hello:['Hi! I\'m {n}, a moose from the forest 🌲','Tap my nose!'], awake:'*Stretch* Good morning! 🌲',
+          lines:[['Hee hee, that tickles! 🌲',''],['Did you know moose love to swim? 🏊','True story!'],['I love you, Sarahi! 💗',''],['My antlers are so fluffy! ☁️',''],['Want a joke? 😂','Look below!']] },
+  axo:  { svg:axoSVG,   kind:'axolotl', sound:'bubble',cheer:'Axo-lutely amazing! 💕',
+          hello:['Blub blub! I\'m {n} 🫧','Tap me to make bubbles!'], awake:'Blub? I\'m awake! 🫧',
+          lines:[['Blub blub! 🫧','Bubbles for you!'],['I\'m always smiling! 😊',''],['Fun fact: axolotls can regrow their legs! 🦎','Cool, right?'],['I love you, Sarahi! 💗',''],['Want a joke? 😹','Look below!']] }
+};
+
+/* ====== Guardar en Supabase (buddy_state): espera 1 s y guarda todo junto ====== */
+let saveTimer = null, saving = false, savePending = false;
+function saveState(){ clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 1000); }
+async function flushSave(){
+  if(!USER_ID) return;
+  if(saving){ savePending = true; return; }
+  saving = true;
+  const fila = {
+    buddy: Buddy.cur, names: NAMES, colors: COLORS, owned_items: [...owned], worn,
+    food: Math.round(needs.food), joy: Math.round(needs.joy), needs_updated_at: new Date().toISOString(),
+    stars, stars_earned_total: starsEarned, bonus_date: bonusDate, paws, sounds, music
+  };
+  const { error } = await sb.from('buddy_state').update(fila).eq('user_id', USER_ID);
+  saving = false;
+  document.getElementById('saveErr').classList.toggle('on', !!error);
+  if(error){ console.warn('No se pudo guardar el compañero:', error.message); setTimeout(saveState, 15000); }
+  if(savePending){ savePending = false; flushSave(); }
+}
+window.addEventListener('pagehide', () => { if(saveTimer){ clearTimeout(saveTimer); flushSave(); } });
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && saveTimer){ clearTimeout(saveTimer); flushSave(); } });
+
+function applyRow(row){
+  startBuddy = ['cat','moose','axo'].includes(row.buddy) ? row.buddy : 'cat';
+  for(const k of ['cat','moose','axo']){
+    const n = row.names && typeof row.names[k] === 'string' ? row.names[k].trim().slice(0, 14) : '';
+    if(n) NAMES[k] = n;
+    for(const p of ['fur','mark','eye']){ const v = row.colors && row.colors[k] && row.colors[k][p]; if(isHex(v)) COLORS[k][p] = v.toLowerCase(); }
+    const w = row.worn && row.worn[k]; worn[k] = {};
+    if(w) for(const slot of ['head','face','neck','body']) if(SHOP.some(x => x.id === w[slot] && x.slot === slot)) worn[k][slot] = w[slot];
+  }
+  owned = new Set((row.owned_items || []).filter(id => SHOP.some(x => x.id === id)));
+  stars = row.stars || 0; starsEarned = row.stars_earned_total || 0; paws = row.paws !== false; sounds = row.sounds !== false; music = row.music !== false; bonusDate = row.bonus_date || null;
+  // El tiempo que pasó desde la última vez: le da un poco de hambre
+  const horas = Math.max(0, (Date.now() - new Date(row.needs_updated_at || Date.now()).getTime()) / 3600000);
+  needs.food = Math.max(NEEDS_FLOOR, (row.food ?? 60) - FOOD_PER_HOUR * horas);
+  needs.joy = Math.max(NEEDS_FLOOR, (row.joy ?? 60) - JOY_PER_HOUR * horas);
+}
+
+/* ====== Sonidos suaves tipo campanita (Web Audio, sin archivos) ======
+   Escala pentatónica de Do: cualquier combinación suena bien. Volumen bajo. */
+let sounds = true;
+const SFX = (() => {
+  let ctx = null, master = null;
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];   // Do5 … La6
+  function get(){
+    if(!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = .55;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;   // quita lo chillón
+      master.connect(lp); lp.connect(ctx.destination);
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // Una campanita: fundamental + armónicos suaves, ataque rápido y caída larga
+  function bell(freq, when = 0, dur = 1.2, vol = .09){
+    if(!sounds) return;
+    try{
+      const c = get(), t = c.currentTime + when;
+      [[1, 1], [2.01, .32], [3.0, .12], [4.17, .05]].forEach(([mult, amp], i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mult;
+        const d = dur / (1 + i * .8);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * amp, t + .006);
+        g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .05);
+      });
+    }catch(e){}
+  }
+  const seq = (idx, gap, dur, vol) => idx.forEach((n, i) => bell(NOTES[n], i * gap, dur, vol));
+  return {
+    ctx(){ return get(); },
+    tap(){ bell(NOTES[5 + Math.floor(Math.random() * 3)], 0, .7, .06); },          // toque normal
+    open(){ seq([4, 7], .09, 1, .07); },                                             // se abre la ventanita
+    close(){ seq([7, 4], .08, .8, .05); },                                           // se cierra
+    coin(){ seq([5, 9], .07, .9, .07); },                                            // gastar estrellas
+    buy(){ seq([2, 4, 5, 7, 9], .07, 1.1, .07); },                                   // compra nueva
+    wear(){ seq([4, 6, 8], .09, 1.2, .07); },                                        // se pone algo
+    off(){ seq([6, 3], .1, .8, .05); },                                              // se lo quita
+    outfit(){ seq([0, 2, 4, 5, 7, 9, 7, 9], .085, 1.4, .065); },                     // 3+ prendas: ¡fiesta!
+    oops(){ seq([3, 1], .14, .9, .06); },                                            // no alcanzan las estrellas
+    note(i){ bell(NOTES[i % NOTES.length], 0, 1, .07); },                            // colores = xilófono
+    sparkle(){ seq([7, 8, 9], .06, .9, .05); },                                      // chiste, sorpresa
+    soon(){ seq([5, 7, 5], .11, .9, .06); }
+  };
+})();
+
+/* ====== Música de fondo: cajita musical suave, original y generada en vivo ======
+   Do – La menor – Fa – Sol, 76 pulsos por minuto. Arpegio de cajita musical + colchón suave + bajo.
+   Arranca con el primer toque (el iPad no deja sonar antes), se pausa si sale de la app
+   y baja de volumen mientras habla una voz. Fase 3: pausarla mientras graba en Hablar. */
+let music = true;
+const Music = (() => {
+  let bus = null, timer = null, nextTime = 0, step = 0, playing = false;
+  const VOL = .5, DUCK = .12, EIGHTH = 60 / 76 / 2;
+  const CHORDS = [
+    { bass:130.81, pad:[261.63, 329.63, 392.00], arp:[523.25, 659.25, 783.99, 1046.5] },   // Do
+    { bass:110.00, pad:[220.00, 261.63, 329.63], arp:[440.00, 523.25, 659.25, 880.00] },   // La menor
+    { bass:174.61, pad:[349.23, 440.00, 523.25], arp:[523.25, 698.46, 880.00, 1046.5] },   // Fa
+    { bass:196.00, pad:[293.66, 392.00, 493.88], arp:[587.33, 783.99, 987.77, 1174.66] }   // Sol
+  ];
+  const PATTERNS = [[0,2,1,3,2,1,3,2], [0,null,2,null,3,2,1,null], [3,2,1,0,1,2,3,null], [0,1,2,3,null,2,null,1]];
+  function voice(type, f, t, vol, attack, dur, dest){
+    const c = SFX.ctx(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(dest || bus); o.start(t); o.stop(t + dur + .05);
+  }
+  function musicBox(f, t, vol){ voice('sine', f, t, vol, .005, 1.8); voice('sine', f * 2, t, vol * .22, .005, .9); voice('sine', f * 3, t, vol * .06, .005, .5); }
+  function schedule(s, t){
+    const bar = Math.floor(s / 8) % CHORDS.length, pos = s % 8, ch = CHORDS[bar], cycle = Math.floor(s / 32);
+    if(pos === 0){
+      const c = SFX.ctx(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(bus);
+      ch.pad.forEach(f => voice('triangle', f, t, .012, 1.2, EIGHTH * 8 + 1.2, lp));
+      voice('sine', ch.bass, t, .03, .02, 1.6);
+    }
+    const n = PATTERNS[(cycle + bar) % PATTERNS.length][pos];
+    if(n != null) musicBox(ch.arp[n], t, pos === 0 ? .04 : .028);
+  }
+  function tick(){ const c = SFX.ctx(); while(nextTime < c.currentTime + .3){ schedule(step, nextTime); nextTime += EIGHTH; step++; } }
+  return {
+    get playing(){ return playing; },
+    start(){
+      if(!music || playing) return;
+      try{
+        const c = SFX.ctx();
+        if(!bus){ bus = c.createGain(); bus.gain.value = 0; bus.connect(c.destination); }
+        playing = true; nextTime = c.currentTime + .15;
+        bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+        bus.gain.linearRampToValueAtTime(VOL, c.currentTime + 2.5);
+        clearInterval(timer); timer = setInterval(tick, 100); tick();
+      }catch(e){ playing = false; }
+    },
+    stop(){
+      if(!playing) return; playing = false;
+      const c = SFX.ctx(); bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+      bus.gain.linearRampToValueAtTime(0, c.currentTime + .6);
+      setTimeout(() => { if(!playing) clearInterval(timer); }, 700);
+    },
+    duck(on){ if(!playing || !bus) return; const c = SFX.ctx(); bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(bus.gain.value, c.currentTime); bus.gain.linearRampToValueAtTime(on ? DUCK : VOL, c.currentTime + .4); }
+  };
+})();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') Music.stop(); });
+
+/* ====== Voz de Azure (inglés y francés de Canadá) ====== */
+const voiceCache = new Map();
+let voicePlayer = null;
+const cleanForVoice = t => t.replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/\s+/g, ' ').trim();
+// Textos largos (la versión de 3 estrellas): por oraciones, en trozos de hasta 280 caracteres
+let sayRun = 0;
+async function sayLong(text, lang){
+  const run = ++sayRun, partes = [];
+  (cleanForVoice(text).match(/[^.!?]+[.!?]*\s*/g) || []).forEach(o => {
+    o = o.trim(); if(!o) return;
+    if(partes.length && (partes[partes.length - 1] + ' ' + o).length <= 280) partes[partes.length - 1] += ' ' + o; else partes.push(o.slice(0, 280));
+  });
+  for(const p of partes){
+    if(run !== sayRun) return;
+    await say(p, lang);
+    await new Promise(res => { if(!voicePlayer || voicePlayer.ended) return res(); voicePlayer.addEventListener('ended', res, { once:true }); voicePlayer.addEventListener('pause', res, { once:true }); });
+  }
+}
+async function say(text, lang, slow){
+  text = cleanForVoice(text); if(!text) return;
+  const voz = VOICE_BY_LANG[lang] || VOICE_BY_LANG.en;
+  try{
+    const key = voz + '|' + (slow ? 'lenta|' : '') + text;
+    let url = voiceCache.get(key);
+    if(!url){
+      const { data: { session } } = await sb.auth.getSession();
+      if(!session) throw new Error('sin sesión');
+      const resp = await fetch(VOICE_API, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token },
+        body: JSON.stringify({ texto: text.slice(0, 280), lenta: !!slow, voz }) });
+      if(!resp.ok) throw new Error('Error ' + resp.status);
+      url = URL.createObjectURL(await resp.blob()); voiceCache.set(key, url);
+    }
+    if(voicePlayer) voicePlayer.pause();
+    voicePlayer = new Audio(url);
+    Music.duck(true); voicePlayer.onended = voicePlayer.onpause = () => Music.duck(false);
+    await voicePlayer.play();
+  }catch(err){ console.warn('Voz:', err); }
+}
+
+/* ====== Controlador del compañero ====== */
+const Buddy = (() => {
+  let el, bubble, idle, sleeping = false, petCount = 0, audio, cur = 'cat', sleepTimer;
+  const B = () => BUDDIES[cur];
+  const name = () => NAMES[cur];
+  const house = () => document.getElementById('house');
+  const atHome = () => !!el && !!el.closest('#buddyHome');
+  function talk(t, sub){
+    bubble.innerHTML = t.replace('{n}', escapeHtml(name())) + (sub ? `<small>${sub}</small>` : '');
+    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+  }
+  function fx(sym, n, host){
+    host = host || el;
+    for(let i = 0; i < n; i++){
+      const f = document.createElement('span'); f.className = 'fx'; f.textContent = sym[i % sym.length];
+      f.style.left = (40 + Math.random() * 20) + '%'; f.style.top = '20%';
+      f.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); f.style.animationDelay = (i * .12) + 's';
+      host.appendChild(f); setTimeout(() => f.remove(), 2200);
+    }
+  }
+  function mood(cls, ms){ el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+  function sound(kind){
+    if(!sounds) return;
+    try{
+      audio = SFX.ctx();
+      const t = audio.currentTime;
+      const tone = (type, f0, f1, start, dur, vol) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = type; o.frequency.setValueAtTime(f0, t + start); o.frequency.exponentialRampToValueAtTime(f1, t + start + dur);
+        g.gain.setValueAtTime(0, t + start); g.gain.linearRampToValueAtTime(vol, t + start + .02); g.gain.exponentialRampToValueAtTime(.001, t + start + dur);
+        o.connect(g); g.connect(audio.destination); o.start(t + start); o.stop(t + start + dur + .02);
+      };
+      const s = kind || B().sound;
+      if(s === 'purr'){
+        const o = audio.createOscillator(), lfo = audio.createOscillator(), g = audio.createGain(), lg = audio.createGain(), f = audio.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = 46; f.type = 'lowpass'; f.frequency.value = 180; lfo.frequency.value = 24; lg.gain.value = .06;
+        lfo.connect(lg); lg.connect(g.gain); o.connect(f); f.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .15); g.gain.linearRampToValueAtTime(0, t + 1.4);
+        o.start(t); lfo.start(t); o.stop(t + 1.45); lfo.stop(t + 1.45);
+      }else if(s === 'boop'){ tone('sine', 240, 360, 0, .16, .1); tone('sine', 300, 460, .2, .18, .09); }
+      else if(s === 'crunch'){ for(let i = 0; i < 3; i++) tone('square', 180, 90, i * .22, .07, .035); }
+      else if(s === 'snore'){ tone('sine', 140, 90, 0, .6, .05); }
+      else { tone('sine', 260, 1100, 0, .09, .08); tone('sine', 320, 1300, .14, .08, .07); tone('sine', 220, 950, .3, .1, .07); }
+    }catch(e){}
+  }
+  const pron = () => cur === 'cat' ? 'her' : 'him';
+  // Dormir: si está en el inicio, se va caminando a su casita; si no, duerme donde está
+  function goSleep(){
+    sleeping = true;
+    if(atHome() && house()){
+      const kr = el.getBoundingClientRect(), hr = house().getBoundingClientRect();
+      el.style.setProperty('--hx', (hr.left + hr.width / 2 - (kr.left + kr.width / 2)) + 'px');
+      el.style.setProperty('--hy', (hr.top + hr.height * .72 - (kr.top + kr.height * .8)) + 'px');
+      talk('I\'m sleepy… 🥱', `${escapeHtml(name())} is going home to nap`);
+      el.classList.add('walkhome');
+      sleepTimer = setTimeout(() => { el.classList.add('inhouse'); house().classList.add('occupied'); talk('Zzz… 😴', `${escapeHtml(name())} is sleeping in the little house. Tap the house to wake ${pron()}!`); sound('snore'); }, 1900);
+    }else{ el.classList.add('sleep'); talk('Zzz… 😴', `${escapeHtml(name())} is napping. Tap to wake up!`); }
+  }
+  function wake(){
+    if(!sleeping) return;
+    sleeping = false; clearTimeout(sleepTimer);
+    if(el.classList.contains('walkhome')){
+      house() && house().classList.remove('occupied');
+      el.classList.remove('inhouse'); el.classList.add('comeout');
+      setTimeout(() => { el.classList.remove('walkhome', 'comeout'); mood('jump', 700); }, 900);
+    }else{ el.classList.remove('sleep'); mood('jump', 700); }
+    talk(B().awake, needs.food < 35 ? 'I\'m a little hungry… 🥺' : '');
+  }
+  function resetIdle(){ clearTimeout(idle); idle = setTimeout(goSleep, 25000); }
+  function blinkLoop(){ setTimeout(() => { if(!sleeping){ el.classList.add('blink'); setTimeout(() => el.classList.remove('blink'), 140); } blinkLoop(); }, 2200 + Math.random() * 3200); }
+  function earLoop(){
+    setTimeout(() => {
+      if(!sleeping){ const left = Math.random() < .5, e = el.querySelector(left ? '.k-earL' : '.k-earR'), c = left ? 'twitchL' : 'twitchR';
+        if(e){ e.classList.add(c); setTimeout(() => e.classList.remove(c), 520); } }
+      earLoop();
+    }, 3000 + Math.random() * 4000);
+  }
+  function look(x, y){
+    if(sleeping || !el || el.classList.contains('eating')) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .45;
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300);
+    el.querySelectorAll('[data-eye]').forEach(p => p.style.transform = `translate(${dx / d * 5 * k}px, ${dy / d * 4 * k}px)`);
+    const h = el.querySelector('.k-head'); if(h) h.style.transform = `rotate(${Math.max(-6, Math.min(6, dx / 60))}deg)`;
+  }
+  function pet(){
+    if(sleeping){ wake(); return; }
+    petCount++;
+    el.classList.add('purr'); sound();
+    fx(cur === 'axo' ? ['🫧','💗','🫧'] : cur === 'moose' ? ['🌲','💗','✨'] : ['💗','💕','✨'], 5);
+    needs.joy = Math.min(100, needs.joy + 4); renderNeeds(); saveState();
+    const l = petCount % 7 === 0 ? ['Best friends forever! 🫶', `— ${escapeHtml(name())}`] : B().lines[Math.floor(Math.random() * B().lines.length)];
+    talk(l[0], l[1]); mood(cur === 'moose' ? 'jump' : 'wiggle', 650);
+    setTimeout(() => el.classList.remove('purr'), 1400);
+  }
+  function draw(){
+    el.querySelectorAll('svg').forEach(s => s.remove());
+    const g = id => `${id}-hero-${cur}`;
+    el.insertAdjacentHTML('afterbegin', dress(B().svg(g, COLORS[cur]), cur, g));
+    el.dataset.kind = cur;
+    document.getElementById('kName').value = name();
+    document.getElementById('kNameLbl').textContent = `My ${B().kind}'s name:`;
+  }
+  // Ánimo según cómo va Sarahi y sus necesidades
+  function moodLine(){
+    if(needs.food < 30) return ['My tummy is rumbling… 🥺', 'Can I have a snack? 🍽️'];
+    if(needs.joy < 30) return ['I missed you! 🥹', 'Pet me, please!'];
+    if(!PRACTICE_READY) return null;
+    if(practiceToday === 0) return ['Let\'s practice today! 📚', 'I\'ll cheer for you!'];
+    if(lowStreak >= 2) return ['Mistakes help us learn 🤗', 'You\'re doing great, I promise!'];
+    if(practiceToday >= 3) return ['You practiced so much today! 🥹', 'I\'m SO proud of you!'];
+    return null;
+  }
+  return {
+    get cur(){ return cur; }, get sleeping(){ return sleeping; },
+    mount(k){
+      cur = k || 'cat';
+      el = document.getElementById('kit'); bubble = document.getElementById('kBubble');
+      draw();
+      if(streakDays >= 3){ setTimeout(() => { el.classList.add('happy'); mood('dance', 2200); fx(['🔥','⭐','🎉'], 8); talk(`${streakDays}-day streak!! 🔥`, 'Let\'s dance!'); setTimeout(() => el.classList.remove('happy'), 2300); }, 600);
+        setTimeout(() => { const m = moodLine(); m ? talk(...m) : talk(...B().hello); }, 3600); }
+      else { const m = moodLine(); m ? talk(...m) : talk(...B().hello); }
+      el.onclick = e => { e.stopPropagation(); pet(); resetIdle(); };
+      bubble.onclick = e => { e.stopPropagation(); say(bubble.textContent, 'en'); resetIdle(); };
+      house().onclick = e => { e.stopPropagation(); if(sleeping) wake(); else { talk('That\'s my little house! 🏠', 'I nap there when you\'re away'); } resetIdle(); };
+      document.addEventListener('pointermove', e => look(e.clientX, e.clientY));
+      document.addEventListener('pointerdown', e => { look(e.clientX, e.clientY); if(!sleeping) resetIdle(); });
+      document.getElementById('kName').oninput = e => { NAMES[cur] = e.target.value.trim().slice(0, 14) || DEFAULT_NAMES[cur]; talk(`My name is ${escapeHtml(name())}! 💕`, 'I love it!'); refreshChooser(); saveState(); };
+      blinkLoop(); earLoop(); resetIdle();
+      // El tiempo pasa: le da hambre poco a poco (cada 5 minutos)
+      setInterval(() => {
+        needs.food = Math.max(NEEDS_FLOOR, needs.food - FOOD_PER_HOUR / 12); needs.joy = Math.max(NEEDS_FLOOR, needs.joy - JOY_PER_HOUR / 12); renderNeeds(); saveState();
+        if(!sleeping && needs.food < 30 && Math.random() < .5){ el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 700); talk('My tummy is rumbling… 🥺', 'Can I have a snack? 🍽️'); }
+      }, 300000);
+    },
+    choose(k){ cur = k; if(sleeping) wake(); el.classList.remove('sleep','walkhome','inhouse'); draw(); mood('jump', 700); talk(...B().hello); sound(); resetIdle(); saveState(); },
+    name(k){ return NAMES[k]; },
+    redraw(){ draw(); },
+    talk, wake,
+    // Fase 3: mientras escribe, la mira y la anima de vez en cuando
+    typing(words){ wake(); resetIdle(); el.querySelectorAll('[data-eye]').forEach(p => p.style.transform = 'translate(-4px,4px)');
+      if(words > 0 && words % 20 === 0) talk(['Ooh, nice sentence! ✨', 'Keep going! 💪', 'I love this story! 📖'][Math.floor(Math.random() * 3)], `${words} words!`); },
+    listening(on){ wake(); resetIdle(); if(on){ el.classList.add('listen'); talk('I\'m listening… 👂', 'Speak loud and clear!'); } else el.classList.remove('listen'); },
+    think(){ wake(); el.querySelectorAll('[data-eye]').forEach(p => p.style.transform = 'translate(-4px,4px)'); talk('Hmm… let me read it 🧐', ''); },
+    // La comida vuela desde el botón hasta la boca, y mastica
+    feed(it, fromEl){
+      wake(); resetIdle();
+      const fr = fromEl.getBoundingClientRect(), kr = el.getBoundingClientRect();
+      const fly = document.createElement('div'); fly.className = 'flyfood'; fly.textContent = it.e;
+      fly.style.left = (fr.left + fr.width / 2) + 'px'; fly.style.top = (fr.top + fr.height / 2) + 'px';
+      fly.style.setProperty('--tx', (kr.left + kr.width / 2 - fr.left - fr.width / 2) + 'px');
+      fly.style.setProperty('--ty', (kr.top + kr.height * .6 - fr.top - fr.height / 2) + 'px');
+      document.body.appendChild(fly);
+      el.classList.add('eating', 'meow');
+      setTimeout(() => {
+        fly.remove(); sound('crunch');
+        el.classList.add('chew');
+        const fav = it.fav === cur;
+        needs.food = Math.min(100, needs.food + (fav ? 40 : 25)); needs.joy = Math.min(100, needs.joy + (fav ? 10 : 5)); renderNeeds(); saveState();
+        setTimeout(() => {
+          el.classList.remove('chew', 'meow', 'eating'); el.classList.add('purr'); mood('jump', 700);
+          fx(fav ? [it.e, '😍', '💖'] : [it.e, '😋', '💗'], fav ? 8 : 5);
+          talk(fav ? `My favourite!! ${it.e} 😍` : `Yum yum! ${it.e} 😋`, needs.food >= 90 ? 'I\'m full! Thank you, Sarahi 💗' : 'Thank you, Sarahi!');
+          setTimeout(() => el.classList.remove('purr'), 1400);
+        }, 900);
+      }, 850);
+    },
+    wear(it, on){
+      const w = worn[cur] || {}, n = Object.values(w).filter(Boolean).length;
+      const french = ['beret','stripes','foulard'].filter(id => Object.values(w).includes(id)).length;
+      mood(n >= 3 ? 'dance' : 'jump', n >= 3 ? 2200 : 700); fx(['✨', it.e || '👗', '💖'], n >= 3 ? 8 : 5);
+      setTimeout(() => on ? (n >= 3 ? SFX.outfit() : SFX.wear()) : SFX.off(), 250);
+      if(!on) talk('Okay, taking it off!', '');
+      else if(french >= 2) talk('Ooh la la! Très chic ! 🥖', 'Je suis à la mode française 🇫🇷');
+      else if(n >= 3) talk('Look at my outfit!! 🤩', 'I feel like a superstar ✨');
+      else talk(`I love my ${it.n.replace(/ 🇫🇷/, '').toLowerCase()}! ${it.e}`, 'Do I look cute? 😊');
+    },
+    undressed(){ SFX.off(); mood('wiggle', 600); talk('Ahh, so comfy! 😌', 'Ready for a new look?'); },
+    recolor(){ mood('wiggle', 600); fx(['🎨','✨'], 4); talk(['Ooh, I look so pretty! 🎨', 'I love these colours! 🌈', 'Wow, new look! ✨'][Math.floor(Math.random() * 3)], ''); },
+    poor(cost){ SFX.oops(); el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900);
+      talk(`You need ${cost - stars} more ⭐`, PRACTICE_READY ? 'Do an activity to earn stars! ✍️' : 'Activities to earn stars are coming soon! 🛠️'); },
+    result(n, bonus){
+      wake(); practiceToday++;
+      needs.joy = Math.min(100, needs.joy + 12 * n); renderNeeds(); saveState();
+      if(n === 3){ lowStreak = 0; el.classList.add('happy'); mood('dance', 2200); fx(['⭐','🌟','💖'], 8); SFX.outfit(); talk('3 stars!! You did it! 🎉', B().cheer); setTimeout(() => el.classList.remove('happy'), 2300); }
+      else if(n === 2){ lowStreak = 0; el.classList.add('meow'); mood('jump', 700); fx(['⭐','💪'], 4); SFX.wear(); talk('2 stars! So close! 💪', 'Fix the little things and try again'); setTimeout(() => el.classList.remove('meow'), 900); }
+      else { lowStreak++; el.classList.add('hug'); fx(['🤗','💗'], 4); SFX.wear(); talk(lowStreak >= 2 ? 'Mistakes help us learn 🤗' : 'Good try! Let\'s do it together 🤗', 'Read the little fixes below'); setTimeout(() => el.classList.remove('hug'), 1800); }
+      if(bonus) setTimeout(() => { fx(['🏅','🎉'], 6); SFX.buy(); talk('3 activities today!! 🏅', `You earned a bonus: +${bonus}⭐`); }, 2600);
+    },
+    joke(reply){ wake(); resetIdle(); el.classList.add('happy'); mood('wiggle', 700); fx(['😂','🤪','🍌'], 6); SFX.sparkle();
+      talk(escapeHtml(reply), 'No stars for jokes 😉'); setTimeout(() => el.classList.remove('happy'), 1500); },
+    oops(msg){ wake(); SFX.oops(); el.classList.add('meow'); setTimeout(() => el.classList.remove('meow'), 900); talk(escapeHtml(msg), ''); },
+    cheer(t, sub, big){ wake(); resetIdle(); mood(big ? 'dance' : 'jump', big ? 2200 : 700); fx(big ? ['📚','⭐','🎉'] : ['📖','✨'], big ? 8 : 4); big ? SFX.outfit() : SFX.wear(); talk(t, sub || ''); },
+    soon(lang){ SFX.soon(); wake(); resetIdle(); mood('jump', 700); fx(['🛠️','✨'], 4);
+      lang === 'fr' ? talk('Bientôt ! 🛠️', 'Papa le prépare pour toi 💗') : talk('Coming very soon! 🛠️', 'Papá is building it for you 💗'); },
+    mini(k){ k = k || cur; const sfx = Math.random().toString(36).slice(2, 8); const g = id => `${id}-m${sfx}`;
+      return `<span class="mini-kit">${dress(BUDDIES[k].svg(g, COLORS[k]), k, g)}</span>`; }
+  };
+})();
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function renderNeeds(){
+  const bar = (v, c) => `<span class="meter"><i style="width:${Math.round(v)}%;background:${c}"></i></span>`;
+  const dot = document.getElementById('hungryDot'); if(dot) dot.classList.toggle('on', needs.food < 30);
+  const f = document.getElementById('needs'); if(!f) return;
+  f.innerHTML = `<span>🍽️ Food ${bar(needs.food, needs.food < 30 ? 'var(--bad)' : '#ffb24d')}</span><span>💗 Happy ${bar(needs.joy, '#ff8fb1')}</span>`;
+}
+function refreshChooser(){
+  document.querySelectorAll('[data-pet]').forEach(b => {
+    b.classList.toggle('on', b.dataset.pet === Buddy.cur);
+    b.querySelector('.nm').textContent = Buddy.name(b.dataset.pet);
+    b.querySelector('.av').innerHTML = Buddy.mini(b.dataset.pet);
+  });
+  document.getElementById('pet').innerHTML = Buddy.mini();
+  document.getElementById('petLine').textContent = `${Buddy.name(Buddy.cur)} is ready to play.`;
+}
+
+// 🎨 Paleta de colores
+let palPart = 'fur';
+function renderPalette(){
+  const k = Buddy.cur, box = document.getElementById('palette');
+  const parts = ['fur', 'mark', 'eye'];
+  box.innerHTML = `<div class="pal-tabs">${parts.map(p => `<button class="${p === palPart ? 'on' : ''}" data-part="${p}">${p === 'fur' ? (k === 'axo' ? '🩷 Skin' : '🧶 Fur') : p === 'mark' ? (k === 'axo' ? '🌸 Gills & spots' : k === 'moose' ? '🟤 Hooves & spots' : '🐾 Stripes') : '👀 Eyes'}</button>`).join('')}</div>
+    <div class="swatches">${PALETTE[k][palPart].map(c => `<button class="sw${COLORS[k][palPart] === c ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { palPart = b.dataset.part; renderPalette(); });
+  box.querySelectorAll('.sw').forEach((b, i) => b.onclick = () => { SFX.note(i + 2); COLORS[k][palPart] = b.dataset.c; saveState(); Buddy.redraw(); refreshChooser(); renderPalette(); Buddy.recolor(palPart); });
+}
+
+// 🐾 Huellitas donde toca (el alce deja pezuñas y el ajolote burbujas)
+const PAW = c => `<svg class="paw" viewBox="0 0 64 64"><g fill="${c}"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="14" cy="27" rx="6" ry="8"/><ellipse cx="25" cy="16" rx="6" ry="8"/><ellipse cx="39" cy="16" rx="6" ry="8"/><ellipse cx="50" cy="27" rx="6" ry="8"/></g></svg>`;
+const HOOF = c => `<svg class="paw" viewBox="0 0 64 64"><g fill="${c}"><path d="M30 12 C18 14 14 34 18 48 C21 56 30 54 30 46 Z"/><path d="M34 12 C46 14 50 34 46 48 C43 56 34 54 34 46 Z"/></g></svg>`;
+const BUBBLE = `<svg class="paw" viewBox="0 0 64 64"><g fill="none" stroke="#8fc8ff" stroke-width="3"><circle cx="30" cy="36" r="16" fill="rgba(170,215,255,.35)"/><circle cx="50" cy="16" r="8" fill="rgba(170,215,255,.35)"/><circle cx="14" cy="14" r="5" fill="rgba(170,215,255,.35)"/></g><path d="M22 28 q4 -6 10 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+document.addEventListener('pointerdown', e => {
+  if(USER_ID && music && !Music.playing && !e.target.closest('#musicChip')) Music.start();
+  const btn = e.target.closest('button');
+  if(USER_ID && btn && !btn.matches('.item, .sw, [data-pet], .tgl, #sheetClose, #feedBtn, #shopBtn, .joke, [data-open]')) SFX.tap();
+});
+document.addEventListener('pointerdown', e => {
+  if(!paws || !USER_ID || e.target.closest('textarea,input')) return;
+  const k = Buddy.cur, c = COLORS[k];
+  const tmp = document.createElement('div'); tmp.innerHTML = k === 'axo' ? BUBBLE : k === 'moose' ? HOOF(c.mark) : PAW(mix(c.fur, '#ff8fb1', .45));
+  const p = tmp.firstChild;
+  p.style.left = e.clientX + 'px'; p.style.top = e.clientY + 'px';
+  p.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg');
+  document.body.appendChild(p); setTimeout(() => p.remove(), 1500);
+});
+
+const floatBox = document.createElement('div'); floatBox.className = 'float-buddy'; document.body.appendChild(floatBox);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0);
+  const buddy = document.querySelector('.buddy'), home = document.getElementById('buddyStage');
+  if(Buddy.sleeping) Buddy.wake();
+  if(id === 'home'){ if(buddy.parentElement !== home) home.prepend(buddy); }
+  else if(buddy.parentElement !== floatBox){ floatBox.appendChild(buddy); }
+}
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { if(rec) stopRec(true); if(typeof rdStopAll === 'function' && document.getElementById('read').classList.contains('on')){ rdStopAll(); rdSetFull(false); } show('home'); });
+
+/* ---------- Chistes del día (cambian cada día) ---------- */
+const JOKES_EN = [
+  ['Why did the cat sit on the computer?', 'To keep an eye on the mouse! 🐭'],
+  ['What do you call a sleeping dinosaur?', 'A dino-snore! 🦕'],
+  ['Why can\'t a leopard hide?', 'Because he\'s always spotted! 🐆'],
+  ['What do cows read in the morning?', 'The moos-paper! 🐮'],
+  ['Why was the math book sad?', 'It had too many problems! 📘'],
+  ['What fish only swims at night?', 'A starfish! ⭐'],
+  ['What do you call a bear with no teeth?', 'A gummy bear! 🐻']
+];
+const JOKES_FR = [
+  ['Quel animal peut sauter plus haut qu\'une maison ?', 'Tous ! Une maison ne saute pas ! 🏠😂'],
+  ['Que dit un zéro à un huit ?', 'Jolie ceinture ! 8️⃣'],
+  ['Pourquoi les poissons n\'aiment pas jouer au tennis ?', 'Parce qu\'ils ont peur du filet ! 🐟'],
+  ['Que fait une fraise sur un cheval ?', 'Tagada, tagada ! 🍓🐴'],
+  ['Pourquoi le livre de maths est triste ?', 'Parce qu\'il a trop de problèmes ! 📘'],
+  ['Quel est l\'oiseau le plus content ?', 'Le hibou, parce que sa femme est chouette ! 🦉'],
+  ['Quel est le fruit préféré des singes ?', 'La ba-na-ne… et ils en sont fous ! 🍌🐒']
+];
+function renderJokes(){
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  [['joke', JOKES_EN], ['blague', JOKES_FR]].forEach(([id, list]) => {
+    const j = document.getElementById(id), [q, a] = list[day % list.length];
+    j.querySelector('.q').textContent = q; j.querySelector('.ans').textContent = a;
+    j.onclick = () => { const open = j.classList.toggle('open'); if(open){ SFX.sparkle(); setTimeout(() => say(q + ' … ' + a, j.dataset.lang), 350); } else SFX.tap(); };
+  });
+}
+
+/* ---------- Tienda y comida ---------- */
+function renderShop(){
+  document.getElementById('starChip').textContent = '⭐ ' + stars;
+  const w = worn[Buddy.cur] || {};
+  const itemBtn = it => {
+    const has = owned.has(it.id), on = w[it.slot] === it.id;
+    const label = on ? 'Wearing ✓' : has ? 'Put on' : `${it.cost}⭐`;
+    return `<button class="item${has ? ' own' : ''}${on ? ' wear' : ''}" data-item="${it.id}"><span class="e">${it.ic || it.e}</span>${it.n}<span class="c">${label}</span></button>`;
+  };
+  const anyOn = Object.values(w).some(Boolean);
+  const prizeBtn = it => {
+    const has = owned.has(it.id), on = w[it.slot] === it.id;
+    return `<button class="item${has ? ' own' : ' locked'}${on ? ' wear' : ''}" data-item="${it.id}"><span class="e">${has ? it.e : '🔒'}</span>${it.n}<span class="c">${on ? 'Wearing ✓' : has ? 'Put on' : it.how}</span></button>`;
+  };
+  document.getElementById('shopGrid').innerHTML = SLOTS.map(([slot, label]) => `<div class="grp">${label}</div>` + SHOP.filter(it => it.slot === slot && !it.school).map(itemBtn).join('')).join('')
+    + `<div class="grp">🏫 School prizes · win them in My school</div>` + SCHOOL_PRIZES.map(prizeBtn).join('')
+    + (anyOn ? `<div class="grp"></div><button class="item" id="undressAll"><span class="e">🧺</span>Take off all<span class="c">free</span></button>` : '');
+  document.querySelectorAll('#shopGrid [data-item]').forEach(b => b.onclick = () => useItem(SHOP.find(x => x.id === b.dataset.item)));
+  const undress = document.getElementById('undressAll');
+  if(undress) undress.onclick = () => { worn[Buddy.cur] = {}; saveState(); Buddy.redraw(); refreshChooser(); renderShop(); closeSheet(); Buddy.undressed(); };
+  document.getElementById('foodGrid').innerHTML = FOOD.map(f => `<button class="item treat${f.fav === Buddy.cur ? ' fav' : ''}" data-food="${f.id}"><span class="e">${f.e}</span>${f.n}<span class="c">${f.fav === Buddy.cur ? '💖 ' : ''}${f.cost}⭐</span></button>`).join('');
+  document.querySelectorAll('#foodGrid .item').forEach(b => b.onclick = () => {
+    const f = FOOD.find(x => x.id === b.dataset.food);
+    if(stars < f.cost){ closeSheet(); Buddy.poor(f.cost); return; }
+    SFX.coin(); stars -= f.cost; renderShop(); closeSheet(); Buddy.feed(f, b); saveState();
+  });
+}
+function useItem(it){
+  const w = worn[Buddy.cur] = worn[Buddy.cur] || {};
+  if(!owned.has(it.id) && it.school){ closeSheet(); SFX.oops(); Buddy.talk(`Win the ${it.n.toLowerCase()} in My school! 🎒`, it.how); return; }
+  if(!owned.has(it.id)){
+    if(stars < it.cost){ closeSheet(); Buddy.poor(it.cost); return; }
+    stars -= it.cost; owned.add(it.id); SFX.buy();
+  }
+  const on = w[it.slot] !== it.id;
+  w[it.slot] = on ? it.id : null;
+  if(!on) delete w[it.slot];
+  saveState(); Buddy.redraw(); refreshChooser(); renderShop(); closeSheet(); Buddy.wear(it, on);
+}
+const sheet = document.getElementById('sheet'), sheetBg = document.getElementById('sheetBg');
+function openSheet(kind){
+  setCustom(false); SFX.open();
+  sheet.className = 'sheet glass on ' + kind; sheetBg.classList.add('on');
+  document.getElementById('sheetTitle').textContent = kind === 'food' ? `🍽️ Feed ${Buddy.name(Buddy.cur)}` : `🎁 Rewards for ${Buddy.name(Buddy.cur)}`;
+  document.getElementById('sheetSub').textContent = kind === 'food' ? `You have ⭐ ${stars} · 💖 = favourite food` : `You have ⭐ ${stars} · buy once · mix one from each row`;
+}
+function closeSheet(){ sheet.classList.remove('on'); sheetBg.classList.remove('on'); }
+const customBox = document.getElementById('custom'), customBtn = document.getElementById('customBtn');
+function setCustom(open){
+  customBox.classList.toggle('open', open);
+  customBtn.textContent = open ? '✕ Close' : '🎨 Customize';
+}
+
+/* ---------- Escribir y Hablar (Fase 3) ---------- */
+const DEFAULT_PROMPTS = {
+  wen: { prompt:'Tell me about your favourite TV show. What is it about, who is your favourite character, and why do you like it?', help:['My favourite show is…','It is about…','My favourite character is…','I like it because…','Also,','In conclusion,'] },
+  sen: { prompt:'If you could have one superpower, what would it be? What would you do with it?', help:['If I had a superpower, I would…','I would choose…','because…','First,','Then,'] },
+  wfr: { prompt:'Parle de ton animal préféré. Comment est-il ? Qu\'est-ce qu\'il aime faire ? Pourquoi tu l\'aimes ?', help:['Mon animal préféré est…','Il est…','Il aime…','Je pense que…','parce que'] },
+  sfr: { prompt:'Qu\'est-ce que tu préfères : l\'hiver ou l\'été ? Pourquoi ?', help:['Je préfère…','Je pense que…','parce que…','J\'aime…','Il fait froid / chaud'] }
+};
+let PROMPTS = JSON.parse(JSON.stringify(DEFAULT_PROMPTS));
+const TXT = {
+  en: { back:'Back', wTitle:'✍️ Write · English', sTitle:'🎙️ Speak · English', ph:'Write 5 to 8 sentences…', check:'Check my writing ✨',
+        count:n => `${n} words · try 50 to 120`, secs:45, hint:['Tap the mic and talk for 45 seconds','Recording… keep talking! Tap ⏹️ to stop','Checking… 🧐'],
+        betterTitle:'⭐ A 3-star version', errTitle:'🔧 Let\'s fix these', noErr:'No mistakes! Amazing! 🎉', listen:'🔊 Listen', saidTitle:'📝 What you said', wordsTitle:'🔊 How you said the words',
+        badges:[['💡','Ideas'],['📚','Words'],['✨','Clear writing'],['🎯','Did the task']], voiceBadge:'Clear voice', thinking:'Reading your work… 🧐',
+        short:'Talk a little longer! 🎙️', mic:'I can\'t use the microphone. Ask papá or mamá to allow it in Settings. 🎙️', net:'Oops! I can\'t connect. Try again in a moment. ☁️', again:'Try again ↺', tip:'💡 Tip' },
+  fr: { back:'Retour', wTitle:'✏️ Écrire · Français', sTitle:'🗣️ Parler · Français', ph:'Écris 3 à 5 phrases…', check:'Vérifier mon texte ✨',
+        count:n => `${n} mots · essaie 15 à 60`, secs:30, hint:['Touche le micro et parle 30 secondes','J\'écoute… continue ! Touche ⏹️ pour arrêter','Je vérifie… 🧐'],
+        betterTitle:'⭐ La version 3 étoiles', errTitle:'🔧 On corrige', noErr:'Aucune erreur ! Bravo ! 🎉', listen:'🔊 Écouter', saidTitle:'📝 Ce que tu as dit', wordsTitle:'🔊 Comment tu as dit les mots',
+        badges:[['💡','Idées'],['📚','Mots'],['✨','Clair'],['🎯','La tâche']], voiceBadge:'Voix claire', thinking:'Je lis ton travail… 🧐',
+        short:'Parle un peu plus longtemps ! 🎙️', mic:'Je ne peux pas utiliser le micro. Demande à papa ou maman de l\'autoriser. 🎙️', net:'Oups ! Pas de connexion. Réessaie dans un moment. ☁️', again:'Réessayer ↺', tip:'💡 Astuce' }
+};
+const LANG_OF = k => k.endsWith('fr') ? 'fr' : 'en';
+const localDay = (d = new Date()) => d.toLocaleDateString('en-CA');   // AAAA-MM-DD en la hora del iPad
+let todayBest = { wen:0, sen:0, wfr:0, sfr:0 };
+const starStr = n => '⭐'.repeat(n) + '<span style="opacity:.3">⭐</span>'.repeat(3 - n);
+
+async function kidApi(body){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+  const resp = await fetch(KID_API, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+  const data = await resp.json().catch(() => ({}));
+  if(!resp.ok){ const e = new Error(data.error || ('Error ' + resp.status)); e.user = !!data.error && resp.status < 500; throw e; }
+  return data;
+}
+function renderTiles(){
+  for(const k of Object.keys(todayBest)){
+    const st = document.querySelector(`[data-st="${k}"]`); if(st) st.innerHTML = '⭐'.repeat(todayBest[k]) + '☆'.repeat(3 - todayBest[k]);
+    const d = document.querySelector(`[data-d="${k}"]`); if(d) d.textContent = PROMPTS[k].prompt.length > 70 ? PROMPTS[k].prompt.slice(0, 68).replace(/\s+\S*$/, '') + '…' : PROMPTS[k].prompt;
+  }
+  const chip = document.getElementById('streakChip');
+  if(streakDays > 0){ chip.style.display = ''; chip.textContent = `🔥 ${streakDays} ${streakDays === 1 ? 'day' : 'days'}`; } else chip.style.display = 'none';
+}
+// Racha, mejores estrellas de hoy y actividades del día (desde kid_attempts)
+async function loadPractice(){
+  const desde = localDay(new Date(Date.now() - 60 * 86400000));
+  const { data } = await sb.from('kid_attempts').select('kind, day, stars').gte('day', desde).order('day', { ascending:false });
+  const hoy = localDay(), dias = new Set();
+  todayBest = { wen:0, sen:0, wfr:0, sfr:0 }; practiceToday = 0;
+  (data || []).forEach(a => {
+    if(a.stars > 0) dias.add(a.day);
+    if(a.day === hoy && a.stars > 0){ practiceToday++; todayBest[a.kind] = Math.max(todayBest[a.kind] || 0, a.stars); }
+  });
+  streakDays = 0;
+  const d = new Date(); if(!dias.has(localDay(d))) d.setDate(d.getDate() - 1);   // si hoy aún no practicó, la racha sigue desde ayer
+  while(dias.has(localDay(d))){ streakDays++; d.setDate(d.getDate() - 1); }
+  renderTiles();
+}
+async function loadPrompts(){
+  try{
+    const r = await kidApi({ accion:'consignas' });
+    for(const k of Object.keys(PROMPTS)) if(r.consignas && r.consignas[k] && r.consignas[k].prompt) PROMPTS[k] = { prompt:r.consignas[k].prompt, help:(r.consignas[k].help || []).slice(0, 7) };
+  }catch(err){ console.warn('Consignas del día:', err.message); }
+  renderTiles();
+}
+function badgesHtml(r, lang, speaking){
+  const t = TXT[lang], keys = ['ideas','words','clear','task'];
+  return `<div class="badges">${t.badges.map((b, i) => `<div class="badge"><div class="e">${b[0]}</div><div class="n">${i === 2 && speaking ? t.voiceBadge : b[1]}</div><div class="s">${starStr(r.badges[keys[i]] || 1)}</div></div>`).join('')}</div>`;
+}
+function resultTop(r, lang, speaking){
+  return `<div class="bigstars">${'<span>⭐</span>'.repeat(r.stars)}${'<span style="opacity:.25">⭐</span>'.repeat(3 - r.stars)}</div>
+    <div class="say"><span class="p">${Buddy.mini()}</span><p>${escapeHtml(BUDDIES[Buddy.cur].cheer)} ${escapeHtml(r.message)}</p></div>${badgesHtml(r, lang, speaking)}`;
+}
+function errorsHtml(r, lang){
+  const t = TXT[lang];
+  return `<h3 class="sec">${t.errTitle}</h3>` + (r.errors.length ? r.errors.map(e => `<div class="err"><div class="fix"><s>${escapeHtml(e.wrong)}</s> → <ins>${escapeHtml(e.right)}</ins></div><p>${escapeHtml(e.why)}</p></div>`).join('') : `<div class="err"><div class="fix">${t.noErr}</div></div>`);
+}
+function betterHtml(r, lang, id){
+  if(!r.better) return '';
+  return `<h3 class="sec">${TXT[lang].betterTitle}</h3><div class="better">${escapeHtml(r.better)}</div><button class="go soft" id="${id}">${TXT[lang].listen}</button>`;
+}
+function afterResult(key, r){
+  if(typeof r.stars_total === 'number'){ starsEarned += Math.max(0, r.stars_total - stars); stars = r.stars_total; }
+  renderShop();
+  if(r.joke){ Buddy.joke(r.joke_reply || 'Haha! 😂'); return; }
+  todayBest[key] = Math.max(todayBest[key], r.stars);
+  if(practiceToday === 0) streakDays += 1;   // primera actividad de hoy: la racha suma un día
+  Buddy.result(r.stars, r.bonus || 0);
+  renderTiles();
+}
+function jokeHtml(r){
+  return `<div class="glass result"><div class="bigstars">😂</div><div class="say"><span class="p">${Buddy.mini()}</span><p>${escapeHtml(r.joke_reply || 'Haha!')}</p></div></div>`;
+}
+
+/* Escribir */
+let wKey = 'wen', wDrafts = {};
+function openWrite(k){
+  wKey = k; const lang = LANG_OF(k), t = TXT[lang], c = PROMPTS[k];
+  document.querySelectorAll('[data-l="back"]').forEach(b => b.textContent = t.back);
+  document.getElementById('wTitle').textContent = t.wTitle;
+  document.getElementById('wPrompt').textContent = c.prompt;
+  document.getElementById('wHelp').innerHTML = c.help.map(h => `<button>${escapeHtml(h)}</button>`).join('');
+  document.querySelectorAll('#wHelp button').forEach(b => b.onclick = () => { const ta = document.getElementById('wText'); ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + b.textContent.replace(/(\.\.\.|…)$/, ' ').replace(/(\.\.\.|…)/g, ''); ta.focus(); count(); });
+  const ta = document.getElementById('wText'); ta.placeholder = t.ph; ta.value = wDrafts[k] || ''; ta.lang = lang;
+  const btn = document.getElementById('wCheck'); btn.textContent = t.check; btn.disabled = false;
+  document.getElementById('wResult').innerHTML = '';
+  count(); show('write');
+}
+function wordCount(){ return document.getElementById('wText').value.trim().split(/\s+/).filter(Boolean).length; }
+function count(){ document.getElementById('wCount').textContent = TXT[LANG_OF(wKey)].count(wordCount()); }
+document.getElementById('wText').oninput = () => { wDrafts[wKey] = document.getElementById('wText').value; count(); Buddy.typing(wordCount()); };
+document.getElementById('wCheck').onclick = async () => {
+  const key = wKey, lang = LANG_OF(key), t = TXT[lang], texto = document.getElementById('wText').value.trim(), out = document.getElementById('wResult');
+  if(texto.length < 12){ Buddy.oops(lang === 'fr' ? 'Écris un peu plus ! ✏️' : 'Write a little more! ✍️'); return; }
+  const btn = document.getElementById('wCheck'); btn.disabled = true; btn.textContent = '…';
+  Buddy.think(); out.innerHTML = `<div class="glass thinking"><span class="e">🧐</span>${t.thinking}</div>`;
+  try{
+    const r = await kidApi({ accion:'escribir', tipo:key, texto, consigna:PROMPTS[key].prompt });
+    if(r.joke){ out.innerHTML = jokeHtml(r); afterResult(key, r); return; }
+    out.innerHTML = `<div class="glass result">${resultTop(r, lang, false)}${errorsHtml(r, lang)}${betterHtml(r, lang, 'wListen')}</div>`;
+    const lb = document.getElementById('wListen'); if(lb) lb.onclick = () => sayLong(r.better, lang);
+    afterResult(key, r);
+    out.scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){
+    console.warn('Escribir:', err);
+    out.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : t.net)}</div>`; Buddy.oops(err.user ? err.message : t.net);
+  }finally{ btn.disabled = false; btn.textContent = t.check; }
+};
+
+/* Hablar: graba en el iPad, baja a 16 kHz y arma un WAV (lo que pide Azure) */
+let sKey = 'sen', rec = null, sTick = null;
+function openSpeak(k){
+  sKey = k; const lang = LANG_OF(k), t = TXT[lang], c = PROMPTS[k];
+  stopRec(true);
+  document.querySelectorAll('[data-l="back"]').forEach(b => b.textContent = t.back);
+  document.getElementById('sTitle').textContent = t.sTitle;
+  document.getElementById('sPrompt').textContent = c.prompt;
+  document.getElementById('sHelp').innerHTML = c.help.map(h => `<button>${escapeHtml(h)} 🔊</button>`).join('');
+  document.querySelectorAll('#sHelp button').forEach(b => b.onclick = () => say(b.textContent.replace(/🔊|\.\.\.|…/g, ''), lang));
+  document.getElementById('sTimer').textContent = '0:' + String(t.secs).padStart(2, '0');
+  document.getElementById('sHint').textContent = t.hint[0];
+  const r = document.getElementById('sRec'); r.classList.remove('live'); r.textContent = '🎙️'; r.disabled = false;
+  document.getElementById('sResult').innerHTML = '';
+  show('speak');
+}
+async function startRec(){
+  const lang = LANG_OF(sKey), t = TXT[lang];
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ Buddy.oops(t.mic); return; }
+  Music.stop(); if(voicePlayer) voicePlayer.pause();
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:true, noiseSuppression:true } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    const source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+    rec = { ctx, stream, source, node, chunks:[], rate:ctx.sampleRate, level:0, started:Date.now() };
+    node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); let p = 0; for(let i = 0; i < d.length; i += 64) p = Math.max(p, Math.abs(d[i])); rec && (rec.level = p, rec.chunks.push(new Float32Array(d))); };
+    source.connect(node); node.connect(ctx.destination);
+  }catch(err){ console.warn('Micrófono:', err); Buddy.oops(t.mic); document.getElementById('sHint').textContent = t.mic; return; }
+  Buddy.listening(true);
+  const btn = document.getElementById('sRec'); btn.classList.add('live'); btn.textContent = '⏹️';
+  document.getElementById('sHint').textContent = t.hint[1];
+  let left = t.secs;
+  clearInterval(sTick);
+  sTick = setInterval(() => { left--; document.getElementById('sTimer').textContent = '0:' + String(Math.max(left, 0)).padStart(2, '0'); if(left <= 0) finishRec(); }, 1000);
+  const bars = [...document.querySelectorAll('#sBars i')];
+  const meter = () => { if(!rec) { bars.forEach(b => b.style.height = '10px'); return; } bars.forEach((b, i) => b.style.height = Math.max(10, Math.min(44, rec.level * 220 * (0.6 + 0.4 * Math.abs(Math.sin(Date.now() / 120 + i))))) + 'px'); requestAnimationFrame(meter); };
+  meter();
+}
+function stopRec(discard){
+  clearInterval(sTick);
+  const r = rec; rec = null;
+  if(r){ try{ r.source.disconnect(); r.node.disconnect(); }catch(e){} r.stream.getTracks().forEach(x => x.stop()); r.ctx.close().catch(() => {}); }
+  if(r) Buddy.listening(false);
+  const b = document.getElementById('sRec'); if(b){ b.classList.remove('live'); b.textContent = '🎙️'; }
+  return discard ? null : r;
+}
+function encodeWav(chunks, rate){
+  let total = 0; chunks.forEach(c => total += c.length);
+  const all = new Float32Array(total); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+  const ratio = rate / 16000, n = Math.floor(all.length / ratio), pcm = new Int16Array(n);
+  for(let i = 0; i < n; i++){
+    const a = Math.floor(i * ratio), b = Math.min(all.length, Math.floor((i + 1) * ratio)); let sum = 0;
+    for(let j = a; j < b; j++) sum += all[j];
+    const v = Math.max(-1, Math.min(1, sum / Math.max(1, b - a))); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7FFF;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf), str = (p, x) => { for(let i = 0; i < x.length; i++) dv.setUint8(p + i, x.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  return { buf, seconds: n / 16000 };
+}
+function bufToBase64(buf){ let s = ''; const b = new Uint8Array(buf); for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+async function finishRec(){
+  const key = sKey, lang = LANG_OF(key), t = TXT[lang];
+  const r = stopRec(false); if(!r) return;
+  const btn = document.getElementById('sRec'); btn.classList.remove('live'); btn.textContent = '🎙️';
+  const wav = encodeWav(r.chunks, r.rate), out = document.getElementById('sResult');
+  if(wav.seconds < 3){ document.getElementById('sHint').textContent = t.hint[0]; Buddy.oops(t.short); return; }
+  btn.disabled = true; document.getElementById('sHint').textContent = t.hint[2];
+  Buddy.think(); out.innerHTML = `<div class="glass thinking"><span class="e">👂</span>${t.thinking}</div>`;
+  try{
+    const res = await kidApi({ accion:'hablar', tipo:key, audio:bufToBase64(wav.buf), consigna:PROMPTS[key].prompt });
+    if(res.joke){ out.innerHTML = jokeHtml(res); afterResult(key, res); return; }
+    out.innerHTML = `<div class="glass result">${resultTop(res, lang, true)}
+      <h3 class="sec">${t.saidTitle}</h3><div class="better">${escapeHtml(res.said || '')}</div>
+      ${(res.words || []).length ? `<h3 class="sec">${t.wordsTitle}</h3><div class="words">${res.words.map(w => `<button class="word" data-w="${escapeHtml(w.word)}">${escapeHtml(w.word)} <small>${starStr(w.stars)}</small></button>`).join('')}</div>` : ''}
+      ${res.tip ? `<h3 class="sec">${t.tip}</h3><div class="err"><p style="color:var(--ink);font-size:17px">${escapeHtml(res.tip)}</p></div>` : ''}
+      ${errorsHtml(res, lang)}${betterHtml(res, lang, 'sListen')}</div>`;
+    out.querySelectorAll('.word').forEach(b => b.onclick = () => say(b.dataset.w, lang));
+    const lb = document.getElementById('sListen'); if(lb) lb.onclick = () => sayLong(res.better, lang);
+    afterResult(key, res);
+    out.scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){
+    console.warn('Hablar:', err);
+    out.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : t.net)}</div>`; Buddy.oops(err.user ? err.message : t.net);
+  }finally{ btn.disabled = false; document.getElementById('sHint').textContent = t.hint[0]; document.getElementById('sTimer').textContent = '0:' + String(t.secs).padStart(2, '0'); }
+}
+document.getElementById('sRec').onclick = () => { rec ? finishRec() : startRec(); };
+
+/* ---------- Leer: libros PDF/EPUB (igual que Lecturas de papá, adaptado para niños) ---------- */
+const RD_LIBS = { pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfWorker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' };
+const RD_COLORS = ['linear-gradient(160deg,#ff8fb1,#ffb86b)','linear-gradient(160deg,#a98bff,#6fb6ff)','linear-gradient(160deg,#3fbfa8,#8fe3c3)','linear-gradient(160deg,#ffb700,#ff7aa8)','linear-gradient(160deg,#6fb6ff,#8fe3c3)','linear-gradient(160deg,#c97bff,#ff8fb1)'];
+const RD_PAGE_CHARS = 900;      // páginas EPUB más cortas que las de papá
+let rdBooks = [], rdWords = [], rdSessions = [], rdBook = null, rdDoc = null, rdIdx = 0, rdPageObj = null, rdLang = 'en';
+let rdFs = 24, rdReading = null, rdTimer = null, rdSecs = 0, rdSaveT = null, rdCache = new Map(), rdDefs = new Map(), rdLoaded = false, rdPagesTurned = 0;
+
+function rdScript(src){ return new Promise((ok, ko) => { if(document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); }); }
+async function rdLibs(f){ if(f === 'pdf'){ await rdScript(RD_LIBS.pdf); window.pdfjsLib.GlobalWorkerOptions.workerSrc = RD_LIBS.pdfWorker; } else await rdScript(RD_LIBS.zip); }
+
+async function rdLoad(){
+  const desde = localDay(new Date(Date.now() - 60 * 86400000));
+  const [b, w, s] = await Promise.all([
+    sb.from('reading_books').select('*').order('last_read_at', { ascending:false }),
+    sb.from('reading_words').select('*').order('created_at', { ascending:false }),
+    sb.from('reading_sessions').select('*').gte('day', desde)
+  ]);
+  [b, w, s].forEach(r => { if(r.error) console.warn('Leer:', r.error.message); });
+  rdBooks = b.data || []; rdWords = w.data || []; rdSessions = s.data || []; rdLoaded = true;
+}
+function rdStreak(){
+  const porDia = {}; rdSessions.forEach(x => porDia[x.day] = (porDia[x.day] || 0) + x.seconds);
+  let n = 0; const d = new Date(); if(!(porDia[localDay(d)] >= 60)) d.setDate(d.getDate() - 1);
+  while(porDia[localDay(d)] >= 60){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderRdStats(){
+  const desde = localDay(new Date(Date.now() - 6 * 86400000));
+  const min = Math.round(rdSessions.filter(x => x.day >= desde).reduce((a, x) => a + x.seconds, 0) / 60);
+  const done = rdBooks.filter(b => b.finished).length, racha = rdStreak();
+  document.getElementById('rdStats').innerHTML = `
+    <div class="rd-stat"><div class="n">🔥 ${racha}</div><div class="l">${racha === 1 ? 'day' : 'days'} reading</div></div>
+    <div class="rd-stat"><div class="n">⏱️ ${min}</div><div class="l">minutes this week</div></div>
+    <div class="rd-stat"><div class="n">📒 ${rdWords.length}</div><div class="l">new words</div></div>
+    <div class="rd-stat"><div class="n">🏆 ${done}</div><div class="l">${done === 1 ? 'book' : 'books'} finished</div></div>`;
+  const d = document.getElementById('readTileD');
+  if(d) d.textContent = rdBooks.length ? `${rdBooks.length} ${rdBooks.length === 1 ? 'book' : 'books'} · ${rdWords.length} new words${racha ? ` · 🔥 ${racha}` : ''}` : 'Your books and your new words';
+}
+const rdProg = b => b.total_pages ? Math.min(100, Math.round(((b.current_page || 0) + 1) / b.total_pages * 100)) : 0;
+function renderRdShelf(){
+  const el = document.getElementById('rdShelf');
+  el.innerHTML = rdBooks.map(b => {
+    const pct = b.finished ? 100 : rdProg(b);
+    return `<button class="rd-book ${rdBook && rdBook.id === b.id ? 'active' : ''}" data-book="${b.id}">
+      <span class="del" data-del="${b.id}" title="Delete">×</span>
+      <div class="rd-cover" style="background:${RD_COLORS[(b.color || 0) % RD_COLORS.length]}"><div class="ct">${escapeHtml(b.title)}</div><div class="ca">${escapeHtml(b.author || '')}</div></div>
+      <div class="bm">${b.finished ? '🏆 Finished!' : (b.total_pages ? `${pct}% read` : 'New!')}</div><div class="rd-pbar"><i style="width:${pct}%"></i></div></button>`;
+  }).join('') + `<button class="rd-add" id="rdAdd"><span>＋</span>Add a book<small>PDF or EPUB · ask papá or mamá</small></button>`;
+  el.querySelectorAll('[data-book]').forEach(d => d.onclick = e => { if(!e.target.closest('[data-del]')) rdOpen(rdBooks.find(b => b.id === +d.dataset.book)); });
+  el.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.stopPropagation(); rdDelete(+x.dataset.del, x); });
+  document.getElementById('rdAdd').onclick = () => document.getElementById('rdFile').click();
+}
+async function rdUpload(file){
+  const msg = document.getElementById('rdMsg');
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const format = ext === 'epub' || file.type === 'application/epub+zip' ? 'epub' : (ext === 'pdf' || file.type === 'application/pdf' ? 'pdf' : null);
+  if(!format){ msg.textContent = 'Only PDF or EPUB books 📄'; return; }
+  if(file.size > 50 * 1024 * 1024){ msg.textContent = 'This book is too big (more than 50 MB).'; return; }
+  msg.textContent = 'Opening the book… 📖';
+  try{
+    const data = await file.arrayBuffer();
+    const doc = await rdParse(format, data.slice(0));
+    if(!doc.hasText){ msg.textContent = 'This book has no text I can read (it may be scanned pictures). 🙈'; return; }
+    msg.textContent = 'Putting it on your shelf… 📚';
+    const path = `${USER_ID}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${format}`;
+    const up = await sb.storage.from('books').upload(path, file, { contentType: format === 'pdf' ? 'application/pdf' : 'application/epub+zip' });
+    if(up.error) throw up.error;
+    const { data: row, error } = await sb.from('reading_books').insert({
+      user_id: USER_ID, title: (doc.title || file.name.replace(/\.(pdf|epub)$/i, '')).slice(0, 300), author: (doc.author || '').slice(0, 200) || null,
+      format, storage_path: path, total_pages: doc.pageCount, color: Math.floor(Math.random() * RD_COLORS.length)
+    }).select().single();
+    if(error) throw error;
+    rdBooks.unshift(row); rdCache.set(row.id, doc); msg.textContent = '';
+    renderRdShelf(); renderRdStats(); SFX.buy(); Buddy.cheer('A new book!! 📚', 'Let\'s read it together!'); rdOpen(row);
+  }catch(err){ console.warn('Leer: subir', err); msg.textContent = 'Oops! I couldn\'t add the book. Try again. ☁️'; }
+}
+async function rdDelete(id, x){
+  if(x.dataset.armed !== '1'){ x.dataset.armed = '1'; x.textContent = '?'; x.title = 'Tap again to delete'; setTimeout(() => { if(x.isConnected){ x.dataset.armed = ''; x.textContent = '×'; } }, 3000); return; }
+  const b = rdBooks.find(z => z.id === id); if(!b) return;
+  await sb.storage.from('books').remove([b.storage_path]);
+  const { error } = await sb.from('reading_books').delete().eq('id', id);
+  if(error){ console.warn('Leer: borrar', error); return; }
+  rdBooks = rdBooks.filter(z => z.id !== id); rdWords = rdWords.filter(w => w.book_id !== id); rdCache.delete(id);
+  if(rdBook && rdBook.id === id){ rdStopAll(); rdBook = null; rdSetFull(false); document.getElementById('rdReader').style.display = 'none'; }
+  renderRdShelf(); renderRdStats();
+}
+
+/* PDF / EPUB -> páginas de párrafos (mismo método que Lecturas) */
+async function rdParse(format, data){ await rdLibs(format); return format === 'pdf' ? rdParsePdf(data) : rdParseEpub(data); }
+async function rdParsePdf(data){
+  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(data) }).promise;
+  let title = '', author = '';
+  try{ const m = await pdf.getMetadata(); title = (m.info && m.info.Title) || ''; author = (m.info && m.info.Author) || ''; }catch(e){}
+  const pages = new Map();
+  const getPage = async i => {
+    if(pages.has(i)) return pages.get(i);
+    const tc = await (await pdf.getPage(i + 1)).getTextContent(), lines = [];
+    tc.items.forEach(it => {
+      if(!('str' in it)) return;
+      const y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
+      let line = lines.find(l => Math.abs(l.y - y) < h * 0.5);
+      if(!line){ line = { y, h, parts: [] }; lines.push(line); }
+      line.parts.push({ x: it.transform[4], s: it.str });
+    });
+    lines.sort((a, b) => b.y - a.y);
+    const paras = []; let cur = '', prevY = null, prevH = 10;
+    lines.forEach(l => {
+      const txt = l.parts.sort((a, b) => a.x - b.x).map(p => p.s).join('').replace(/\s+/g, ' ').trim();
+      if(!txt) return;
+      const gap = prevY === null ? 0 : prevY - l.y, cambio = cur && Math.abs(l.h - prevH) > prevH * 0.2;
+      if(cur && (gap > Math.max(prevH, l.h) * 1.7 || cambio)){ paras.push(cur); cur = ''; }
+      if(!cur) cur = txt; else if(/[A-Za-zÀ-ÿ]-$/.test(cur)) cur = cur.slice(0, -1) + txt; else cur += ' ' + txt;
+      prevY = l.y; prevH = l.h;
+    });
+    if(cur) paras.push(cur);
+    const out = { chapter: 'Page ' + (i + 1), paragraphs: paras }; pages.set(i, out); return out;
+  };
+  let hasText = false;
+  for(let i = 0; i < Math.min(pdf.numPages, 5) && !hasText; i++) hasText = (await getPage(i)).paragraphs.join('').length > 40;
+  return { pageCount: pdf.numPages, getPage, title, author, hasText };
+}
+async function rdParseEpub(data){
+  const zip = await window.JSZip.loadAsync(data);
+  const xml = async p => new DOMParser().parseFromString(await zip.file(p).async('text'), 'application/xml');
+  const opfPath = (await xml('META-INF/container.xml')).getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+  const opf = await xml(opfPath);
+  const meta = n => { const e = opf.getElementsByTagNameNS('*', n)[0]; return e ? e.textContent.trim() : ''; };
+  const manifest = {}; [...opf.getElementsByTagNameNS('*', 'item')].forEach(i => manifest[i.getAttribute('id')] = i.getAttribute('href'));
+  const spine = [...opf.getElementsByTagNameNS('*', 'itemref')].map(r => manifest[r.getAttribute('idref')]).filter(Boolean);
+  const pages = [];
+  for(const href of spine){
+    const f = zip.file(decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1))); if(!f) continue;
+    const doc = new DOMParser().parseFromString(await f.async('text'), 'text/html');
+    doc.querySelectorAll('script,style,nav').forEach(n => n.remove());
+    const blocks = [...doc.body.querySelectorAll('h1,h2,h3,h4,p,li,blockquote,div')].filter(b => !b.querySelector('h1,h2,h3,h4,p,li,blockquote,div'));
+    const items = blocks.map(b => ({ t: b.textContent.replace(/\s+/g, ' ').trim(), h: /^H[1-4]$/.test(b.tagName) })).filter(x => x.t);
+    if(!items.length) continue;
+    const chapter = (items.find(x => x.h) || {}).t || (doc.title || '').trim() || 'Chapter';
+    let page = { chapter, paragraphs: [], heads: [] }, size = 0;
+    items.forEach(it => {
+      if(size > 0 && size + it.t.length > RD_PAGE_CHARS){ pages.push(page); page = { chapter, paragraphs: [], heads: [] }; size = 0; }
+      if(it.h) page.heads.push(page.paragraphs.length);
+      page.paragraphs.push(it.t); size += it.t.length;
+    });
+    if(page.paragraphs.length) pages.push(page);
+  }
+  return { pageCount: pages.length, getPage: async i => pages[i], title: meta('title'), author: meta('creator'), hasText: pages.length > 0 };
+}
+// ¿Libro en inglés o en francés? (para la voz y la tarjeta)
+function rdDetectLang(text){
+  const t = ' ' + text.toLowerCase().replace(/[^a-zàâçéèêëîïôûùüÿœ' ]/g, ' ') + ' ';
+  const c = ws => ws.reduce((n, w) => n + (t.split(' ' + w + ' ').length - 1), 0);
+  return c(['le','la','les','et','est','une','des','il','elle','dans','avec','pour','qui','pas','je','tu']) > c(['the','and','is','was','a','of','to','he','she','in','with','for','it','you','i','not']) ? 'fr' : 'en';
+}
+
+async function rdOpen(b){
+  if(!b) return;
+  rdStopAll(); rdBook = b; rdIdx = Math.max(0, b.current_page || 0); rdPagesTurned = 0;
+  document.getElementById('rdReader').style.display = 'block';
+  document.getElementById('rdTitle').innerHTML = `${escapeHtml(b.title)}<small>${escapeHtml(b.author || '')}</small>`;
+  document.getElementById('rdText').innerHTML = '<div class="rd-msg">Opening the book… 📖</div>';
+  document.getElementById('rdQuiz').innerHTML = '';
+  renderRdShelf(); renderRdWords();
+  try{
+    rdDoc = rdCache.get(b.id);
+    if(!rdDoc){
+      const { data, error } = await sb.storage.from('books').download(b.storage_path); if(error) throw error;
+      rdDoc = await rdParse(b.format, await data.arrayBuffer()); rdCache.set(b.id, rdDoc);
+    }
+    if(rdBook !== b) return;
+    if(b.total_pages !== rdDoc.pageCount){ b.total_pages = rdDoc.pageCount; sb.from('reading_books').update({ total_pages: rdDoc.pageCount }).eq('id', b.id).then(() => {}); }
+    let muestra = ''; for(let i = 0; i < Math.min(rdDoc.pageCount, 3); i++) muestra += (await rdDoc.getPage(i)).paragraphs.join(' ') + ' ';
+    rdLang = rdDetectLang(muestra);
+    rdIdx = Math.min(rdIdx, rdDoc.pageCount - 1);
+    await rdShow(rdIdx, false); rdStartTimer();
+    document.getElementById('rdReader').scrollIntoView({ behavior:'smooth', block:'start' });
+  }catch(err){ console.warn('Leer: abrir', err); document.getElementById('rdText').innerHTML = '<div class="rd-msg">Oops! I couldn\'t open the book. Try again. ☁️</div>'; }
+}
+function rdTokenize(text, n){
+  const sents = text.match(/[^.!?]+(?:[.!?]+["'”’»)\]]*|$)\s*/g) || [text];
+  return { html: sents.map(s => {
+    let out = '', last = 0;
+    s.replace(/[A-Za-zÀ-ÿœŒ][A-Za-zÀ-ÿœŒ'’-]*/g, (w, i) => { out += escapeHtml(s.slice(last, i)) + `<span class="rw">${escapeHtml(w)}</span>`; last = i + w.length; return w; });
+    return `<span class="rs" data-s="${n++}">${out}${escapeHtml(s.slice(last))}</span>`;
+  }).join(''), next: n };
+}
+async function rdShow(i, guardar = true){
+  rdStopReading(); rdCloseCard();
+  const page = await rdDoc.getPage(i); rdIdx = i; rdPageObj = page;
+  const heads = new Set(page.heads || []); let n = 0;
+  document.getElementById('rdChap').textContent = page.chapter;
+  const el = document.getElementById('rdText');
+  el.innerHTML = page.paragraphs.length ? page.paragraphs.map((p, pi) => { const t = rdTokenize(p, n); n = t.next; return `<div class="rd-para ${heads.has(pi) ? 'h' : ''}">${t.html}</div>`; }).join('') : '<div class="rd-msg">This page has no words. Turn the page! ›</div>';
+  el.querySelectorAll('.rw').forEach(w => w.onclick = e => { e.stopPropagation(); rdOpenWord(w); });
+  rdMarkSaved();
+  const total = rdDoc.pageCount, pct = Math.round((i + 1) / total * 100);
+  document.getElementById('rdNum').textContent = `${i + 1} / ${total}`;
+  document.getElementById('rdPct').textContent = pct + '%';
+  document.getElementById('rdTrack').style.width = pct + '%';
+  document.getElementById('rdPrev').disabled = i === 0;
+  document.getElementById('rdNext').disabled = i >= total - 1;
+  if(guardar) rdSaveProgress();
+}
+function rdGo(d){
+  if(!rdDoc) return;
+  const i = rdIdx + d; if(i < 0 || i >= rdDoc.pageCount) return;
+  SFX.tap();
+  rdShow(i).then(() => {
+    if(d > 0){ const s = rdSession(); if(s) s.pages += 1; rdPagesTurned++;
+      if(i >= rdDoc.pageCount - 1) Buddy.cheer('You finished the book!! 🏆', 'I\'m SO proud of you! 📚', true);
+      else if(rdPagesTurned % 5 === 0) Buddy.cheer(['Great reading! 📖', 'Wow, 5 more pages! 🌟', 'You\'re a reading star! ⭐'][Math.floor(Math.random() * 3)], 'Keep going!'); }
+  });
+  document.getElementById('rdPage').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function rdSaveProgress(){
+  clearTimeout(rdSaveT);
+  rdSaveT = setTimeout(async () => {
+    if(!rdBook) return;
+    const fin = rdIdx >= rdDoc.pageCount - 1;
+    rdBook.current_page = rdIdx; if(fin) rdBook.finished = true; rdBook.last_read_at = new Date().toISOString();
+    const { error } = await sb.from('reading_books').update({ current_page: rdIdx, finished: rdBook.finished, last_read_at: rdBook.last_read_at }).eq('id', rdBook.id);
+    if(error) console.warn('Leer: avance', error.message);
+    renderRdShelf(); renderRdStats();
+  }, 1200);
+}
+/* Tiempo de lectura: solo mientras la pantalla de Leer está abierta y visible */
+function rdSession(){
+  if(!rdBook) return null;
+  let s = rdSessions.find(x => x.book_id === rdBook.id && x.day === localDay());
+  if(!s){ s = { book_id: rdBook.id, day: localDay(), seconds: 0, pages: 0 }; rdSessions.push(s); }
+  return s;
+}
+function rdStartTimer(){
+  clearInterval(rdTimer);
+  rdTimer = setInterval(() => {
+    if(document.hidden || !document.getElementById('read').classList.contains('on') || !rdBook) return;
+    rdSession().seconds += 5; rdSecs += 5; if(rdSecs >= 30) rdFlushTime();
+  }, 5000);
+}
+async function rdFlushTime(){
+  if(!rdBook || !rdSecs) return;
+  rdSecs = 0; const s = rdSession();
+  const { error } = await sb.from('reading_sessions').upsert({ user_id: USER_ID, book_id: rdBook.id, day: s.day, seconds: Math.min(86400, s.seconds), pages: s.pages }, { onConflict: 'user_id,book_id,day' });
+  if(error) console.warn('Leer: tiempo', error.message);
+  renderRdStats();
+}
+function rdStopAll(){ rdStopReading(); rdCloseCard(); rdFlushTime(); clearInterval(rdTimer); }
+
+/* Tarjeta de palabra (diccionario para niños) */
+function rdCloseCard(){ document.querySelectorAll('.rd-card').forEach(c => c.remove()); document.querySelectorAll('#rdText .rw.sel').forEach(x => x.classList.remove('sel')); }
+const rdSavedTerm = t => rdWords.find(w => w.book_id === (rdBook && rdBook.id) && w.term.toLowerCase() === t.toLowerCase());
+async function rdOpenWord(wEl){
+  rdCloseCard(); wEl.classList.add('sel'); SFX.tap();
+  const sentence = wEl.closest('.rs').textContent.trim();
+  const card = document.createElement('div'); card.className = 'rd-card glass';
+  card.innerHTML = `<button class="x">×</button><div class="top"><span class="em">🔎</span><div><div class="w">${escapeHtml(wEl.textContent)}</div></div></div><div class="rd-skel" style="width:85%"></div><div class="rd-skel" style="width:60%"></div>`;
+  document.body.appendChild(card);
+  card.onclick = e => e.stopPropagation(); card.querySelector('.x').onclick = rdCloseCard;
+  const key = wEl.textContent.toLowerCase() + '|' + sentence.toLowerCase();
+  try{
+    const d = rdDefs.get(key) || await kidApi({ accion:'palabra', termino: wEl.textContent, oracion: sentence });
+    rdDefs.set(key, d);
+    if(!card.isConnected) return;
+    const partes = d.word.toLowerCase().split(/\s+/);
+    if(partes.length > 1) wEl.closest('.rs').querySelectorAll('.rw').forEach(x => { if(partes.includes(x.textContent.toLowerCase())) x.classList.add('sel'); });
+    const ya = rdSavedTerm(d.word), lang = d.lang || rdLang;
+    card.innerHTML = `<button class="x">×</button>
+      <div class="top"><span class="em">${escapeHtml(d.emoji)}</span><div><div class="w">${escapeHtml(d.word)}</div><div class="k">${escapeHtml(d.kind)}</div></div></div>
+      <div class="m">${escapeHtml(d.meaning)}</div>
+      <div class="ex">“${escapeHtml(d.example)}”</div>
+      <div class="tr"><span>🇪🇸 ${escapeHtml(d.es)}</span><span>${lang === 'fr' ? '🇬🇧' : '🇫🇷'} ${escapeHtml(d.other)}</span></div>
+      <div class="acts"><button data-a="say">🔊 Listen</button><button data-a="ex">🔊 Example</button>
+        <button class="save ${ya ? 'done' : ''}" data-a="save">${ya ? '✓ In my words' : '⭐ Save to my words'}</button></div>`;
+    card.querySelector('.x').onclick = rdCloseCard;
+    card.querySelector('[data-a="say"]').onclick = () => say(d.word, lang);
+    card.querySelector('[data-a="ex"]').onclick = () => say(d.example, lang);
+    card.querySelector('[data-a="save"]').onclick = e => rdSaveWord(d, e.currentTarget);
+    say(d.word, lang);
+  }catch(err){
+    if(card.isConnected){ card.innerHTML = `<button class="x">×</button><div class="m">${escapeHtml(err.user ? err.message : 'Oops! Tap the word again. ☁️')}</div>`; card.querySelector('.x').onclick = rdCloseCard; }
+  }
+}
+async function rdSaveWord(d, btn){
+  if(rdSavedTerm(d.word)) return;
+  btn.disabled = true;
+  const { data, error } = await sb.from('reading_words').insert({ user_id: USER_ID, book_id: rdBook.id, word_id: null, term: d.word, translation: `${d.emoji} ${d.es}`.slice(0, 200), page: rdIdx }).select().single();
+  if(error){ console.warn('Leer: guardar palabra', error.message); btn.disabled = false; btn.textContent = 'Try again'; return; }
+  rdWords.unshift(data);
+  btn.className = 'save done'; btn.textContent = '✓ In my words';
+  SFX.buy(); rdMarkSaved(); renderRdWords(); renderRdStats();
+  Buddy.cheer(`New word: ${d.word}! ${d.emoji}`, `${rdWords.length} words in your collection 📒`);
+}
+function rdMarkSaved(){
+  if(!rdBook) return;
+  const terms = rdWords.filter(w => w.book_id === rdBook.id).map(w => w.term.toLowerCase());
+  const simples = new Set(terms.filter(t => !t.includes(' '))), frases = terms.filter(t => t.includes(' '));
+  document.querySelectorAll('#rdText .rs').forEach(s => {
+    const st = s.textContent.toLowerCase();
+    const enFrase = new Set(frases.filter(f => st.includes(f)).flatMap(f => f.split(/\s+/)));
+    s.querySelectorAll('.rw').forEach(w => { const t = w.textContent.toLowerCase(); w.classList.toggle('saved', simples.has(t) || enFrase.has(t)); });
+  });
+}
+function renderRdWords(){
+  const lista = rdBook ? rdWords.filter(w => w.book_id === rdBook.id) : [];
+  document.getElementById('rdWcount').textContent = lista.length ? `(${lista.length})` : '';
+  document.getElementById('rdWords').innerHTML = lista.length
+    ? lista.map(w => `<button data-t="${escapeHtml(w.term)}">🔊 ${escapeHtml(w.term)} <small>${escapeHtml(w.translation || '')}</small></button>`).join('')
+    : '<p style="color:var(--ink2);font-weight:700">Tap any word in the book to see what it means, then save it here! ⭐</p>';
+  document.querySelectorAll('#rdWords [data-t]').forEach(b => b.onclick = () => say(b.dataset.t, rdLang));
+}
+
+/* Leer en voz alta: oración por oración, resaltada, y sigue en la página siguiente */
+function rdStopReading(){
+  if(rdReading){ rdReading.stop = true; rdReading = null; }
+  if(voicePlayer) voicePlayer.pause();
+  document.querySelectorAll('#rdText .rs.reading').forEach(s => s.classList.remove('reading'));
+  const b = document.getElementById('rdRead'); if(b){ b.textContent = '🔊 Read to me'; b.classList.remove('on'); }
+}
+async function rdReadAloud(){
+  if(rdReading){ rdStopReading(); return; }
+  const st = { stop:false }; rdReading = st; Music.stop();
+  const btn = document.getElementById('rdRead'); btn.textContent = '■ Stop'; btn.classList.add('on');
+  try{
+    for(;;){
+      const sents = [...document.querySelectorAll('#rdText .rs')];
+      for(let i = 0; i < sents.length; i++){
+        if(st.stop) return;
+        const t = sents[i].textContent.trim(); if(!/[A-Za-zÀ-ÿ]/.test(t)) continue;
+        sents.forEach(s => s.classList.remove('reading')); sents[i].classList.add('reading');
+        sents[i].scrollIntoView({ block:'nearest', behavior:'smooth' });
+        await say(t.slice(0, 280), rdLang);
+        await new Promise(res => { if(!voicePlayer || voicePlayer.ended || voicePlayer.paused) return res(); voicePlayer.addEventListener('ended', res, { once:true }); voicePlayer.addEventListener('pause', res, { once:true }); });
+      }
+      if(st.stop || rdIdx >= rdDoc.pageCount - 1) break;
+      rdReading = null; await rdShow(rdIdx + 1); rdReading = st; btn.textContent = '■ Stop'; btn.classList.add('on');
+    }
+  }catch(err){ console.warn('Leer: voz', err); }
+  finally{ if(rdReading === st) rdStopReading(); }
+}
+
+/* Quiz de la historia */
+async function rdQuiz(){
+  const box = document.getElementById('rdQuiz'), btn = document.getElementById('rdQuizBtn');
+  btn.disabled = true; box.innerHTML = '<div class="rd-skel" style="width:90%;margin-top:16px"></div><div class="rd-skel" style="width:70%"></div><div class="rd-skel" style="width:80%"></div>';
+  Buddy.think();
+  try{
+    let texto = '';
+    for(let i = Math.max(0, rdIdx - 2); i <= rdIdx; i++) texto += (await rdDoc.getPage(i)).paragraphs.join('\n') + '\n';
+    const d = await kidApi({ accion:'quiz_libro', texto: texto.slice(-8500) });
+    let ok = 0, answered = 0;
+    box.innerHTML = d.questions.map((q, qi) => `<div class="rd-q">${qi + 1}. ${escapeHtml(q.q)} <button class="rd-tool" data-sayq="${qi}" style="padding:4px 10px">🔊</button></div>` +
+      q.options.map((o, oi) => `<button class="rd-opt" data-q="${qi}" data-o="${oi}">${escapeHtml(o)}</button>`).join('') + `<div class="rd-why" id="rdWhy${qi}" style="display:none">${escapeHtml(q.why)}</div>`).join('');
+    box.querySelectorAll('[data-sayq]').forEach(b => b.onclick = () => say(d.questions[+b.dataset.sayq].q, rdLang));
+    box.querySelectorAll('.rd-opt').forEach(b => b.onclick = () => {
+      const qi = +b.dataset.q, oi = +b.dataset.o, q = d.questions[qi];
+      box.querySelectorAll(`.rd-opt[data-q="${qi}"]`).forEach(x => x.disabled = true);
+      b.classList.add(oi === q.right ? 'ok' : 'bad');
+      box.querySelector(`.rd-opt[data-q="${qi}"][data-o="${q.right}"]`).classList.add('ok');
+      document.getElementById('rdWhy' + qi).style.display = 'block';
+      answered++; if(oi === q.right){ ok++; SFX.wear(); } else SFX.oops();
+      if(answered === d.questions.length){
+        if(ok === answered) Buddy.cheer(`${ok}/${answered}! Perfect! 🌟`, 'You really understood the story!', true);
+        else Buddy.cheer(`${ok}/${answered}! Good job! 📖`, 'Reading again helps a lot 💗');
+      }
+    });
+  }catch(err){ box.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : 'Oops! Try again in a moment. ☁️')}</div>`; }
+  finally{ btn.disabled = false; btn.textContent = 'New quiz ✨'; }
+}
+
+/* Pantalla completa */
+function rdSetFull(on){
+  document.body.classList.toggle('rd-full', on);
+  document.getElementById('rdFull').classList.toggle('on', on);
+  document.getElementById('rdFull').textContent = on ? '✕' : '⛶';
+  try{ if(on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+       else if(!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }catch(e){}
+  document.getElementById(on ? 'rdPage' : 'rdReader').scrollIntoView({ block:'start' });
+}
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('rd-full')) rdSetFull(false); });
+
+async function openRead(){
+  show('read');
+  if(!rdLoaded){ document.getElementById('rdMsg').textContent = 'Loading your books… 📚'; await rdLoad(); document.getElementById('rdMsg').textContent = ''; }
+  renderRdStats(); renderRdShelf();
+  if(rdBook){ rdStartTimer(); renderRdWords(); }
+  else if(rdBooks.length) rdOpen(rdBooks[0]);
+  else Buddy.talk('Let\'s add your first book! 📚', 'Ask papá or mamá for a PDF or EPUB');
+}
+document.getElementById('rdFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) rdUpload(f); };
+document.getElementById('rdPrev').onclick = () => rdGo(-1);
+document.getElementById('rdNext').onclick = () => rdGo(1);
+document.getElementById('rdRead').onclick = rdReadAloud;
+document.getElementById('rdFont').onclick = () => { rdFs = rdFs >= 30 ? 20 : rdFs + 2; document.getElementById('rdPage').style.setProperty('--rd-fs', rdFs + 'px'); };
+document.getElementById('rdTheme').onclick = () => { const on = document.getElementById('rdPage').classList.toggle('dark'); document.getElementById('rdTheme').textContent = on ? '☀️' : '🌙'; };
+document.getElementById('rdFull').onclick = () => rdSetFull(!document.body.classList.contains('rd-full'));
+document.getElementById('rdQuizBtn').onclick = rdQuiz;
+document.addEventListener('click', e => { if(!e.target.closest('.rd-card') && !e.target.closest('.rw')) rdCloseCard(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden) rdFlushTime(); });
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('read').classList.contains('on') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(e.key === 'ArrowRight') rdGo(1); else if(e.key === 'ArrowLeft') rdGo(-1);
+  else if(e.key === 'Escape'){ if(document.querySelector('.rd-card')) rdCloseCard(); else if(document.body.classList.contains('rd-full')) rdSetFull(false); }
+});
+(() => {   // deslizar para pasar de página (iPad)
+  let x0 = null, y0 = null; const pg = document.getElementById('rdPage');
+  pg.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  pg.addEventListener('touchend', e => {
+    if(x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) rdGo(dx < 0 ? 1 : -1);
+  }, { passive:true });
+})();
+
+/* ---------- Mi escuela: semana (Weekly Update + Classroom en solo lectura) y su avance ---------- */
+// La semana la carga el servidor (kid_school_week). Ella solo guarda su avance con la rpc kid_school_save,
+// que suma únicamente las estrellas nuevas. Proyectos y novelas duran todo el año: se guardan con SCHOOL_YEAR.
+const SCHOOL_YEAR = '2026-09-01';
+let SCHOOL = null, SC_WEEK = null, SC_PROG = {};
+const pkey = (week, item) => week + '|' + item;
+const pget = (item, week = SC_WEEK) => SC_PROG[pkey(week, item)] || { data:{}, best_stars:0 };
+const dayLabel = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', { weekday:'short' }) + ' ' + d.getDate(); };
+const daysUntil = iso => Math.round((new Date(iso + 'T12:00:00') - new Date(localDay() + 'T12:00:00')) / 86400000);
+async function loadSchool(){
+  const { data, error } = await sb.from('kid_school_week').select('*').lte('week_start', localDay()).order('week_start', { ascending:false }).limit(1);
+  if(error){ console.warn('Escuela:', error.message); }
+  if(error || !data || !data.length){ SCHOOL = null; renderSchoolHome(); return; }
+  SC_WEEK = data[0].week_start; SCHOOL = data[0].data || {}; SCHOOL._reviewed = data[0].reviewed_at; SCHOOL._source = data[0].source;
+  const { data: pr } = await sb.from('kid_school_progress').select('week_start, item, data, best_stars');
+  SC_PROG = {}; (pr || []).forEach(p => SC_PROG[pkey(p.week_start, p.item)] = p);
+  renderSchoolHome();
+  checkSchoolPrizes(true);
+}
+async function schoolSave(item, data, n, week = SC_WEEK){
+  const { data: r, error } = await sb.rpc('kid_school_save', { p_week: week, p_item: item, p_data: data, p_stars: n || 0 });
+  if(error){ console.warn('Escuela: guardar', error.message); document.getElementById('saveErr').classList.add('on'); setTimeout(() => document.getElementById('saveErr').classList.remove('on'), 4000); return null; }
+  const row = Array.isArray(r) ? r[0] : r, old = pget(item, week);
+  SC_PROG[pkey(week, item)] = { week_start:week, item, data: data ?? old.data, best_stars: Math.max(old.best_stars, row ? row.best : 0) };
+  if(row && typeof row.stars === 'number'){ starsEarned += row.gained; stars = row.stars; renderShop(); }
+  checkSchoolPrizes(false);
+  return row;
+}
+// Lo que pasa en la escuela, en una frase para su compañero
+function schoolReminder(inSchool){
+  if(!SCHOOL) return null;
+  const sp = SCHOOL.spelling;
+  if(sp && sp.test_day && pget('spelling').best_stars < 3){
+    const d = daysUntil(sp.test_day);
+    if(d >= 0 && d <= 4) return [d === 0 ? 'Today is your spelling test! 📝' : d === 1 ? 'Tomorrow is your spelling test! 📝' : `${new Date(sp.test_day + 'T12:00:00').toLocaleDateString('en-US', { weekday:'long' })} is your spelling test! 📝`, inSchool ? `Tap “Practice with voice” 🔤` : `Let's practice ${escapeHtml(sp.title)} in My school 🎒`];
+  }
+  const pj = (SCHOOL.projects || []).find(p => projectLeft(p) > 0 && projectDone(p) > 0);
+  if(pj) return ['Your project is almost ready! 🗺️', `${escapeHtml(pj.title)} · ${projectLeft(pj)} left`];
+  const up = (SCHOOL.dates || []).find(x => { const d = daysUntil(x.d); return d >= 0 && d <= 2; });
+  if(up) return [escapeHtml(up.en), dayLabel(up.d)];
+  return null;
+}
+// Proyectos: un paso está listo si ya estaba hecho en Classroom o si guardó suficientes ideas aquí
+const projectIdeas = p => (pget('project-' + p.id, SCHOOL_YEAR).data.ideas) || {};
+const stepReady = (p, i) => p.steps[i].done || ((projectIdeas(p)[i] || []).length >= (p.steps[i].need || 1));
+const projectDone = p => p.steps.filter((s, i) => stepReady(p, i)).length;
+const projectLeft = p => p.steps.length - projectDone(p);
+const novelHeard = n => (pget('novel-' + n.id, SCHOOL_YEAR).data.heard) || [];
+
+function renderSchoolHome(){
+  const card = document.getElementById('schoolCard');
+  if(!SCHOOL){ card.style.display = 'none'; document.getElementById('schoolTileD').textContent = 'Mon école · coming soon'; return; }
+  card.style.display = '';
+  document.getElementById('scWeekSub').textContent = (SCHOOL.label && SCHOOL.label.en || '') + ' · Grade 3';
+  const rows = [];
+  const sp = SCHOOL.spelling;
+  if(sp) rows.push(`<button class="sc-row r-en" data-sc="spelling"><span class="e">🔤</span><span><b>Spelling: ${escapeHtml(sp.title)}</b><small>${sp.words.length} words · ${escapeHtml(sp.words.slice(0, 3).join(', '))}…</small></span><span class="pill">${pget('spelling').best_stars ? '⭐'.repeat(pget('spelling').best_stars) : sp.test_day ? dayLabel(sp.test_day) : 'Practice'}</span></button>`);
+  const dc = SCHOOL.dictee || SCHOOL.review, dk = SCHOOL.dictee ? 'dictee' : 'review';
+  if(dc) rows.push(`<button class="sc-row r-fr" data-sc="${dk}"><span class="e">✏️</span><span><b>${SCHOOL.dictee ? 'Dictée' : 'On révise'}: ${escapeHtml(dc.title)}</b><small>${dc.words.length} mots · ${escapeHtml(dc.words.slice(0, 3).join(', '))}…</small></span><span class="pill">${pget(dk).best_stars ? '⭐'.repeat(pget(dk).best_stars) : 'FR'}</span></button>`);
+  const pj = (SCHOOL.projects || []).find(p => projectLeft(p) > 0);
+  if(pj) rows.push(`<button class="sc-row r-fr" data-pj="${escapeHtml(pj.id)}"><span class="e">📝</span><span><b>Projet: ${escapeHtml(pj.title)}</b><small>${projectLeft(pj) === 1 ? '1 part left: ' + escapeHtml(pj.steps.find((s, i) => !stepReady(pj, i)).t) : projectLeft(pj) + ' parts left'}</small></span><span class="pill">${projectDone(pj)} / ${pj.steps.length}</span></button>`);
+  const nv = (SCHOOL.novels || [])[0];
+  if(nv) rows.push(`<button class="sc-row r-nv" data-sc="novels"><span class="e">${nv.emoji || '📖'}</span><span><b>Novel: ${escapeHtml(nv.title)}</b><small>Check off the chapters you heard in class</small></span><span class="pill">${novelHeard(nv).length}${nv.chapters ? ' / ' + nv.chapters : ''}</span></button>`);
+  document.getElementById('scWeekRows').innerHTML = rows.join('');
+  document.getElementById('schoolTileD').textContent = 'Mon école · spelling, dictée, projects';
+  card.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { SFX.tap(); const k = b.dataset.sc; k === 'novels' ? openSchool() : openDict(k); });
+  card.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { SFX.tap(); openProject(b.dataset.pj); });
+}
+
+function openSchool(){
+  show('school');
+  if(!SCHOOL){
+    document.getElementById('scSub').textContent = '';
+    document.getElementById('scSummary').innerHTML = '<span class="e">🛠️</span><span><b>Coming soon!</b><small>Papá is getting your school week ready 💗</small></span>';
+    document.getElementById('scGrid').innerHTML = ''; document.getElementById('scSync').textContent = ''; return;
+  }
+  document.getElementById('scSub').textContent = `Grade 3 French Immersion · ${SCHOOL.label ? SCHOOL.label.en : ''}`;
+  document.getElementById('scSummary').innerHTML = `<span class="e">🗓️</span><span><b>This week</b><small>${escapeHtml(SCHOOL.summary ? SCHOOL.summary.en : '')}</small></span><button class="pill" id="scSay">🔊</button>`;
+  document.getElementById('scSay').onclick = () => say(SCHOOL.summary.en, 'en');
+  renderSchoolGrid();
+  const rv = SCHOOL._reviewed ? new Date(SCHOOL._reviewed).toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' }) : '';
+  document.getElementById('scSync').textContent = rv ? `✓ Classroom checked on ${rv} · it updates every Monday` : '';
+  const m = schoolReminder(true); if(m) Buddy.talk(...m);
+}
+function chipsHtml(words){ return `<div class="chips">${words.map(w => `<button data-w="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}</div>`; }
+function renderSchoolGrid(){
+  const g = [], S = SCHOOL;
+  if(S.spelling){
+    const b = pget('spelling').best_stars;
+    g.push(`<div class="glass sc-card" style="background:rgba(255,180,162,.35)"><div class="top"><span class="e">🔤</span><span class="flag">EN${S.spelling.test_day ? ' · test ' + dayLabel(S.spelling.test_day) : ''}</span></div>
+      <h3>Spelling: ${escapeHtml(S.spelling.title)}</h3><p>${escapeHtml(S.spelling.rule || '')}</p>${chipsHtml(S.spelling.words)}
+      <div style="font-size:20px">${starStr(b)}</div><button class="go" data-dict="spelling">Practice with voice ›</button></div>`);
+  }
+  const dc = S.dictee || S.review, dk = S.dictee ? 'dictee' : 'review';
+  if(dc || !S.dictee){
+    const b = dc ? pget(dk).best_stars : 0;
+    g.push(`<div class="glass sc-card" style="background:rgba(156,200,255,.35)"><div class="top"><span class="e">✏️</span><span class="flag">FR</span></div>
+      <h3>Dictée</h3>${S.dictee ? `<p>${escapeHtml(S.dictee.title)}</p>` : `<p>Pas de dictée cette semaine.${S.review ? ` On révise ${escapeHtml(S.review.title)} :` : ''}</p>`}
+      ${dc ? chipsHtml(dc.words) + `<div style="font-size:20px">${starStr(b)}</div><button class="go" data-dict="${dk}">${S.dictee ? 'Pratiquer ›' : 'Réviser ›'}</button>` : ''}</div>`);
+  }
+  if((S.projects || []).length){
+    g.push(`<div class="glass sc-card"><div class="top"><span class="e">📝</span><span class="flag">Classroom</span></div><h3>My projects</h3>
+      ${S.projects.map(p => `<button class="pj-btn" data-pj="${escapeHtml(p.id)}">${p.emoji || '📝'} ${escapeHtml(p.title)}<small>${projectDone(p)} of ${p.steps.length} parts ready${projectLeft(p) ? '' : ' · done! 🎉'}</small><div class="pbar"><i style="width:${Math.round(projectDone(p) / p.steps.length * 100)}%"></i></div></button>`).join('')}
+      <p style="font-size:13px">You write in your Slides. Here you get your ideas ready ✨</p></div>`);
+  }
+  if((S.novels || []).length){
+    g.push(`<div class="glass sc-card" style="background:rgba(199,178,255,.3)"><div class="top"><span class="e">📖</span><span class="flag">EN · Novel study</span></div><h3>My novels</h3>
+      <p style="font-size:14px">Tap a book, then tap each chapter you heard in class.</p>
+      ${S.novels.map(n => { const h = novelHeard(n); return `<button class="nv" data-nv="${escapeHtml(n.id)}">${n.emoji || '📖'} ${escapeHtml(n.title)}<small>${h.length ? h.length + (n.chapters ? ' / ' + n.chapters : '') + ' ✓' : n.chapters ? n.chapters + ' ch.' : ''}</small></button><div class="chaps" id="ch-${escapeHtml(n.id)}" style="display:none"></div>`; }).join('')}</div>`);
+  }
+  if((S.links || []).length){
+    g.push(`<div class="glass sc-card"><div class="top"><span class="e">🚀</span><span class="flag">Opens outside</span></div><h3>My school sites</h3>
+      <div class="links">${S.links.map(l => `<a href="${escapeHtml(l.u)}" target="_blank" rel="noopener">${l.e || '🔗'} ${escapeHtml(l.t)}<small>${escapeHtml(l.lang || '')}</small></a>`).join('')}</div></div>`);
+  }
+  const wk = Object.values(SC_PROG).filter(p => p.week_start === SC_WEEK).reduce((a, p) => a + (p.best_stars || 0), 0);
+  g.push(`<div class="glass sc-card" style="background:rgba(143,227,195,.35)"><div class="top"><span class="e">🏆</span><span class="flag">This week</span></div><h3>My school stars</h3>
+    <div style="font-size:28px">⭐ ${wk}</div><p>School prizes: ${SCHOOL_PRIZES.map(it => owned.has(it.id) ? it.e : '🔒').join(' ')} · wear them from 🎁 Shop</p></div>`);
+  const grid = document.getElementById('scGrid'); grid.innerHTML = g.join('');
+  grid.querySelectorAll('.chips [data-w]').forEach(b => b.onclick = () => say(b.dataset.w, b.closest('.sc-card').querySelector('[data-dict="spelling"]') ? 'en' : 'fr'));
+  grid.querySelectorAll('[data-dict]').forEach(b => b.onclick = () => openDict(b.dataset.dict));
+  grid.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => openProject(b.dataset.pj));
+  grid.querySelectorAll('[data-nv]').forEach(b => b.onclick = () => toggleNovel(b.dataset.nv));
+}
+function toggleNovel(id){
+  const n = SCHOOL.novels.find(x => x.id === id), box = document.getElementById('ch-' + id);
+  if(box.style.display !== 'none'){ box.style.display = 'none'; return; }
+  const draw = () => {
+    const h = novelHeard(n), total = n.chapters || Math.max(h.length ? Math.max(...h) + 1 : 1, 3);
+    box.innerHTML = Array.from({ length: total }, (_, i) => `<button class="${h.includes(i + 1) ? 'on' : ''}" data-c="${i + 1}">${i + 1}</button>`).join('') + (n.chapters ? '' : '<button data-c="more">+</button>');
+    box.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+      if(b.dataset.c === 'more'){ n._extra = (n._extra || 0) + 1; const cur = novelHeard(n); const next = (cur.length ? Math.max(...cur) : 0) + 1; await schoolSave('novel-' + n.id, { heard:[...cur, next] }, 0, SCHOOL_YEAR); draw(); return; }
+      const c = +b.dataset.c, cur = novelHeard(n), on = !cur.includes(c);
+      const heard = on ? [...cur, c].sort((a, b) => a - b) : cur.filter(x => x !== c);
+      on ? SFX.wear() : SFX.off();
+      SC_PROG[pkey(SCHOOL_YEAR, 'novel-' + n.id)] = { ...pget('novel-' + n.id, SCHOOL_YEAR), data:{ heard } }; draw();
+      await schoolSave('novel-' + n.id, { heard }, 0, SCHOOL_YEAR);
+      if(on && n.chapters && heard.length === n.chapters) Buddy.cheer(`You finished ${escapeHtml(n.title)}! 📚`, 'What a great listener!', true);
+      else if(on) Buddy.talk(`Chapter ${c} ✓`, escapeHtml(n.title));
+      renderSchoolHome();
+      const lbl = document.querySelector(`[data-nv="${id}"] small`); if(lbl) lbl.textContent = heard.length ? heard.length + (n.chapters ? ' / ' + n.chapters : '') + ' ✓' : '';
+    });
+  };
+  draw(); box.style.display = 'flex';
+}
+
+/* Dictado con voz (spelling en inglés, dictée en francés) */
+const DC_TXT = {
+  en: { sub:'Listen and type the word.', slow:'🐢 slower', ph:'type here…', check:'Check ✓', next:'Next word ›', again:'Try again ✓', good:['Great! ✨','Perfect! 🌟','You got it! 💪'], almost:'Almost! Look:', words:'words', practice:'Practice' },
+  fr: { sub:'Écoute et écris le mot.', slow:'🐢 plus lentement', ph:'écris ici…', check:'Vérifier ✓', next:'Mot suivant ›', again:'Essaie encore ✓', good:['Super ! ✨','Bravo ! 🌟','Parfait ! 💪'], almost:'Presque ! Regarde :', words:'mots', practice:'On révise' }
+};
+const FR_KEYS = ['é','è','ê','à','ç','ô','û','î','ë'];
+let dc = null;
+const norm = t => t.normalize('NFC').trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ');
+function openDict(kind){
+  const src = SCHOOL && SCHOOL[kind]; if(!src || !src.words || !src.words.length) return;
+  const lang = src.lang === 'fr' ? 'fr' : 'en', t = DC_TXT[lang];
+  const words = [...src.words].sort(() => Math.random() - .5);
+  dc = { kind, lang, t, words, i:0, ok:0, misses:[], tried:false };
+  document.getElementById('dcTitle').textContent = (kind === 'spelling' ? '🔤 Spelling: ' : kind === 'dictee' ? '✏️ Dictée : ' : '✏️ On révise : ') + src.title;
+  document.getElementById('dcSub').textContent = t.sub;
+  document.getElementById('dcSlow').textContent = t.slow;
+  document.getElementById('dcKeys').innerHTML = lang === 'fr' ? FR_KEYS.map(k => `<button>${k}</button>`).join('') : '';
+  document.querySelectorAll('#dcKeys button').forEach(k => k.onclick = () => { const inp = document.getElementById('dcIn'); inp.value += k.textContent; inp.focus(); });
+  const inp = document.getElementById('dcIn'); inp.placeholder = t.ph; inp.lang = lang;
+  document.getElementById('dcResult').innerHTML = '';
+  show('dict'); dcNext();
+}
+function dcNext(){
+  const inp = document.getElementById('dcIn');
+  inp.value = ''; inp.disabled = false; dc.tried = false;
+  document.getElementById('dcFb').innerHTML = '';
+  document.getElementById('dcCheck').textContent = dc.t.check; document.getElementById('dcCheck').disabled = false;
+  document.getElementById('dcBar').style.width = (dc.i / dc.words.length * 100) + '%';
+  setTimeout(() => { say(dc.words[dc.i], dc.lang); inp.focus(); }, 300);
+}
+function dcLetters(word, v){ return [...word].map((c, k) => v[k] === c ? `<span class="ok">${escapeHtml(c)}</span>` : `<span class="no">${escapeHtml(c)}</span>`).join(''); }
+async function dcCheck(){
+  if(!dc) return;
+  const inp = document.getElementById('dcIn'), fb = document.getElementById('dcFb'), btn = document.getElementById('dcCheck');
+  const word = dc.words[dc.i];
+  if(inp.disabled){
+    dc.i++;
+    if(dc.i >= dc.words.length) return dcFinish();
+    return dcNext();
+  }
+  const v = norm(inp.value); if(!v) return;
+  if(v === norm(word)){
+    if(!dc.tried) dc.ok++;
+    SFX.wear(); fb.innerHTML = `<span class="ok">${dc.t.good[Math.floor(Math.random() * 3)]}</span>`;
+    inp.disabled = true; btn.textContent = dc.t.next; return;
+  }
+  const letters = dcLetters(norm(word), v);
+  if(!dc.tried){
+    dc.tried = true; dc.misses.push(word); SFX.oops();
+    fb.innerHTML = `${dc.t.almost}<div class="letters">${letters}</div>`;
+    inp.value = ''; inp.focus(); btn.textContent = dc.t.again; say(word, dc.lang, true);
+  }else{
+    fb.innerHTML = `<div class="letters">${letters}</div>`; inp.disabled = true; btn.textContent = dc.t.next;
+  }
+}
+async function dcFinish(){
+  const total = dc.words.length, pct = dc.ok / total, n = pct >= .9 ? 3 : pct >= .6 ? 2 : 1;
+  document.getElementById('dcBar').style.width = '100%';
+  const btn = document.getElementById('dcCheck'); btn.disabled = true;
+  const out = document.getElementById('dcResult');
+  out.innerHTML = `<div class="glass thinking"><span class="e">⭐</span>…</div>`;
+  const row = await schoolSave(dc.kind, { ok:dc.ok, total, misses:dc.misses, at:new Date().toISOString() }, n);
+  const gained = row ? row.gained : 0;
+  out.innerHTML = `<div class="glass result"><div class="bigstars">${'<span>⭐</span>'.repeat(n)}${'<span style="opacity:.25">⭐</span>'.repeat(3 - n)}</div>
+    <div class="say"><span class="p">${Buddy.mini()}</span><p>${dc.ok} / ${total} ${dc.t.words}${gained ? ` · +${gained}⭐` : ''}</p></div>
+    ${dc.misses.length ? `<h3 class="sec">${dc.t.practice}</h3><div class="words">${dc.misses.map(w => `<button class="word" data-w="${escapeHtml(w)}">🔊 ${escapeHtml(w)}</button>`).join('')}</div>` : ''}
+    <button class="go" id="dcAgain">↺ ${dc.lang === 'fr' ? 'Encore' : 'Again'}</button><button class="go soft" data-school>‹ My school</button></div>`;
+  out.querySelectorAll('[data-w]').forEach(b => b.onclick = () => say(b.dataset.w, dc.lang, true));
+  document.getElementById('dcAgain').onclick = () => openDict(dc.kind);
+  out.querySelector('[data-school]').onclick = () => openSchool();
+  Buddy.result(n, 0);
+  renderSchoolHome();
+  out.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+document.getElementById('dcSpeak').onclick = () => dc && say(dc.words[dc.i], dc.lang);
+document.getElementById('dcSlow').onclick = () => dc && say(dc.words[dc.i], dc.lang, true);
+document.getElementById('dcCheck').onclick = dcCheck;
+document.getElementById('dcIn').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); dcCheck(); } });
+
+/* Ayudante de proyectos: ella escribe sus ideas; la app no escribe la tarea por ella */
+let pj = null, pjStep = 0;
+function openProject(id){
+  const p = SCHOOL && (SCHOOL.projects || []).find(x => x.id === id); if(!p) return;
+  pj = p; pjStep = p.steps.findIndex((s, i) => !stepReady(p, i)); if(pjStep < 0) pjStep = p.steps.length - 1;
+  document.getElementById('pjTitle').textContent = `${p.emoji || '📝'} ${p.title}`;
+  document.getElementById('pjSub').textContent = `${p.subject || ''}${p.teacher ? ' · ' + p.teacher : ''} · You write in your Slides; here you get your ideas ready.`;
+  const rem = document.getElementById('pjRem');
+  if((p.reminders || []).length){
+    rem.style.display = ''; rem.innerHTML = `<h2 style="font-size:21px">💡 Petits rappels</h2><div class="rem">${p.reminders.map(r => `<button data-say="${escapeHtml(r.right)}"><b>🔊 ${escapeHtml(r.right)}</b><small>${escapeHtml(r.why)}</small></button>`).join('')}</div>`;
+    rem.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say, 'fr'));
+  }else rem.style.display = 'none';
+  show('project'); renderProject();
+}
+function renderProject(){
+  const p = pj, lang = p.lang === 'en' ? 'en' : 'fr';
+  document.getElementById('pjSteps').innerHTML = `<div style="font-weight:900;margin:2px 6px 6px">${lang === 'fr' ? 'Mes parties' : 'My parts'}</div>` +
+    p.steps.map((s, i) => `<button data-st="${i}" class="${i === pjStep ? 'cur' : stepReady(p, i) ? 'done' : ''}">${stepReady(p, i) ? '✅' : i === pjStep ? '👉' : '⚪'} ${escapeHtml(s.t)}</button>`).join('');
+  document.querySelectorAll('#pjSteps [data-st]').forEach(b => b.onclick = () => { pjStep = +b.dataset.st; renderProject(); });
+  const s = p.steps[pjStep], ideas = projectIdeas(p)[pjStep] || [], box = document.getElementById('pjStep');
+  if(s.done){
+    box.innerHTML = `<h2 style="font-size:22px">✅ ${escapeHtml(s.t)}</h2><p style="color:var(--ink2);font-weight:700;margin-top:6px">${lang === 'fr' ? 'Cette partie est déjà faite dans tes Slides. Bravo !' : 'This part is already done in your Slides. Great job!'}</p>`;
+    return;
+  }
+  box.innerHTML = `<h2 style="font-size:22px">${escapeHtml(s.prompt || s.t)}</h2>
+    ${s.help ? `<p style="color:var(--ink2);font-weight:700;margin-top:6px">${escapeHtml(s.help)}</p>` : ''}
+    ${(s.facts || []).map((f, i) => `<button class="fact" data-f="${i}"><span class="spk">🔊</span><span>${escapeHtml(f)}</span></button>`).join('')}
+    ${ideas.length ? `<h3 class="sec">${lang === 'fr' ? 'Mes idées' : 'My ideas'} (${ideas.length}/${s.need || 1})</h3>${ideas.map(t => `<div class="idea">✍️ ${escapeHtml(t)}</div>`).join('')}` : ''}
+    <h3 class="sec">✍️ ${lang === 'fr' ? (ideas.length ? 'Une autre idée' : 'Mon idée') : 'My idea'}</h3>
+    <textarea id="pjText" lang="${lang}" autocapitalize="sentences" spellcheck="false" autocorrect="off" placeholder="${lang === 'fr' ? 'Écris avec tes mots…' : 'Write in your own words…'}"></textarea>
+    <div class="grid" style="margin-top:10px"><button class="go soft" id="pjCheck" style="margin-top:0">${lang === 'fr' ? 'Vérifier ✓' : 'Check ✓'}</button><button class="go" id="pjSave" style="margin-top:0">${lang === 'fr' ? 'Garder mon idée ⭐' : 'Save my idea ⭐'}</button></div>
+    <div id="pjOut"></div>`;
+  box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => say(s.facts[+b.dataset.f], lang));
+  document.getElementById('pjCheck').onclick = projectCheck;
+  document.getElementById('pjSave').onclick = projectSave;
+  document.getElementById('pjText').oninput = () => Buddy.typing(document.getElementById('pjText').value.trim().split(/\s+/).filter(Boolean).length);
+}
+async function projectCheck(){
+  const lang = pj.lang === 'en' ? 'en' : 'fr', t = TXT[lang], texto = document.getElementById('pjText').value.trim(), out = document.getElementById('pjOut');
+  if(texto.length < 8){ Buddy.oops(lang === 'fr' ? 'Écris un peu plus ! ✏️' : 'Write a little more! ✍️'); return; }
+  const btn = document.getElementById('pjCheck'); btn.disabled = true; Buddy.think();
+  out.innerHTML = `<div class="thinking"><span class="e">🧐</span>${t.thinking}</div>`;
+  try{
+    const key = lang === 'fr' ? 'wfr' : 'wen';
+    const r = await kidApi({ accion:'escribir', tipo:key, texto, consigna:(pj.steps[pjStep].prompt || pj.steps[pjStep].t) + ' (projet de Social Studies)' });
+    if(r.joke){ out.innerHTML = jokeHtml(r); afterResult(key, r); return; }
+    // Solo sus correcciones: la versión de 3 estrellas no se muestra para que la tarea sea de ella
+    out.innerHTML = `<div class="result" style="padding:12px 0 0">${resultTop(r, lang, false)}${errorsHtml(r, lang)}</div>`;
+    afterResult(key, r);
+  }catch(err){ out.innerHTML = `<div class="warn">${escapeHtml(err.user ? err.message : t.net)}</div>`; Buddy.oops(err.user ? err.message : t.net); }
+  finally{ btn.disabled = false; }
+}
+async function projectSave(){
+  const lang = pj.lang === 'en' ? 'en' : 'fr', texto = document.getElementById('pjText').value.trim().slice(0, 400);
+  if(texto.length < 8){ Buddy.oops(lang === 'fr' ? 'Écris ton idée d\'abord ! ✏️' : 'Write your idea first! ✍️'); return; }
+  const all = { ...projectIdeas(pj) }; all[pjStep] = [...(all[pjStep] || []), texto];
+  const before = stepReady(pj, pjStep);
+  const row = await schoolSave('project-' + pj.id, { ideas: all }, 0, SCHOOL_YEAR); if(!row) return;
+  if(!before && stepReady(pj, pjStep)){
+    Buddy.cheer(lang === 'fr' ? 'Partie prête ! 🎉' : 'Part ready! 🎉', lang === 'fr' ? 'Maintenant copie-la dans tes Slides 📝' : 'Now copy it into your Slides 📝', true);
+    const next = pj.steps.findIndex((s, i) => !stepReady(pj, i)); if(next >= 0) pjStep = next;
+  }else Buddy.cheer(lang === 'fr' ? 'Idée gardée ! ✨' : 'Idea saved! ✨', lang === 'fr' ? 'Encore une ?' : 'One more?');
+  renderProject(); renderSchoolHome();
+}
+
+/* Premios de la escuela: se ganan, no se compran */
+function checkSchoolPrizes(quiet){
+  const all = Object.values(SC_PROG), won = [];
+  const give = id => { if(!owned.has(id)){ owned.add(id); won.push(SCHOOL_PRIZES.find(x => x.id === id)); } };
+  if(all.some(p => p.item === 'spelling' && p.best_stars >= 3)) give('gradcap');
+  if(all.some(p => (p.item === 'dictee' || p.item === 'review') && p.best_stars >= 3)) give('pencil');
+  if(SCHOOL && (SCHOOL.projects || []).some(p => p.steps.some((s, i) => !s.done && stepReady(p, i)))) give('medal');
+  if(!won.length) return;
+  saveState(); renderShop();
+  const it = won[won.length - 1];
+  setTimeout(() => Buddy.cheer(`You won a ${it.n.toLowerCase()}! ${it.e}`, 'Put it on in 🎁 Shop', true), quiet ? 4000 : 2800);
+}
+
+/* Para papá y mamá: la semana, la revisión de Classroom, fotos y cómo le va */
+async function renderParentSchool(){
+  const box = document.getElementById('psSchool');
+  if(!SCHOOL){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  const S = SCHOOL, fmt = iso => iso ? new Date(iso).toLocaleString('es-CA', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
+  const sp = pget('spelling').data, rv = pget(S.dictee ? 'dictee' : 'review').data;
+  const res = (d, b) => d && d.total ? `${d.ok} / ${d.total}${d.misses && d.misses.length ? ' · falló <b>' + d.misses.map(escapeHtml).join('</b>, <b>') + '</b>' : ''} · ${'⭐'.repeat(b)}` : 'Aún no practica';
+  let photos = 0;
+  try{ const { data } = await sb.storage.from('school-photos').list(`${USER_ID}/${SC_WEEK}`); photos = (data || []).filter(f => f.name && !f.name.startsWith('.')).length; }catch(e){}
+  box.innerHTML = `<h3>🎒 Escuela · semana ${escapeHtml(S.label ? S.label.es : SC_WEEK)}</h3>
+    <div class="ps-grid"><div><small>Última revisión de Classroom</small>${escapeHtml(fmt(S._reviewed))}</div><div><small>Tareas en Classroom</small>${escapeHtml(S.classroom ? S.classroom.note || S.classroom.assigned + ' asignadas' : '—')}</div><div><small>Fotos subidas esta semana</small>${photos}</div></div>
+    <p>Se revisa cada lunes en solo lectura (Weekly Update + Classroom). Si Classroom no carga o hay algo nuevo en papel, suban una foto y se agrega en la próxima revisión.</p>
+    <button class="go soft" id="psPhotoBtn">📸 Agregar desde Classroom (foto)</button>
+    <p id="psPhotoMsg" style="font-weight:700"></p>
+    <table><tr><th>De la escuela</th><th>Qué ve Sarahi</th></tr>
+      ${S.spelling ? `<tr><td>Spelling ${escapeHtml(S.spelling.title)} (${S.spelling.words.length} palabras)</td><td>Dictado con voz en inglés</td></tr>` : ''}
+      <tr><td>${S.dictee ? 'Dictée ' + escapeHtml(S.dictee.title) : 'Sin dictée esta semana'}</td><td>${S.review ? 'Repaso con voz en francés: ' + escapeHtml(S.review.title) : '—'}</td></tr>
+      ${(S.projects || []).map(p => `<tr><td>${escapeHtml(p.title)}</td><td>Ayudante: ${projectDone(p)} de ${p.steps.length} partes listas (ella copia sus ideas a sus Slides)</td></tr>`).join('')}
+      ${(S.novels || []).length ? `<tr><td>Novel study (${S.novels.length} novelas)</td><td>Checklist por capítulo</td></tr>` : ''}
+    </table>
+    ${(S.dates || []).length ? `<h3 style="margin-top:14px">Fechas</h3><table>${S.dates.map(d => `<tr><td style="width:120px"><b>${escapeHtml(new Date(d.d + 'T12:00:00').toLocaleDateString('es-CA', { weekday:'short', day:'numeric', month:'short' }))}</b></td><td>${escapeHtml(d.es)}</td></tr>`).join('')}</table>` : ''}
+    <h3 style="margin-top:14px">Cómo le va</h3>
+    <table><tr><th>Actividad</th><th>Resultado</th></tr>
+      ${S.spelling ? `<tr><td>Spelling</td><td>${res(sp, pget('spelling').best_stars)}</td></tr>` : ''}
+      ${(S.dictee || S.review) ? `<tr><td>${S.dictee ? 'Dictée' : 'Repaso francés'}</td><td>${res(rv, pget(S.dictee ? 'dictee' : 'review').best_stars)}</td></tr>` : ''}
+      ${(S.projects || []).map(p => { const n = Object.values(projectIdeas(p)).reduce((a, x) => a + x.length, 0); return `<tr><td>${escapeHtml(p.title)}</td><td>${n} idea${n === 1 ? '' : 's'} guardada${n === 1 ? '' : 's'}</td></tr>`; }).join('')}
+      ${(S.novels || []).map(n => `<tr><td>${escapeHtml(n.title)}</td><td>${novelHeard(n).length}${n.chapters ? ' de ' + n.chapters : ''} capítulo${novelHeard(n).length === 1 && !n.chapters ? '' : 's'}</td></tr>`).join('')}
+    </table>`;
+  document.getElementById('psPhotoBtn').onclick = () => document.getElementById('psPhoto').click();
+}
+document.getElementById('psPhoto').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f || !SC_WEEK) return;
+  const msg = document.getElementById('psPhotoMsg');
+  if(f.size > 10 * 1024 * 1024){ msg.textContent = 'La foto pesa más de 10 MB.'; return; }
+  msg.textContent = 'Subiendo…';
+  const ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+  const { error } = await sb.storage.from('school-photos').upload(`${USER_ID}/${SC_WEEK}/${Date.now()}.${ext}`, f, { contentType: f.type || 'image/jpeg' });
+  if(error){ msg.textContent = 'No se pudo subir: ' + error.message; return; }
+  await renderParentSchool();
+  document.getElementById('psPhotoMsg').textContent = '✓ Foto guardada. Se agrega a la app en la próxima revisión.';
+};
+
+/* ---------- Arranque ---------- */
+async function boot(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session){ location.replace('ruta-clb.html'); return; }
+  const { data: perfil } = await sb.from('learner_profile').select('mode, display_name').maybeSingle();
+  if(!perfil || perfil.mode !== 'nino'){ location.replace('ruta-clb.html'); return; }
+  USER_ID = session.user.id;
+  KID_NAME = perfil.display_name || 'Sarahi';
+  let { data: row, error } = await sb.from('buddy_state').select('*').maybeSingle();
+  if(!row && !error){ ({ data: row, error } = await sb.from('buddy_state').insert({ user_id: USER_ID }).select().single()); }
+  if(error || !row){
+    document.getElementById('loading').innerHTML = '<div><span class="e">☁️</span>Oops! I can\'t connect right now.<br><button class="go soft" style="margin-top:16px" onclick="location.reload()">Try again</button></div>';
+    return;
+  }
+  applyRow(row);
+
+  document.getElementById('hello').textContent = `Hi ${KID_NAME}! 👋`;
+  if(streakDays > 0){ const s = document.getElementById('streakChip'); s.style.display = ''; s.textContent = `🔥 ${streakDays} days`; }
+  document.getElementById('pawToggle').textContent = paws ? '✅' : '⬜';
+  document.getElementById('soundToggle').textContent = sounds ? '✅' : '⬜';
+  const musicChip = document.getElementById('musicChip');
+  const showMusic = () => { musicChip.textContent = music ? '🎵 Music' : '🔇 Music'; musicChip.classList.toggle('off', !music); };
+  showMusic();
+  musicChip.onclick = () => { music = !music; showMusic(); music ? Music.start() : Music.stop(); saveState(); };
+  document.getElementById('house').innerHTML = HOUSE;
+  document.getElementById('loading').style.display = 'none';
+  show('home');
+
+  Buddy.mount(startBuddy);
+  document.querySelectorAll('[data-pet]').forEach(b => {
+    b.onclick = () => { Buddy.choose(b.dataset.pet); refreshChooser(); renderShop(); renderPalette(); };
+  });
+  document.getElementById('pawToggle').onclick = e => { paws = !paws; e.currentTarget.textContent = paws ? '✅' : '⬜'; saveState(); };
+  document.getElementById('soundToggle').onclick = e => { sounds = !sounds; e.currentTarget.textContent = sounds ? '✅' : '⬜'; if(sounds) SFX.wear(); saveState(); };
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const k = b.dataset.open; SFX.tap(); k[0] === 'w' ? openWrite(k) : openSpeak(k); });
+  loadPractice().then(() => { if(streakDays >= 3) Buddy.talk(`${streakDays}-day streak!! 🔥`, 'Let\'s keep it going!'); });
+  loadPrompts();
+  document.getElementById('parentsBtn').onclick = () => { show('parents'); renderParentSchool(); };
+  document.getElementById('schoolTile').onclick = () => { SFX.tap(); openSchool(); };
+  document.querySelectorAll('[data-school]').forEach(b => b.onclick = () => openSchool());
+  loadSchool().then(() => { setTimeout(() => { const m = schoolReminder(); if(m && needs.food >= 30 && !Buddy.sleeping && document.getElementById('home').classList.contains('on')) Buddy.talk(...m); }, streakDays >= 3 ? 7000 : 4500); }).catch(err => console.warn('Escuela:', err));
+  document.getElementById('readTile').onclick = () => { SFX.tap(); openRead(); };
+  rdLoad().then(renderRdStats).catch(() => {});
+  document.getElementById('feedBtn').onclick = () => openSheet('food');  // suena al abrir
+  document.getElementById('shopBtn').onclick = () => openSheet('shop');
+  document.getElementById('sheetClose').onclick = () => { SFX.close(); closeSheet(); };
+  sheetBg.onclick = () => { SFX.close(); closeSheet(); };
+  customBtn.onclick = () => setCustom(!customBox.classList.contains('open'));
+  document.getElementById('customDone').onclick = () => { setCustom(false); document.getElementById('kit').click(); };
+  document.getElementById('logoutBtn').onclick = async () => { await flushSave(); await sb.auth.signOut(); location.replace('ruta-clb.html'); };
+  refreshChooser(); renderShop(); renderNeeds(); renderPalette(); renderJokes();
+}
+boot();
+</script>
+</body>
+</html>

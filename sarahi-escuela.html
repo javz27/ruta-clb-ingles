@@ -403,6 +403,37 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
 .parent table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .parent td,.parent th{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top;color:var(--ink)}
 .parent th{color:var(--ink2);font-weight:600;border-top:0}
+.ps-tabs{display:flex;gap:8px;margin:12px 0 4px}
+.ps-tabs button{padding:6px 14px;border-radius:999px;background:var(--glass2);border:1.5px solid var(--line);font-weight:600;font-size:14px}
+.ps-tabs button.on{border-color:var(--ink);font-weight:700}
+.ps-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.ps-stats div{padding:10px 12px;border-radius:14px;background:var(--glass2)}
+.ps-stats b{display:block;font-size:22px;color:var(--ink)}
+.ps-stats small{color:var(--ink2);font-size:13px}
+.ps-days{display:flex;gap:6px;margin-top:12px}
+.ps-days span{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:var(--glass2);font-size:13px;font-weight:600;color:var(--ink2)}
+.ps-days span.on{background:rgba(34,176,125,.18);color:var(--ok)}
+.ps-days span.today{outline:2px solid var(--ink2);outline-offset:-2px}
+.ps-word{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--glass2);margin-top:6px;color:var(--ink)}
+.ps-word s{color:var(--bad)} .ps-word b{color:var(--ok)}
+.ps-word small{margin-left:auto;color:var(--ink2);font-size:12px;white-space:nowrap}
+.ps-word button{flex:none;width:34px;height:34px;border-radius:50%;background:var(--glass);border:1px solid var(--line)}
+.ps-tip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,183,0,.15);color:var(--ink);line-height:1.45}
+.ps-day{font-weight:700;color:var(--ink);margin:12px 0 4px}
+.ps-act{border-radius:12px;background:var(--glass2);margin-top:6px}
+.ps-act summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 12px;color:var(--ink)}
+.ps-act summary::-webkit-details-marker{display:none}
+.ps-act summary small{margin-left:auto;color:var(--ink2);white-space:nowrap}
+.ps-act .in{padding:0 12px 12px;color:var(--ink2);line-height:1.45;font-size:14px}
+.ps-act .in q{display:block;quotes:none;padding:8px 10px;border-radius:10px;background:var(--glass);color:var(--ink);margin:4px 0 8px;white-space:pre-wrap}
+.ps-bar{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--ink)}
+.ps-bar span{width:110px;flex:none;font-size:14px}
+.ps-bar i{flex:1;height:10px;border-radius:9px;background:var(--glass2);overflow:hidden;display:block}
+.ps-bar i em{display:block;height:100%;background:linear-gradient(90deg,#8fe3c3,#3fbfa8)}
+.ps-bar b{width:40px;text-align:right;font-size:14px}
+.ps-more summary{list-style:none;cursor:pointer} .ps-more summary::-webkit-details-marker{display:none}
+.ps-more summary h3{display:flex;justify-content:space-between;margin:0}
+@media (max-width:620px){ .ps-stats{grid-template-columns:1fr 1fr} }
 #school,#dict,#project,#graph{padding-bottom:150px}
 .sc-todo{grid-column:1/-1}
 .td-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;background:var(--glass2);margin-top:8px}
@@ -657,21 +688,30 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
   <!-- ================= PADRES ================= -->
   <section class="screen parent" id="parents">
     <button class="back" data-home>‹ Volver</button>
+    <div class="glass box">
+      <h3 style="font-size:22px">👨‍👩‍👧 La semana de Sarahi</h3>
+      <p id="psRange" style="margin:0"></p>
+      <div class="ps-tabs"><button data-wk="0" class="on">Esta semana</button><button data-wk="1">Semana pasada</button></div>
+      <div class="ps-stats" id="psStats"></div>
+      <div class="ps-days" id="psDays"></div>
+    </div>
+    <div class="glass box" id="psReview"></div>
+    <div class="glass box" id="psDone"></div>
+    <div class="glass box" id="psSpeak" style="display:none"></div>
+    <div class="glass box" id="psRead"></div>
+    <div class="glass box" id="psNotes" style="display:none"></div>
     <div class="glass box" id="psSchool" style="display:none"></div>
     <input type="file" id="psPhoto" accept="image/*" style="display:none">
-    <div class="glass box">
-      <h3>Cómo funciona</h3>
-      <ul>
+    <details class="glass box ps-more">
+      <summary><h3>Cómo funciona la app <span>▾</span></h3></summary>
+      <ul style="margin-top:8px">
         <li>Inglés con nivel alto; francés básico según lo que ve en clase (sus palabras de dictée y la escritura de opinión).</li>
-        <li>Cada día cambian los temas: programas y películas para niños, animales, la escuela, aventuras inventadas.</li>
+        <li>Cada día cambian los temas; cada tarjeta mantiene su actividad hasta que la completa con al menos 1 estrella.</li>
         <li>La nota es con estrellas (1 a 3) y 4 insignias: Ideas, Palabras, Claridad y Cumplir la tarea. Los errores se explican en el idioma del ejercicio, de forma amable.</li>
         <li>Si escribe algo solo para reírse, la app le contesta con humor y le pide un intento de verdad, sin darle estrellas por eso.</li>
+        <li>My school se carga cada lunes desde el Weekly Update y su Classroom (solo lectura). Ella entrega sus tareas en Classroom.</li>
       </ul>
-    </div>
-    <div class="glass box">
-      <h3>Estado</h3>
-      <p>Ya funciona: su compañero (se guarda en su cuenta, en cualquier dispositivo), comida, tienda, ropa, colores, música, chistes con voz, <b>Escribir y Hablar con estrellas</b> y <b>Leer</b> (sus libros PDF/EPUB en inglés o francés: toca una palabra y ve su significado con emoji, traducción al español, lectura en voz alta y quiz de la historia) (consignas nuevas cada día). Las estrellas se ganan con los ejercicios: +3 de bonus con 3 actividades en el día.</p>
-    </div>
+    </details>
     <div class="glass box">
       <h3>Seguridad</h3>
       <p>Sarahi no chatea con la IA: la IA solo corrige lo que ella escribe o dice, con instrucciones fijas para niños. La cuenta la manejan ustedes.</p>
@@ -2497,11 +2537,9 @@ async function renderParentSchool(){
   if(!SCHOOL){ box.style.display = 'none'; return; }
   box.style.display = '';
   const S = SCHOOL, fmt = iso => iso ? new Date(iso).toLocaleString('es-CA', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
-  const sp = pget('spelling').data, rv = pget(S.dictee ? 'dictee' : 'review').data;
-  const res = (d, b) => d && d.total ? `${d.ok} / ${d.total}${d.misses && d.misses.length ? ' · falló <b>' + d.misses.map(escapeHtml).join('</b>, <b>') + '</b>' : ''} · ${'⭐'.repeat(b)}` : 'Aún no practica';
   let photos = 0;
   try{ const { data } = await sb.storage.from('school-photos').list(`${USER_ID}/${SC_WEEK}`); photos = (data || []).filter(f => f.name && !f.name.startsWith('.')).length; }catch(e){}
-  box.innerHTML = `<h3>🎒 Escuela · semana ${escapeHtml(S.label ? S.label.es : SC_WEEK)}</h3>
+  box.innerHTML = `<h3>🎒 My school · semana ${escapeHtml(S.label ? S.label.es : SC_WEEK)}</h3>
     <div class="ps-grid"><div><small>Última revisión de Classroom</small>${escapeHtml(fmt(S._reviewed))}</div><div><small>Tareas en Classroom</small>${escapeHtml(S.classroom ? S.classroom.note || S.classroom.assigned + ' asignadas' : '—')}</div><div><small>Fotos subidas esta semana</small>${photos}</div></div>
     <p>Se revisa cada lunes en solo lectura (Weekly Update + Classroom). Si Classroom no carga o hay algo nuevo en papel, suban una foto y se agrega en la próxima revisión.</p>
     <button class="go soft" id="psPhotoBtn">📸 Agregar desde Classroom (foto)</button>
@@ -2514,15 +2552,7 @@ async function renderParentSchool(){
       ${S.graph ? `<tr><td>Math: ${escapeHtml(S.graph.note ? S.graph.note.es : S.graph.title)}</td><td>Práctica de gráficos con voz</td></tr>` : ''}
     </table>
     ${(S.dates || []).length ? `<h3 style="margin-top:14px">Fechas</h3><table>${S.dates.map(d => `<tr><td style="width:120px"><b>${escapeHtml(new Date(d.d + 'T12:00:00').toLocaleDateString('es-CA', { weekday:'short', day:'numeric', month:'short' }))}</b></td><td>${escapeHtml(d.es)}</td></tr>`).join('')}</table>` : ''}
-    <h3 style="margin-top:14px">Cómo le va</h3>
-    <table><tr><th>Actividad</th><th>Resultado</th></tr>
-      ${S.spelling ? `<tr><td>Spelling</td><td>${res(sp, pget('spelling').best_stars)}</td></tr>` : ''}
-      ${(S.dictee || S.review) ? `<tr><td>${S.dictee ? 'Dictée' : 'Repaso francés'}</td><td>${res(rv, pget(S.dictee ? 'dictee' : 'review').best_stars)}</td></tr>` : ''}
-      ${(S.projects || []).map(p => { const n = Object.values(projectIdeas(p)).reduce((a, x) => a + x.length, 0); return `<tr><td>${escapeHtml(p.title)}</td><td>${n} idea${n === 1 ? '' : 's'} guardada${n === 1 ? '' : 's'}</td></tr>`; }).join('')}
-      ${S.graph ? `<tr><td>Gráficos</td><td>${pget('graph').data.total ? `${pget('graph').data.ok} / ${pget('graph').data.total} · ${'⭐'.repeat(pget('graph').best_stars)}` : 'Aún no practica'}</td></tr>` : ''}
-      ${todoList().map(t => `<tr><td>${escapeHtml(t.title)}</td><td>${t.status === 'turned_in' ? 'Entregada en Classroom ✓' : todoDone(t) ? 'Lista en la app; falta entregarla en Classroom' : 'Pendiente'}</td></tr>`).join('')}
-      ${(S.novels || []).filter(n => !todoList().length || todoList().some(t => t.open === 'novel:' + n.id)).map(n => `<tr><td>${escapeHtml(n.title)}</td><td>${novelHeard(n).length}${n.chapters ? ' de ' + n.chapters : ''} capítulo${novelHeard(n).length === 1 && !n.chapters ? '' : 's'}</td></tr>`).join('')}
-    </table>`;
+    ${todoList().length ? `<h3 style="margin-top:14px">Tareas de Classroom</h3><table>${todoList().map(t => `<tr><td>${escapeHtml(t.title)}</td><td>${t.status === 'turned_in' ? 'Entregada en Classroom ✓' : todoDone(t) ? 'Lista en la app; falta entregarla en Classroom' : 'Pendiente'}</td></tr>`).join('')}</table>` : ''}`;
   document.getElementById('psPhotoBtn').onclick = () => document.getElementById('psPhoto').click();
 }
 document.getElementById('psPhoto').onchange = async e => {
@@ -2536,6 +2566,94 @@ document.getElementById('psPhoto').onchange = async e => {
   await renderParentSchool();
   document.getElementById('psPhotoMsg').textContent = '✓ Foto guardada. Se agrega a la app en la próxima revisión.';
 };
+
+/* ---------- Fase 6: vista para papá y mamá (solo datos guardados; nada inventado) ---------- */
+let PS_WK = 0;
+const KIND_LBL = { wen:['✍️','Write','en'], sen:['🎙️','Speak','en'], wfr:['✏️','Écrire','fr'], sfr:['🗣️','Parler','fr'] };
+const SC_LBL = { spelling:['🔤','Spelling','en'], dictee:['✏️','Dictée','fr'], review:['✏️','Repaso de francés','fr'], graph:['📊','Gráficos (Math)','en'] };
+const BADGE_ES = { ideas:'Ideas', words:'Palabras', clear:'Claridad', task:'Cumplir la tarea' };
+const SCORE_ES = { pronunciacion:'Pronunciación', precision:'Precisión', fluidez:'Fluidez', prosodia:'Entonación' };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localDay(d); };
+const mondayOf = (iso = localDay()) => { const d = new Date(iso + 'T12:00:00'); return addDays(iso, -((d.getDay() + 6) % 7)); };
+const esDay = (iso, o = { weekday:'short', day:'numeric', month:'short' }) => new Date(iso + 'T12:00:00').toLocaleDateString('es-CA', o);
+const st = n => '⭐'.repeat(n || 0) + '☆'.repeat(3 - (n || 0));
+async function renderParent(){
+  const mon = addDays(mondayOf(), -7 * PS_WK), sun = addDays(mon, 6), hoy = localDay();
+  document.querySelectorAll('.ps-tabs [data-wk]').forEach(b => b.classList.toggle('on', +b.dataset.wk === PS_WK));
+  document.getElementById('psRange').textContent = `${esDay(mon, { day:'numeric', month:'long' })} – ${esDay(sun, { day:'numeric', month:'long' })}`;
+  ['psStats','psReview','psDone','psRead'].forEach(id => document.getElementById(id).innerHTML = id === 'psStats' ? '' : '<p>Cargando…</p>');
+  const [att, ses, books, words] = await Promise.all([
+    sb.from('kid_attempts').select('kind, day, prompt, text, joke, stars, badges, feedback, scores, created_at').gte('day', mon).lte('day', sun).order('created_at', { ascending:false }),
+    sb.from('reading_sessions').select('book_id, day, seconds, pages').gte('day', mon).lte('day', sun),
+    sb.from('reading_books').select('id, title, author, total_pages, current_page, finished, last_read_at').order('last_read_at', { ascending:false, nullsFirst:false }).limit(6),
+    sb.from('reading_words').select('term, translation, created_at').gte('created_at', mon + 'T00:00:00').lt('created_at', addDays(sun, 1) + 'T00:00:00').order('created_at', { ascending:false }).limit(16)
+  ]);
+  const A = att.data || [], R = ses.data || [], B = books.data || [], W = words.data || [];
+  // Lo de My school que hizo en esa semana (según la fecha de su último intento)
+  const inWeek = iso => { const d = iso && localDay(new Date(iso)); return d >= mon && d <= sun; };
+  const S = Object.values(SC_PROG).filter(p => SC_LBL[p.item] && p.data && inWeek(p.data.at)).map(p => ({ ...p, day: localDay(new Date(p.data.at)) }));
+  const real = A.filter(a => !a.joke);
+  const active = new Set([...real.map(a => a.day), ...R.map(r => r.day), ...S.map(p => p.day)]);
+  const mins = Math.round(R.reduce((x, r) => x + (r.seconds || 0), 0) / 60);
+  const starsW = real.reduce((x, a) => x + (a.stars || 0), 0) + S.reduce((x, p) => x + (p.best_stars || 0), 0);
+  document.getElementById('psStats').innerHTML = `<div><b>${active.size} / 7</b><small>días que practicó</small></div><div><b>${real.length + S.length}</b><small>actividades</small></div><div><b>⭐ ${starsW}</b><small>estrellas en ejercicios</small></div><div><b>${mins} min</b><small>leyendo</small></div>`;
+  document.getElementById('psDays').innerHTML = Array.from({ length:7 }, (_, i) => { const d = addDays(mon, i); return `<span class="${active.has(d) ? 'on' : ''}${d === hoy ? ' today' : ''}">${esDay(d, { weekday:'short' }).replace('.', '')}</span>`; }).join('');
+
+  // Para repasar: errores reales de sus ejercicios, sin repetir
+  const seen = new Set(), rev = [];
+  const add = (o) => { const k = (o.right || '').toLowerCase().trim(); if(!k || k.length > 40 || seen.has(k)) return; seen.add(k); rev.push(o); };
+  S.forEach(p => (p.data.misses || []).forEach(w => add({ right:w, src:SC_LBL[p.item][1], lang:SC_LBL[p.item][2] })));
+  real.filter(a => a.kind[0] === 'w').forEach(a => ((a.feedback && a.feedback.errors) || []).forEach(e => add({ wrong:e.wrong, right:e.right, why:e.why, src:KIND_LBL[a.kind][1], lang:KIND_LBL[a.kind][2] })));
+  const sp = SCHOOL && SCHOOL.spelling, spMiss = S.filter(p => p.item === 'spelling').flatMap(p => p.data.misses || []);
+  const tip = PS_WK === 0 && sp && sp.test_day && (sp.test_day > hoy || (sp.test_day === hoy && new Date().getHours() < 12)) && spMiss.length
+    ? `<div class="ps-tip">💡 Antes del dictado del ${escapeHtml(esDay(sp.test_day, { weekday:'long', day:'numeric' }))}: repasen <b>${spMiss.map(escapeHtml).join('</b>, <b>')}</b>.</div>` : '';
+  const wordRow = o => `<div class="ps-word"><button data-say="${escapeHtml(o.right)}" data-lang="${o.lang}" title="Escuchar">🔊</button><span>${o.wrong ? `<s>${escapeHtml(o.wrong)}</s> → ` : ''}<b>${escapeHtml(o.right)}</b>${o.why ? `<br><small style="margin:0;white-space:normal">${escapeHtml(o.why)}</small>` : ''}</span><small>${escapeHtml(o.src)}</small></div>`;
+  document.getElementById('psReview').innerHTML = `<h3>📌 Para repasar</h3>` + (rev.length
+    ? rev.slice(0, 6).map(wordRow).join('') + (rev.length > 6 ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--ink2)">Ver ${rev.length - 6} más</summary>${rev.slice(6).map(wordRow).join('')}</details>` : '') + tip
+    : `<p>No hay errores guardados esta semana${real.length + S.length ? ' 🎉' : ' (todavía no practica)'}.</p>`);
+
+  // Lo que hizo, día por día (toca para ver lo que escribió y las correcciones)
+  const items = [
+    ...A.map(a => ({ day:a.day, t:a.created_at, html: attHtml(a) })),
+    ...S.map(p => ({ day:p.day, t:p.data.at, html: `<details class="ps-act"><summary>${SC_LBL[p.item][0]} ${escapeHtml(SC_LBL[p.item][1])}<small>${p.data.ok} / ${p.data.total} · ${st(p.best_stars)}</small></summary><div class="in">${(p.data.misses || []).length ? 'Falló: <b>' + p.data.misses.map(escapeHtml).join('</b>, <b>') + '</b>' : 'Todo bien a la primera.'}</div></details>` }))
+  ].sort((x, y) => (y.t || '').localeCompare(x.t || ''));
+  let last = '', out = '';
+  items.forEach(it => { if(it.day !== last){ out += `<div class="ps-day">${escapeHtml(esDay(it.day, { weekday:'long', day:'numeric', month:'short' }))}</div>`; last = it.day; } out += it.html; });
+  document.getElementById('psDone').innerHTML = `<h3>📅 Lo que hizo</h3>` + (out || '<p>No hay actividades en estos días.</p>');
+
+  // Hablar: promedio de lo que mide Azure (solo si hubo intentos)
+  const sc = real.filter(a => a.scores), box = document.getElementById('psSpeak');
+  if(sc.length){
+    const avg = k => Math.round(sc.reduce((x, a) => x + (a.scores[k] || 0), 0) / sc.length);
+    box.style.display = ''; box.innerHTML = `<h3>🎙️ Cómo habla (${sc.length} grabación${sc.length === 1 ? '' : 'es'})</h3>` + Object.keys(SCORE_ES).map(k => `<div class="ps-bar"><span>${SCORE_ES[k]}</span><i><em style="width:${avg(k)}%"></em></i><b>${avg(k)}</b></div>`).join('') + '<p style="margin-top:6px;font-size:13px">De 0 a 100, medido por la voz de Azure en sus grabaciones de Speak y Parler.</p>';
+  }else box.style.display = 'none';
+
+  // Lectura
+  const minBook = id => Math.round(R.filter(r => r.book_id === id).reduce((x, r) => x + (r.seconds || 0), 0) / 60);
+  document.getElementById('psRead').innerHTML = `<h3>📚 Lectura</h3>` + (B.length
+    ? B.map(b => `<div class="ps-word"><span>📖</span><span><b style="color:var(--ink)">${escapeHtml(b.title)}</b><br><small style="margin:0">${b.finished ? 'Terminado ✓' : b.total_pages ? `Página ${b.current_page || 0} de ${b.total_pages}` : ''}</small></span><small>${minBook(b.id) ? minBook(b.id) + ' min esta semana' : ''}</small></div>`).join('')
+    : '<p>Todavía no tiene libros en Leer · Lire.</p>')
+    + (W.length ? `<p style="margin-top:10px"><b style="color:var(--ink)">Palabras nuevas:</b> ${W.map(w => `${escapeHtml(w.term)}${w.translation ? ' (' + escapeHtml(w.translation) + ')' : ''}`).join(' · ')}</p>` : '');
+
+  // Notas de la app para los papás (solo si la corrección dejó alguna)
+  const notes = A.map(a => a.feedback && a.feedback.parent_note).filter(Boolean), nb = document.getElementById('psNotes');
+  nb.style.display = notes.length ? '' : 'none';
+  nb.innerHTML = notes.length ? `<h3>📝 Notas para ustedes</h3>${notes.map(n => `<p>• ${escapeHtml(n)}</p>`).join('')}` : '';
+
+  document.querySelectorAll('#parents [data-say]').forEach(b => b.onclick = e => { e.preventDefault(); say(b.dataset.say, b.dataset.lang); });
+  if(PS_WK === 0) renderParentSchool(); else document.getElementById('psSchool').style.display = 'none';
+}
+function attHtml(a){
+  const [e, name] = KIND_LBL[a.kind] || ['📝', a.kind], f = a.feedback || {};
+  if(a.joke) return `<details class="ps-act"><summary>${e} ${escapeHtml(name)}<small>broma · sin estrellas</small></summary><div class="in">Escribió: <q>${escapeHtml(a.text || '')}</q></div></details>`;
+  const badges = a.badges ? Object.keys(BADGE_ES).filter(k => a.badges[k] != null).map(k => `${BADGE_ES[k]} ${'⭐'.repeat(a.badges[k])}`).join(' · ') : '';
+  return `<details class="ps-act"><summary>${e} ${escapeHtml(name)}<small>${st(a.stars)}</small></summary><div class="in">
+    ${a.prompt ? `Consigna: <q>${escapeHtml(a.prompt)}</q>` : ''}${a.text ? `${a.kind[0] === 's' ? 'Lo que dijo' : 'Lo que escribió'}: <q>${escapeHtml(a.text)}</q>` : ''}
+    ${badges ? `<div>${badges}</div>` : ''}
+    ${(f.errors || []).length ? `<div style="margin-top:6px">${f.errors.map(x => `<div><s style="color:var(--bad)">${escapeHtml(x.wrong)}</s> → <b style="color:var(--ok)">${escapeHtml(x.right)}</b></div>`).join('')}</div>` : ''}
+  </div></details>`;
+}
+document.querySelectorAll('.ps-tabs [data-wk]').forEach(b => b.onclick = () => { PS_WK = +b.dataset.wk; renderParent(); });
 
 /* ---------- Arranque ---------- */
 async function boot(){
@@ -2575,7 +2693,7 @@ async function boot(){
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const k = b.dataset.open; SFX.tap(); k[0] === 'w' ? openWrite(k) : openSpeak(k); });
   loadPractice().then(() => { if(streakDays >= 3) Buddy.talk(`${streakDays}-day streak!! 🔥`, 'Let\'s keep it going!'); });
   loadPrompts();
-  document.getElementById('parentsBtn').onclick = () => { show('parents'); renderParentSchool(); };
+  document.getElementById('parentsBtn').onclick = () => { show('parents'); PS_WK = 0; renderParent(); };
   document.getElementById('schoolTile').onclick = () => { SFX.tap(); openSchool(); };
   document.querySelectorAll('[data-school]').forEach(b => b.onclick = () => openSchool());
   loadSchool().then(() => { setTimeout(() => { const m = schoolReminder(); if(m && needs.food >= 30 && !Buddy.sleeping && document.getElementById('home').classList.contains('on')) Buddy.talk(...m); }, streakDays >= 3 ? 7000 : 4500); }).catch(err => console.warn('Escuela:', err));

@@ -89,6 +89,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .joke.open .ans{display:block}
 .joke .tap{font-size:13px;color:var(--ink2);font-weight:700}
 .foot{text-align:center;margin-top:16px}
+.how-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:14px;padding:14px 18px;border-radius:24px;cursor:pointer}
+.how-btn b{display:block;font-size:19px;font-weight:900}.how-btn small{color:var(--ink2);font-weight:700;font-size:14px}
+.how-modal{position:fixed;inset:0;z-index:90;background:rgba(30,20,60,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.how-modal .box{width:min(960px,100%);background:var(--glass2);border-radius:24px;padding:12px;position:relative}
+.how-modal video{width:100%;border-radius:16px;display:block;background:#000}
+.how-modal .x{position:absolute;top:-14px;right:-8px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
 .foot button{font-weight:800;color:var(--ink2);font-size:15px;text-decoration:underline}
 .back{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:17px;padding:8px 14px;border-radius:999px;background:var(--glass2);margin-bottom:12px}
 .box{padding:22px;margin-top:14px}
@@ -436,6 +442,7 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
 @media (max-width:620px){ .ps-stats{grid-template-columns:1fr 1fr} }
 #school,#dict,#project,#graph{padding-bottom:150px}
 #playChip{cursor:pointer}
+.play-split{display:flex;gap:8px;margin:8px 0 4px}.play-split span{flex:1;background:var(--glass2);border-radius:14px;padding:8px 10px;font-size:16px;text-align:center}
 .play-card{margin:0 18px 16px;padding:14px 16px;border-radius:22px;background:var(--glass2);border:1.5px solid var(--line)}
 .play-card .top{display:flex;align-items:center;gap:10px}
 .play-card .top b{font-size:19px;font-weight:900}
@@ -500,7 +507,7 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
       <div class="head">
         <div class="pet" id="pet"></div>
         <div><h1 id="hello">Hi! 👋</h1><p id="petLine"></p></div>
-        <div class="right"><span class="chip" id="starChip">⭐ 0</span><button class="chip" id="playChip" title="Play time">🎮 0 min</button><button class="chip" id="musicChip" title="Music">🎵 Music</button><span class="chip" id="streakChip" style="display:none"></span></div>
+        <div class="right"><span class="chip" id="starChip">⭐ 0</span><button class="chip" id="playChip" title="Play time">📱📺 0 min</button><button class="chip" id="musicChip" title="Music">🎵 Music</button><span class="chip" id="streakChip" style="display:none"></span></div>
       </div>
         <div class="play-card" id="playCard" style="display:none"></div>
     </div>
@@ -563,6 +570,7 @@ body.rd-full .rd-page{min-height:calc(100vh - 110px)}
       <span><b>La blague du jour</b><p class="q"></p><p class="ans"></p><span class="tap">touche pour la réponse 🔊</span></span>
     </button>
 
+    <button class="glass how-btn" id="howBtn"><span style="font-size:30px">🎬</span><span><b>How my app works</b><small>Watch the video with Canela · 2 min</small></span></button>
     <div class="foot"><button id="parentsBtn">👨‍👩‍👧 Para papá y mamá</button></div>
   </section>
 
@@ -2585,8 +2593,9 @@ document.getElementById('psPhoto').onchange = async e => {
 
 /* ---------- Banco de minutos: tiempo de juego ganado hoy ----------
    Solo cuentan ejercicios con 2⭐ o más (⭐⭐ = 10 min, ⭐⭐⭐ = 15 min), máximo 60 min al día.
-   Cada práctica de My school cuenta una vez al día. La app no desbloquea el iPad: Sarahi pide
-   "más tiempo" en su juego y papá o mamá lo aprueban en Tiempo en pantalla. */
+   Cada práctica de My school cuenta una vez al día. Los mismos minutos valen para el iPad Y para la TV
+   (máximo 1 hora de cada uno). La app no desbloquea nada: Sarahi pide "más tiempo" en su juego y
+   papá o mamá lo aprueban en Tiempo en pantalla, y le dan el mismo tiempo de TV. */
 const PLAY = { per:{ 2:10, 3:15 }, min:2, cap:60 };
 let PLAY_ATT = [];
 const PLAY_SRC = { wen:['✍️','Write'], sen:['🎙️','Speak'], wfr:['✏️','Écrire'], sfr:['🗣️','Parler'], spelling:['🔤','Spelling'], dictee:['✏️','Dictée'], review:['✏️','On révise'], graph:['📊','Graphs'] };
@@ -2610,20 +2619,33 @@ async function loadPlay(){
 }
 function renderPlay(){
   const { items, total } = playItems(localDay(), PLAY_ATT);
-  document.getElementById('playChip').textContent = `🎮 ${total} min`;
+  document.getElementById('playChip').textContent = `📱📺 ${total} min`;
   const card = document.getElementById('playCard'); if(card.style.display === 'none') return;
   card.innerHTML = `<div class="top"><span style="font-size:26px">🎮</span><b>Play time today</b><button id="playClose" aria-label="Close">✕</button></div>
     <div class="play-bar"><i style="width:${Math.round(total / PLAY.cap * 100)}%"></i></div>
     <div style="font-weight:900;font-size:18px">${total} of ${PLAY.cap} min${total >= PLAY.cap ? ' · all done! 🎉' : ''}</div>
+    <div class="play-split"><span>📱 iPad <b>${total} min</b></span><span>📺 TV <b>${total} min</b></span></div>
     ${items.length ? items.map(i => `<div class="play-item"><span>${PLAY_SRC[i.k][0]}</span>${PLAY_SRC[i.k][1]} ${'⭐'.repeat(i.stars)}<small>${i.min ? '+' + i.min + ' min' : 'max'}</small></div>`).join('') : '<p class="play-rule">Do an activity and get ⭐⭐ or more to win play time!</p>'}
-    <p class="play-rule">⭐⭐ = 10 min · ⭐⭐⭐ = 15 min · up to ${PLAY.cap} min a day.<br>When you finish, open your game and tap “Ask for more time”. Papá or mamá will say yes! 💗</p>`;
+    <p class="play-rule">⭐⭐ = 10 min · ⭐⭐⭐ = 15 min · up to ${PLAY.cap} min a day.<br>Your minutes work for the iPad <b>and</b> the TV! 📱📺<br>iPad: open your game and tap “Ask for more time”. TV: ask papá or mamá. 💗</p>
+    <button class="go" id="playHow" style="margin-top:8px;width:100%">🎬 Watch how it works</button>`;
+  document.getElementById('playHow').onclick = openHowVideo;
   document.getElementById('playClose').onclick = () => { card.style.display = 'none'; };
 }
 function playAfter(before){
   renderPlay();
   const now = playTotal(), d = now - before;
-  if(d > 0) setTimeout(() => Buddy.talk(now >= PLAY.cap ? `You won all ${PLAY.cap} minutes today! 🎉` : `+${d} min of play time! 🎮`, `Today: ${now} of ${PLAY.cap} min`), 3200);
+  if(d > 0) setTimeout(() => Buddy.talk(now >= PLAY.cap ? `You won all ${PLAY.cap} minutes today! 🎉 iPad and TV!` : `+${d} min for the iPad and the TV! 📱📺`, `Today: ${now} of ${PLAY.cap} min`), 3200);
 }
+function openHowVideo(){
+  SFX.tap();
+  const m = document.createElement('div'); m.className = 'how-modal';
+  m.innerHTML = `<div class="box"><button class="x" aria-label="Close">✕</button><video src="media/como-funciona.mp4" poster="media/como-funciona.jpg" controls playsinline autoplay></video></div>`;
+  const close = () => { const v = m.querySelector('video'); v.pause(); m.remove(); };
+  m.onclick = e => { if(e.target === m) close(); };
+  m.querySelector('.x').onclick = close;
+  document.body.appendChild(m);
+}
+document.getElementById('howBtn').onclick = openHowVideo;
 document.getElementById('playChip').onclick = () => { SFX.tap(); const c = document.getElementById('playCard'); c.style.display = c.style.display === 'none' ? '' : 'none'; renderPlay(); };
 
 /* ---------- Fase 6: vista para papá y mamá (solo datos guardados; nada inventado) ---------- */
@@ -2662,9 +2684,9 @@ async function renderParent(){
   const pd = Array.from({ length:7 }, (_, i) => { const d = addDays(mon, i); return { d, ...playItems(d, A) }; });
   const today = pd.find(x => x.d === hoy);
   document.getElementById('psPlay').innerHTML = `<h3>🎮 Tiempo de juego ganado</h3>`
-    + (today ? `<p style="margin:0"><b style="color:var(--ink);font-size:20px">Hoy: ${today.total} de ${PLAY.cap} min</b></p>${today.items.map(i => `<div class="ps-word"><span>${PLAY_SRC[i.k][0]}</span><span>${PLAY_SRC[i.k][1]} ${'⭐'.repeat(i.stars)}</span><small>${i.min ? '+' + i.min + ' min' : 'tope'}</small></div>`).join('')}` : '')
+    + (today ? `<p style="margin:0"><b style="color:var(--ink);font-size:20px">Hoy: ${today.total} de ${PLAY.cap} min</b> · 📱 iPad ${today.total} min y 📺 TV ${today.total} min</p>${today.items.map(i => `<div class="ps-word"><span>${PLAY_SRC[i.k][0]}</span><span>${PLAY_SRC[i.k][1]} ${'⭐'.repeat(i.stars)}</span><small>${i.min ? '+' + i.min + ' min' : 'tope'}</small></div>`).join('')}` : '')
     + `<div class="ps-days" style="margin-top:10px">${pd.map(x => `<span class="${x.total ? 'on' : ''}${x.d === hoy ? ' today' : ''}">${esDay(x.d, { weekday:'short' }).replace('.', '')}<br>${x.total}′</span>`).join('')}</div>`
-    + `<p style="margin-top:8px;font-size:13px">Cuentan solo ejercicios con 2⭐ o más (⭐⭐ = 10 min, ⭐⭐⭐ = 15 min), máximo ${PLAY.cap} min al día. Cuando pida "más tiempo" en el iPad, apruébalo en Tiempo en pantalla hasta este número.</p>`;
+    + `<p style="margin-top:8px;font-size:13px">Cuentan solo ejercicios con 2⭐ o más (⭐⭐ = 10 min, ⭐⭐⭐ = 15 min), máximo ${PLAY.cap} min al día. El mismo número vale para el iPad y para la TV (hasta 1 hora de cada uno). Cuando pida "más tiempo" en el iPad, apruébalo en Tiempo en pantalla hasta este número, y dale el mismo tiempo de TV.</p>`;
 
   // Para repasar: errores reales de sus ejercicios, sin repetir
   const seen = new Set(), rev = [];
